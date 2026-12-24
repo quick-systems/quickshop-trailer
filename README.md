@@ -17,10 +17,13 @@ components, imported from the product repository and driven frame by frame.
 ```bash
 git clone https://github.com/quick-systems/quickshop.git
 git clone https://github.com/quick-systems/quickshop-trailer.git
-(cd quickshop && npm ci --ignore-scripts)
+(cd quickshop && git checkout a76b8f2 && npm ci --ignore-scripts)
 cd quickshop-trailer
 npm ci
 ```
+
+The films were shot against quickshop at `a76b8f2`. A newer quickshop renders
+too, but its dashboard may look different from the released films.
 
 ## Render
 

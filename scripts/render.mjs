@@ -36,16 +36,18 @@ const picture = async (serveUrl, composition, moments, file) => {
 
   const closed = once(encoder, "close");
 
-  // The tabs finish out of order.
+  // The tabs finish out of order. A tab waits here while the decoder is behind, or a slow computer piles up
+  // gigabytes of moments and the pipe breaks.
   const waiting = new Map();
   let next = 0;
-  const feed = (buffer, i) => {
+  let drained = null;
+  const feed = async (buffer, i) => {
     waiting.set(i, buffer);
     for (; waiting.has(next); next++) {
-      decoder.stdin.write(waiting.get(next));
+      if (!decoder.stdin.write(waiting.get(next))) drained ??= once(decoder.stdin, "drain").then(() => (drained = null));
       waiting.delete(next);
     }
-    if (next === times.length) decoder.stdin.end();
+    await drained;
   };
 
   const averaged = (async () => {
@@ -95,6 +97,7 @@ const picture = async (serveUrl, composition, moments, file) => {
     },
     onFrameBuffer: feed,
   });
+  decoder.stdin.end();
   await averaged;
   const [code] = await closed;
   if (code) throw new Error(`Encoder ended with ${code}`);
