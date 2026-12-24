@@ -1,0 +1,41 @@
+{
+  "name": "quickshop-trailer",
+  "version": "1.0.0",
+  "description": "The launch ads of quickshop, made with Remotion",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quick-systems/quickshop-trailer.git"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/google-fonts": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "@remotion/motion-blur": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.551",
+    "@types/react": "19.2.7",
+    "@types/web": "0.0.166",
+    "eslint": "9.19.0",
+    "playwright": "^1.62.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "prep": "node scripts/prep.mjs",
+    "stills": "node scripts/stills.mjs",
+    "render": "node scripts/render.mjs",
+    "lint": "eslint src && tsc"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

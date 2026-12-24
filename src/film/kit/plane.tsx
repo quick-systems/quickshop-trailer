@@ -1,0 +1,87 @@
+import { cssMatrix, layer, matrixOf, modelOf, move, see, useCamera, type Pose } from "./camera";
+import { useTrack } from "./blur";
+import { clamp01 } from "./ease";
+
+export type PlaneProps = Pose & {
+  // Layout size of the content; its middle sits at x, y, z.
+  w: number;
+  h: number;
+  opacity?: number;
+  // Blur in px, for planes out of focus.
+  soft?: number;
+  // 0 to 1: a band of light travels across the surface.
+  sweep?: number;
+  shadow?: boolean;
+  radius?: number;
+  // Lays the content out that many times larger and shrinks it again, so text stays sharp when the camera comes close.
+  crisp?: number;
+  // Lifts it over or under planes of the same depth.
+  over?: number;
+  // Its name in the cue sheet, and whether it is a panel that must stay clear of headlines.
+  track?: string;
+  card?: boolean;
+  // On its way in or out: it may blur as far as it moves. Otherwise the shutter closes earlier, so a panel stays readable in motion.
+  fast?: boolean;
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+};
+
+// A surface in the camera's world. It fades out as it passes the lens.
+export const Plane3D: React.FC<PlaneProps> = ({ w, h, opacity = 1, soft = 0, sweep, shadow = false, radius = 0, over = 0, crisp = 1, track, card, fast, children, style, ...pose }) => {
+  const { m } = useCamera();
+  const tracked = useTrack();
+  const all = matrixOf(m, matrixOf(modelOf({ ...pose, scale: (pose.scale ?? 1) / crisp }), move((-w * crisp) / 2, (-h * crisp) / 2, 0)));
+  const c = see(m, pose.x ?? 0, pose.y ?? 0, pose.z ?? 0);
+  const near = clamp01((c.w - 0.14) / 0.2);
+  const o = opacity * near;
+  if (o <= 0.002) return null;
+  return (
+    <div
+      {...tracked(track, c.x, c.y, c.k)}
+      data-card={card ? track : undefined}
+      data-fast={fast ? "" : undefined}
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: w * crisp,
+        height: h * crisp,
+        transformOrigin: "0 0",
+        transform: cssMatrix(all),
+        opacity: o,
+        zIndex: layer(c.w) + over,
+        filter: soft > 0.2 ? `blur(${soft}px)` : undefined,
+        borderRadius: radius * crisp,
+        boxShadow: shadow ? `0 ${h * crisp * 0.05}px ${h * crisp * 0.12}px -${h * crisp * 0.03}px rgba(0,0,0,0.85), 0 0 0 ${crisp}px rgba(255,255,255,0.13)` : undefined,
+        ...style,
+      }}
+    >
+      {crisp === 1 ? children : <div style={{ zoom: crisp, width: w, height: h, position: "relative" }}>{children}</div>}
+      {sweep !== undefined && sweep > 0 && sweep < 1 ? <LightSweep at={sweep} radius={radius * crisp} /> : null}
+    </div>
+  );
+};
+
+// A soft diagonal band of light over the parent, from its left edge at 0 to its right edge at 1.
+export const LightSweep: React.FC<{ at: number; radius?: number; strength?: number }> = ({ at, radius = 0, strength = 0.26 }) => {
+  const p = -30 + at * 160;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        borderRadius: radius,
+        pointerEvents: "none",
+        background: `linear-gradient(112deg, rgba(255,255,255,0) ${p - 24}%, rgba(255,255,255,${strength * 0.35}) ${p - 8}%, rgba(255,255,255,${strength}) ${p}%, rgba(255,255,255,${strength * 0.3}) ${p + 5}%, rgba(255,255,255,0) ${p + 18}%)`,
+      }}
+    />
+  );
+};
+
+// A point on a plane, given in the plane's own layout pixels, as a point of the world.
+export const onPlane = (pose: Pose, w: number, h: number, lx: number, ly: number) => {
+  const m = modelOf(pose);
+  const x = lx - w / 2;
+  const y = ly - h / 2;
+  return { x: m[0] * x + m[1] * y + m[3], y: m[4] * x + m[5] * y + m[7], z: m[8] * x + m[9] * y + m[11] };
+};

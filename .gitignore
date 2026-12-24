@@ -1,0 +1,17 @@
+node_modules
+dist
+.DS_Store
+.env
+.env.*
+.playwright-cli
+
+# The music is licensed by its owners and is not published with this code
+public/ODESZA - Loyal.mp3
+*.mp3
+
+# Rendered videos and the sound mixes that belong to them
+out
+public/sound/*.wav
+*.mp4
+*.mov
+*.webm

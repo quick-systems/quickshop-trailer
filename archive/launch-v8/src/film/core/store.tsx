@@ -1,0 +1,60 @@
+import { memo, useMemo } from "react";
+import { renderStorefront } from "@/components/storefront/StorefrontView";
+import StorefrontMotd from "@/components/storefront/StorefrontMotd";
+import { showcaseSample } from "@/lib/showcase-sample";
+import { storefrontLook } from "@/lib/storefront-look";
+import { applyPalette, themeFromData } from "@/lib/theme-schema";
+import { toContainer } from "../../../scripts/container-css.cjs";
+import themes from "../generated/themes.json";
+import { asset } from "./asset";
+
+type Look = { css: string; className: string; attributes: Record<string, string>; sections: unknown; catalog: unknown; heroStyle: string };
+const looks = new Map<string, Look>();
+
+// The live site's own look of a published theme, with its rules kept to one store so two themes can share a frame.
+const lookOf = (id: string, palette?: string): Look => {
+  const key = `${id}-${palette ?? "default"}`;
+  const known = looks.get(key);
+  if (known) return known;
+  const theme = applyPalette(themeFromData({ schemaVersion: 2, definition: (themes as Record<string, unknown>)[id] }), palette ?? null);
+  const look = storefrontLook(theme) as Look;
+  const css = toContainer(look.css);
+  // Named animations stay outside @scope, where they are allowed.
+  const frames: string[] = [];
+  const rules = css.replace(/@(?:-webkit-)?keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, (k) => (frames.push(k), ""));
+  const scoped = { ...look, css: `${frames.join("")}@scope (.store-${key}) {${rules}}` };
+  looks.set(key, scoped);
+  return scoped;
+};
+
+export type StoreProps = {
+  theme: string;
+  palette?: string;
+  locale?: string;
+  name?: string;
+  logo?: string;
+  hide?: ("motd" | "buyers")[];
+  products?: (list: Product[]) => Product[];
+};
+export type Product = { id: string; name: string; price: number; priceLabel: string; compareAtLabel: string | null; description: string; [key: string]: unknown };
+
+const NONE: NonNullable<StoreProps["hide"]> = [];
+
+export const Storefront: React.FC<StoreProps> = memo(({ theme, palette, locale = "en", name, logo, hide = NONE, products }) => {
+  const look = lookOf(theme, palette);
+  const sample = useMemo(() => showcaseSample(locale), [locale]);
+  return (
+    <div className={`store-${theme}-${palette ?? "default"}`}>
+      {renderStorefront({
+        look,
+        shop: { ...sample.shop, name: name ?? sample.shop.name, logo: asset(logo ?? sample.shop.logo) },
+        products: products ? products(sample.products) : sample.products,
+        categories: sample.categories,
+        topBuyers: hide.includes("buyers") ? [] : sample.topBuyers,
+        players: sample.players,
+        motd: sample.motd && !hide.includes("motd") ? <StorefrontMotd key="motd" motd={sample.motd} /> : null,
+        preview: true,
+      })}
+    </div>
+  );
+});
