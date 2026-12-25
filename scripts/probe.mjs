@@ -40,8 +40,12 @@ export const probe = async (serveUrl, composition, range = null) => {
     serveUrl,
     composition: { ...composition, props: inputProps },
     inputProps,
-    imageFormat: "none",
+    // Without a picture format Remotion leaves its images out of the page, and their motion would not be measured.
+    imageFormat: "jpeg",
+    jpegQuality: 1,
+    scale: 0.1,
     outputDir: null,
+    onFrameBuffer: () => undefined,
     muted: true,
     concurrency: 2,
     frameRange: range,

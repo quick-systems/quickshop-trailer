@@ -35,12 +35,3 @@ export const accent = (tint: Tint): React.CSSProperties => ({
 });
 
 export const headline = (size: number): React.CSSProperties => ({ fontFamily: sans, fontSize: size, fontWeight: 700, letterSpacing: "-0.045em", lineHeight: 1.06, color: "#fff", whiteSpace: "nowrap" });
-
-export const Chip: React.FC<{ children: React.ReactNode; size: number; tone?: "plain" | "pro" | "ok"; style?: React.CSSProperties }> = ({ children, size, tone = "plain", style }) => {
-  const c = { plain: ["rgba(255,255,255,0.07)", "rgba(255,255,255,0.14)", "#fff"], pro: ["rgba(168,85,247,0.18)", "rgba(192,132,252,0.5)", "#e4ccff"], ok: ["rgba(52,211,153,0.14)", "rgba(52,211,153,0.42)", "#8ff0c8"] }[tone];
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: size * 0.35, height: size * 1.9, padding: `0 ${size * 0.7}px`, borderRadius: size, background: c[0], border: `2px solid ${c[1]}`, color: c[2], fontFamily: sans, fontSize: size, fontWeight: 600, letterSpacing: "-0.01em", whiteSpace: "nowrap", ...style }}>
-      {children}
-    </span>
-  );
-};

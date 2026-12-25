@@ -118,7 +118,7 @@ for (const composition of all.filter((c) => c.durationInFrames > 1 && (!ids.leng
   const sound = mixdown({ id, cues, frames, count, width, song });
   const columns = Object.keys(sound.sheet[0]);
   writeFileSync(path.join(CUES, `${id}-cues.csv`), [columns, ...sound.sheet.map((row) => columns.map((c) => row[c]))].map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n") + "\n");
-  if (song) console.log(id, `mix ${sound.full.lufs} LUFS, peak ${sound.full.peak} dB`);
+  if (song) console.log(id, `mix ${sound.full.lufs} LUFS, peak ${sound.full.peak} dB, master gain ${sound.volume.toFixed(1)} dB`);
   console.log(id, `effects alone ${sound.alone.lufs} LUFS, peak ${sound.alone.peak} dB`);
 
   const video = path.join(WORK, `${id}.mp4`);

@@ -1,4 +1,4 @@
-import { AbsoluteFill, Img, random, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, random, useCurrentFrame, useVideoConfig } from "remotion";
 import { INK, PURPLE, type Tint } from "../core/ui";
 import { IslandView, NameTag, type IslandViewProps } from "../island/view";
 import { HOME, type IslandSpec } from "../island/voxel";
@@ -18,7 +18,8 @@ export const Backdrop: React.FC<{ tint?: Tint }> = ({ tint = PURPLE }) => {
   );
 };
 
-export const Stage: React.FC<{ tint?: Tint; glow?: number; children?: React.ReactNode }> = ({ tint = PURPLE, glow = 1, children }) => {
+// `rush` 0 to 1 while the camera flies: the dust it passes gets larger and brighter.
+export const Stage: React.FC<{ tint?: Tint; glow?: number; rush?: number; children?: React.ReactNode }> = ({ tint = PURPLE, glow = 1, rush = 0, children }) => {
   const { lens, W, H } = useCamera();
   const tracked = useTrack();
   const x = 50 - lens.yaw * 0.7;
@@ -28,7 +29,7 @@ export const Stage: React.FC<{ tint?: Tint; glow?: number; children?: React.Reac
       <AbsoluteFill style={{ background: `radial-gradient(ellipse ${W > H ? 60 : 95}% 58% at ${x}% ${y}%, ${tint.a}, transparent 72%)`, opacity: 0.62 * glow }} />
       <AbsoluteFill style={{ background: `radial-gradient(ellipse 80% 32% at ${100 - x}% 108%, ${tint.b}, transparent 72%)`, opacity: 0.24 * glow }} />
       <div {...tracked("camera", -lens.yaw * 26, lens.pitch * 26, lens.zoom * Math.exp(-lens.z / 2200))} />
-      <Dust tint={tint} />
+      <Dust tint={tint} rush={rush} />
       {children}
     </AbsoluteFill>
   );
@@ -38,7 +39,7 @@ export const Stage: React.FC<{ tint?: Tint; glow?: number; children?: React.Reac
 const COUNT = 70;
 const BOX = { x: 2600, y: 3000, z: 3000 };
 const wrap = (v: number, size: number) => ((((v + size / 2) % size) + size) % size) - size / 2;
-const Dust: React.FC<{ tint: Tint }> = ({ tint }) => {
+const Dust: React.FC<{ tint: Tint; rush: number }> = ({ tint, rush }) => {
   const t = useCurrentFrame();
   const { m, lens } = useCamera();
   return (
@@ -50,9 +51,9 @@ const Dust: React.FC<{ tint: Tint }> = ({ tint }) => {
         const z = lens.z + wrap(r("z") * BOX.z - lens.z, BOX.z) - 300;
         const p = see(m, x, y, z);
         if (p.w < 0.25) return null;
-        const size = (2 + 4 * r("s")) * p.k;
+        const size = (2 + 4 * r("s")) * p.k * (1 + 1.6 * rush);
         const edge = 1 - clamp01((Math.abs(wrap(r("z") * BOX.z - lens.z, BOX.z)) - BOX.z * 0.38) / (BOX.z * 0.12));
-        return <div key={i} style={{ position: "absolute", left: p.x - size / 2, top: p.y - size / 2, width: size, height: size, borderRadius: "50%", background: i % 3 ? "#fff" : tint.b, opacity: (0.14 + 0.34 * r("o")) * edge * clamp01((p.w - 0.25) * 3) }} />;
+        return <div key={i} style={{ position: "absolute", left: p.x - size / 2, top: p.y - size / 2, width: size, height: size, borderRadius: "50%", background: i % 3 ? "#fff" : tint.b, opacity: Math.min(1, (0.14 + 0.34 * r("o")) * (1 + 1.6 * rush)) * edge * clamp01((p.w - 0.25) * 3) }} />;
       })}
     </div>
   );
@@ -80,28 +81,13 @@ export const Island3D: React.FC<IslandProps> = ({ at, track, turn = 0, over = 0,
 };
 export type { IslandSpec };
 
-// An object that travels through the world, facing the lens. `spin` turns it on its own axis.
-export const Flyer: React.FC<{ src: string; at: { x: number; y: number; z: number }; size: number; spin?: number; tilt?: number; opacity?: number; glow?: number; tint?: Tint; over?: number; track?: string }> = ({ track = "item", src, at, size, spin = 0, tilt = 0, opacity = 1, glow = 0, tint = PURPLE, over = 0 }) => {
-  const { m } = useCamera();
-  const tracked = useTrack();
-  const p = see(m, at.x, at.y, at.z);
-  if (p.w < 0.12 || opacity <= 0.002) return null;
-  const s = size * p.k;
-  return (
-    <div {...tracked(track, p.x, p.y, p.k)} style={{ position: "absolute", left: p.x, top: p.y, width: 0, height: 0, opacity, zIndex: layer(p.w) + over }}>
-      {glow > 0 ? <div style={{ position: "absolute", left: -s * 1.5, top: -s * 1.5, width: s * 3, height: s * 3, background: `radial-gradient(closest-side, ${tint.b}, transparent)`, opacity: glow }} /> : null}
-      <Img data-item={track} src={src} style={{ position: "absolute", width: s * 2, left: -s, top: -s * 0.625, maxWidth: "none", transform: `perspective(${s * 4}px) rotateY(${spin}deg) rotateZ(${tilt}deg)` }} />
-    </div>
-  );
-};
-
 // An impact: one soft bloom and a ring running out over the ground. Never repeats within a second, so it cannot strobe.
-export const Impact: React.FC<{ at: number; x: number; y: number; z: number; size: number; tint?: Tint; flat?: number; over?: number }> = ({ at, x, y, z, size, tint = PURPLE, flat = 72, over = 0 }) => {
+export const Impact: React.FC<{ at: number; x: number; y: number; z: number; size: number; tint?: Tint; flat?: number; over?: number; bloom?: number }> = ({ at, x, y, z, size, tint = PURPLE, flat = 72, over = 0, bloom: strength = 1 }) => {
   const t = useCurrentFrame();
   const { m } = useCamera();
   if (t < at || t > at + 40) return null;
   const p = see(m, x, y, z);
-  const bloom = decay(t, at, 22);
+  const bloom = strength * decay(t, at, 22);
   const r = go(t, at, 30, ATTACK);
   const s = size * p.k;
   const ring = matrixOf(m, matrixOf(modelOf({ x, y, z, rx: flat, scale: 0.2 + r * 1.1 }), move(-size, -size, 0)));

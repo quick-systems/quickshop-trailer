@@ -38,25 +38,3 @@ export const Giant: React.FC<GiantProps> = ({ text, size, tint = PURPLE, depth =
     </>
   );
 };
-
-// A counter wheel: ten digits around a drum. A whole value faces the lens; a digit that turns away upwards fades early, under the headline.
-// `alone` takes the other digits away once the wheel stands.
-export const Drum: React.FC<{ value: number; x: number; y: number; z: number; size: number; tint?: Tint; opacity?: number; alone?: number; track?: string }> = ({ value, x, y, z, size, tint = PURPLE, opacity = 1, alone = 0, track }) => {
-  const r = size * 1.34;
-  return (
-    <>
-      {Array.from({ length: 10 }, (_, k) => {
-        const a = ((((k - value) * 36 + 180) % 360) + 360) % 360 - 180;
-        if (Math.abs(a) > 84) return null;
-        const c = Math.cos((a * Math.PI) / 180);
-        const s = Math.sin((a * Math.PI) / 180);
-        const front = Math.abs(a) <= 18;
-        return (
-          <Plane3D key={k} x={x} y={y + r * s} z={z - r * (1 - c)} rx={-a} w={size * 0.72} h={size * 0.86} opacity={opacity * (front ? 1 : 1 - alone) * Math.max(0, c) ** 2.2 * (a < 0 ? Math.max(0, 1 - Math.max(0, -a - 8) / 20) : 1)} track={front ? track : undefined}>
-            <div style={{ ...face(size), lineHeight: 0.86, ...inked(`linear-gradient(170deg, #ffffff 22%, color-mix(in srgb, ${tint.b} 55%, #ffffff) 52%, ${tint.b} 90%)`) }}>{k}</div>
-          </Plane3D>
-        );
-      })}
-    </>
-  );
-};

@@ -118,8 +118,9 @@ const Probe: React.FC<{ cues: readonly Cue[]; children: React.ReactNode }> = ({ 
       continueRender(handle);
     };
     // Marks on the store's page are read after its first layout.
-    let left = 3;
-    const wait = () => (left-- > 0 || Array.from(document.images).some((i) => !i.complete) ? requestAnimationFrame(wait) : measure());
+    // A picture has no size before it is loaded, so its motion would not count. One that never loads does not hold the film up.
+    let turns = 0;
+    const wait = () => (++turns <= 3 || (turns < 240 && Array.from(document.images).some((i) => !i.complete || !i.naturalWidth)) ? requestAnimationFrame(wait) : measure());
     requestAnimationFrame(wait);
   }, [f, cues, width, height, delayRender, continueRender]);
   return (

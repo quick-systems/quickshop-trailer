@@ -1,11 +1,9 @@
 import { AbsoluteFill, Freeze, useCurrentFrame, useVideoConfig } from "remotion";
-import { useLayout } from "../core/layout";
 import type { Tint } from "../core/ui";
 import type { Cue } from "../Sound";
 import { TrackScope, useTrack } from "./blur";
 import { clamp01, go, mix, SWING } from "./ease";
 import { Backdrop } from "./stage";
-import { KineticText, type Word } from "./text";
 import { beat } from "./time";
 
 // How a shot takes over from the one before it. Whips share one pan; "in" pushes on from the old picture into the new one, "out" backs away from it, "fold" shrinks the old one into the logo of the end card.
@@ -25,9 +23,6 @@ export type Shot = {
   // Its camera flies on purpose, so nothing holds its motion blur back.
   free?: boolean;
 };
-
-// A run of shots that counts its beats from its own start, placed into a film.
-export const section = (at: number, shots: Shot[]): Shot[] => shots.map((s) => ({ ...s, at: s.at + at }));
 
 // A join is centred on its beat and takes eight frames: the picture is fastest when the beat falls.
 const HALF = 4;
@@ -108,23 +103,3 @@ export const cuesOf = (shots: Shot[], frames: number): Cue[] =>
     const own = (typeof shot.cues === "function" ? shot.cues(len) : shot.cues).map((c): Cue => ({ ...c, at: c.at + origin, to: c.to === undefined ? undefined : c.to + origin, pan: typeof c.pan === "string" ? `${shot.id}:${c.pan}` : c.pan, event: `${shot.id}: ${c.event}` })).filter((c) => !shot.skip || c.at >= start - HALF);
     return i && shot.join && shot.join !== "cut" ? [{ at: start - HALF, to: start + HALF, sound: "whoosh" as const, event: `${shot.id}: joins (${shot.join})`, pan: `${shot.join === "fold" ? shots[i - 1].id : shot.id}:join`, gain: 1 }, ...own] : own;
   });
-
-// The headline of a shot: over the picture in 9:16, in the left half in 16:9. It belongs to the frame, not to the world.
-export const Headline: React.FC<{ lines: readonly (readonly Word[])[]; sub?: readonly Word[]; subAt?: number; out?: number; size?: number; tint?: Tint; mode?: "rise" | "slam"; y?: number }> = ({ lines, sub, out, size, tint, mode, y }) => {
-  const L = useLayout();
-  const s = size ?? (L.tall ? 124 : 118);
-  const small = L.tall ? 46 : 42;
-  // The first words ride in with the join, so no shot opens on an empty frame.
-  const early = lines.map((line) => line.map(([text, at, tone]): Word => [text, at >= 0 && at < 5 ? at - 9 : at, tone]));
-  const h = lines.length * s * 1.02 + (sub ? small * 1.9 : 0);
-  return (
-    <div style={{ position: "absolute", left: L.left, top: y ?? (L.tall ? L.top : L.H / 2 - h / 2), zIndex: 8000 }}>
-      <KineticText lines={early} size={s} leading={1} out={out} tint={tint} mode={mode} />
-      {sub ? (
-        <div style={{ marginTop: small * 0.65, opacity: 0.8 }}>
-          <KineticText lines={[sub]} size={small} out={out} tint={tint} style={{ fontWeight: 500, letterSpacing: "-0.02em" }} />
-        </div>
-      ) : null}
-    </div>
-  );
-};

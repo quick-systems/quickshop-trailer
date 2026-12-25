@@ -1,8 +1,11 @@
 # quickshop trailer
 
 The launch ads of [quickshop](https://github.com/quick-systems/quickshop), in
-code. Ten films made with [Remotion](https://remotion.dev): a 90 second main ad
-in 16:9 and 9:16, a 20 second flagship and seven more vertical shorts.
+code. Five films made with [Remotion](https://remotion.dev): a 40 second main ad
+in 16:9 and 9:16, a 20 second flagship and three vertical shorts of 15 seconds.
+
+They all tell one story: Steve buys the MVP rank for $9.99, it shows up in game,
+and the money is in the owner's Stripe account.
 
 The store, the dashboard and the checkout in the films are the real quickshop
 components, imported from the product repository and driven frame by frame.
@@ -17,12 +20,12 @@ components, imported from the product repository and driven frame by frame.
 ```bash
 git clone https://github.com/quick-systems/quickshop.git
 git clone https://github.com/quick-systems/quickshop-trailer.git
-(cd quickshop && git checkout a76b8f2 && npm ci --ignore-scripts)
+(cd quickshop && git checkout 6a9535b && npm ci --ignore-scripts)
 cd quickshop-trailer
 npm ci
 ```
 
-The films were shot against quickshop at `a76b8f2`. A newer quickshop renders
+The films were shot against quickshop at `6a9535b`. A newer quickshop renders
 too, but its dashboard may look different from the released films.
 
 ## Render
@@ -31,7 +34,7 @@ The music is **not included**. The films are cut to "Loyal" by ODESZA, which
 belongs to its owners and is not licensed for redistribution. Render without it:
 
 ```bash
-npm run render -- --no-music                     # all ten films, effects only
+npm run render -- --no-music                     # all films, effects only
 npm run render -- short-01-flagship --no-music   # one film
 ```
 
@@ -44,10 +47,9 @@ leave out `--no-music` to get the full mix as `out/launch/<id>.mp4`.
 
 | Film | Length | Format |
 |---|---|---|
-| `main-16x9`, `main-9x16` | 90 s | 16:9, 9:16 |
+| `main-16x9`, `main-9x16` | 40 s | 16:9, 9:16 |
 | `short-01-flagship` | 20 s | 9:16 |
-| `short-02-delivery`, `short-03-switch`, `short-04-setup` | 30 s | 9:16 |
-| `short-05-themes`, `short-06-payouts`, `short-07-network`, `short-08-pricing` | 15 s | 9:16 |
+| `short-02-by-hand`, `short-03-switch`, `short-04-free` | 15 s | 9:16 |
 
 ## Other commands
 
@@ -67,7 +69,7 @@ src/film/kit/      camera, stage, type, joins and timing
 src/film/parts/    the product components placed in 3D
 src/film/island/   the block island and its player
 scripts/           render, motion blur, sound effects and mix, checks
-archive/           the source of an earlier cut
+archive/           the shot lists and scenes of earlier cuts
 ```
 
 ## License

@@ -14,7 +14,7 @@ const DROP = map.drop;
 const MUSIC = 0.62;
 const FADE = 0.09;
 // The master gain each film ends up with when the song is in the mix. Without the song the effects get the same one, so they are as loud as in the full film.
-const GAIN = { "main-16x9": -4.2, "main-9x16": -4.2, "short-01-flagship": -3.6, "short-02-delivery": -2, "short-03-switch": -4.4, "short-04-setup": -5.1, "short-05-themes": -4.6, "short-06-payouts": -3.7, "short-07-network": -4.2, "short-08-pricing": -4.5 };
+const GAIN = { "main-16x9": -4.8, "main-9x16": -4.8, "short-01-flagship": -3.8, "short-02-by-hand": -4.3, "short-03-switch": -4.7, "short-04-free": -4.3 };
 
 export const samplesIn = (frames) => Math.round((frames * RATE) / FPS);
 

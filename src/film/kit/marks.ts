@@ -5,7 +5,8 @@ export type Box = { x: number; y: number; w: number; h: number };
 const NONE: Box = { x: 0, y: 0, w: 0, h: 0 };
 
 // Where parts of a live component sit, in its own layout pixels, once it is on. Read from the layout, so the camera has no part in it.
-export const useMarks = <K extends string>(on: boolean, find: Record<K, (root: HTMLElement) => Element | null | undefined>) => {
+// They are read once: when the component changes its layout later, `on` has to change with it, as a count.
+export const useMarks = <K extends string>(on: boolean | number, find: Record<K, (root: HTMLElement) => Element | null | undefined>) => {
   const ref = useRef<HTMLDivElement>(null);
   const [marks, setMarks] = useState<Record<K, Box> | null>(null);
   const [query] = useState(() => find);

@@ -123,15 +123,11 @@ const sections = [
 
 // What each video plays: [from, to) in track beats, one or more pieces. 70 beats are 30 s.
 const edits = {
-  main: [[-64, 28], [164, 282]],
-  "short-01-flagship": [[-16, 30.67]],
-  "short-02-delivery": [[-96, -26]],
-  "short-03-switch": [[256, 326]],
-  "short-04-setup": [[128, 198]],
-  "short-05-themes": [[224, 259]],
-  "short-06-payouts": [[320, 355]],
-  "short-07-network": [[32, 67]],
-  "short-08-pricing": [[196, 231]],
+  main: [[152, 245.34]],
+  "short-01-flagship": [[-24, 22.67]],
+  "short-02-by-hand": [[25, 60]],
+  "short-03-switch": [[249, 284]],
+  "short-04-free": [[313, 348]],
 };
 const shorts = Object.entries(edits).filter(([n]) => n !== "main");
 let worst = [0, ""];
