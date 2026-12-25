@@ -143,6 +143,8 @@ export type IslandSpec = {
   bs: number;
   depth: number;
   tree: boolean;
+  // One more stone hanging under the middle.
+  tip: boolean;
 };
 export const HOME: IslandSpec = {
   seed: "home",
@@ -150,9 +152,10 @@ export const HOME: IslandSpec = {
   radius: 4.6,
   depth: 4,
   tree: true,
+  tip: true,
 };
-// For frames with a block of text right above the player, where the tree would reach into it.
-export const MEADOW: IslandSpec = { ...HOME, tree: false };
+// Without the tree, which would reach into the name over the player, and with a shorter foot, so it stands clear of the frame and of a message in front of it.
+export const MEADOW: IslandSpec = { ...HOME, depth: 3, tree: false, tip: false };
 
 type Built = {
   faces: Face[];
@@ -204,7 +207,7 @@ const TEX_OF: Record<Mat, { top: string; side: string }> = {
   leaves: { top: "leaves", side: "leaves" },
 };
 
-const buildIsland = ({ seed, radius, bs, depth, tree }: IslandSpec): Built => {
+const buildIsland = ({ seed, radius, bs, depth, tree, tip }: IslandSpec): Built => {
   const faces: Face[] = [];
   const n = Math.ceil(radius) + 1;
   const height = new Map<string, number>();
@@ -244,6 +247,7 @@ const buildIsland = ({ seed, radius, bs, depth, tree }: IslandSpec): Built => {
     const x = (radius - Math.hypot(i, j) + 0.55 * lump) / step;
     let under = x > 0 ? Math.min(depth, Math.ceil(x) - 1) : 0;
     if (
+      tip &&
       under >= depth - 1 &&
       Math.abs(i) + Math.abs(j) <= 1 &&
       random(`${seed}k${k}`) < 0.55
@@ -844,6 +848,8 @@ export const Island: React.FC<{
   beacon?: number;
   scale?: number;
   glow: Glow;
+  // How far the player is off the ground, in blocks.
+  lift?: number;
 }> = ({
   spec,
   yaw,
@@ -853,8 +859,10 @@ export const Island: React.FC<{
   beacon = 0,
   scale = 1,
   glow,
+  lift = 0,
 }) => {
   const t = useCurrentFrame();
+  const up = lift * spec.bs * scale;
   const b = built(spec);
   const a = (yaw * Math.PI) / 180;
   const env: Env = {
@@ -898,7 +906,7 @@ export const Island: React.FC<{
       top: 0,
       width: f.w * scale + 0.6,
       height: f.h * scale + 0.6,
-      transform: `translate3d(${(f.c[0] * scale - (f.w * scale) / 2).toFixed(2)}px, ${(f.c[1] * scale - (f.h * scale) / 2).toFixed(2)}px, ${(f.c[2] * scale).toFixed(2)}px) ${f.rot}`,
+      transform: `translate3d(${(f.c[0] * scale - (f.w * scale) / 2).toFixed(2)}px, ${(f.c[1] * scale - (f.h * scale) / 2 - (f.group === "player" && !f.part ? up : 0)).toFixed(2)}px, ${(f.c[2] * scale).toFixed(2)}px) ${f.rot}`,
       transformOrigin: "50% 50%",
       backfaceVisibility: f.kind === "deco" ? "visible" : "hidden",
       imageRendering: "pixelated",
@@ -950,7 +958,7 @@ export const Island: React.FC<{
               top: 0,
               transformStyle: "preserve-3d",
               transformOrigin: `${o[0] * scale}px ${o[1] * scale}px ${o[2] * scale}px`,
-              transform: poseOf[pt],
+              transform: `translateY(${(-up).toFixed(2)}px) ${poseOf[pt]}`,
             }}
           >
             {fs.map(faceDiv)}

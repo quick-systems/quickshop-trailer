@@ -1,7 +1,7 @@
 # quickshop trailer
 
 The launch ads of [quickshop](https://github.com/quick-systems/quickshop), in
-code. Five films made with [Remotion](https://remotion.dev): a 40 second main ad
+code. Five films made with [Remotion](https://remotion.dev): a one minute main ad
 in 16:9 and 9:16, a 20 second flagship and three vertical shorts of 15 seconds.
 
 They all tell one story: Steve buys the MVP rank for $9.99, it shows up in game,
@@ -39,7 +39,7 @@ npm run render -- short-01-flagship --no-music   # one film
 ```
 
 The films land in `out/launch/<id>-sfx-only.mp4`, their sound cue lists in
-`out/cues`. Every frame is the mean of up to 64 real moments, so a film takes
+`out/cues`. Every frame is the mean of up to 48 real moments, so a film takes
 minutes, not seconds.
 
 With your own licensed copy at `public/ODESZA - Loyal.mp3` (ignored by git),
@@ -47,7 +47,7 @@ leave out `--no-music` to get the full mix as `out/launch/<id>.mp4`.
 
 | Film | Length | Format |
 |---|---|---|
-| `main-16x9`, `main-9x16` | 40 s | 16:9, 9:16 |
+| `main-16x9`, `main-9x16` | 60 s | 16:9, 9:16 |
 | `short-01-flagship` | 20 s | 9:16 |
 | `short-02-by-hand`, `short-03-switch`, `short-04-free` | 15 s | 9:16 |
 
@@ -63,13 +63,12 @@ npm run stills -- short-01-flagship out/stills "0,90,180"   # single frames
 ## Layout
 
 ```
-src/film/films/    one shot list per film, in beats of the song
-src/film/shots/    the scenes, shared by all films
-src/film/kit/      camera, stage, type, joins and timing
-src/film/parts/    the product components placed in 3D
+src/film/films/    one scene list per film, in beats of the song
+src/film/scenes/   the scenes, shared by all films
+src/film/kit/      the room, its camera, surfaces, type and timing
+src/film/parts/    the product components the scenes show
 src/film/island/   the block island and its player
 scripts/           render, motion blur, sound effects and mix, checks
-archive/           the shot lists and scenes of earlier cuts
 ```
 
 ## License

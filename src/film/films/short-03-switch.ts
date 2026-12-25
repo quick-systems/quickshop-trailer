@@ -1,49 +1,25 @@
-import type { Tint } from "../core/ui";
-import { MEADOW } from "../island/voxel";
-import type { Shot } from "../kit/reel";
-import { endCard } from "../shots/EndCard";
-import { hookShot } from "../shots/Hook";
-import { journeyShot } from "../shots/Journey";
-import { shelfShot } from "../shots/Shelf";
+import type { Scene } from "../kit/world";
+import { endScene } from "../scenes/EndCard";
+import { importScene, shelfLeft } from "../scenes/Import";
 
-const BLUE: Tint = { a: "#143a8a", b: "#60a5fa" };
-
-// For owners who already sell somewhere else. An import brings the packages, hidden; their commands are added by the owner.
-export const switching: Shot[] = [
-  { id: "hook", at: 0, free: true, tint: BLUE, ...hookShot({ rows: ["Minecraft server", "on *Tebex* or", "*CraftingStore?*"], size: [116, 116], way: -1, spec: MEADOW, brand: "Webstore for Minecraft servers", low: 40 }) },
-  {
-    id: "store",
-    at: 7,
-    free: true,
-    ...journeyShot({ says: [{ rows: ["Try *quickshop,*", "a webstore for", "Minecraft servers."], scale: [1, 0.76, 0.76], size: [124, 126], logo: true, at: 0.1, out: 5.4 }], close: 1e5, to: "lens" }),
-  },
-  {
+// For owners who already sell somewhere else. An import brings the packages, hidden; the owner adds their commands and shows them.
+export const switching: Scene[] = [
+  importScene({
     id: "import",
-    at: 13,
-    free: true,
-    ...shelfShot({
-      says: [
-        { rows: ["Import your", "*packages.*"], size: [150, 150], at: 0, out: 4.4 },
-        { rows: ["Add commands.", "*Go live.*"], size: [120, 120], at: 4.9, out: 9.1 },
-      ],
-      enter: [1, 1.75, 2.5],
-      select: 4.9,
-      show: 6,
-      live: [6.5, 7, 7.5],
-      to: "lens",
-    }),
-  },
-  {
-    id: "sale",
-    at: 22.75,
-    free: true,
-    ...journeyShot({
-      says: [{ rows: ["Player pays.", "*Rank arrives.*"], size: [140, 143], at: 0.1, out: 4.6 }],
-      close: 0,
-      buy: { turn: -1, pay: 0.8, paid: 1.25 },
-      game: { dive: 2.1, land: 3 },
-      to: "logo",
-    }),
-  },
-  { id: "end", at: 28, free: true, ...endCard("Import is free.") },
+    at: 0,
+    opens: true,
+    says: [
+      { rows: ["Selling on *Tebex*", "or *CraftingStore?*"], size: [92, 104], out: 7 },
+      { rows: ["Move to *quickshop.*", "The webstore for", "Minecraft servers."], size: [88, 98], scale: [1, 0.86, 0.86], at: 7.1, out: 12 },
+      { rows: ["Import your", "*packages.*"], size: [130, 146], at: 12.1, out: 19.25 },
+      { rows: ["Add your", "commands.", "*Go live.*"], size: [118, 114], at: 19.35 },
+    ],
+    rows: [-1, 2, 4],
+    shelf: 7.5,
+    slots: [8.4, 9.6, 10.75],
+    docks: [13.75, 15.25, 16.75],
+    middle: 17,
+    command: { at: 19.25, type: 20, every: 1, show: 23.5 },
+  }),
+  endScene({ at: 27.5, from: shelfLeft(true), first: "Import is free." }),
 ];

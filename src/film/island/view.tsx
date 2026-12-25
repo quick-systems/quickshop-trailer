@@ -50,6 +50,8 @@ export type IslandViewProps = {
   // 0..1, how bright the key light is.
   light?: number;
   opacity?: number;
+  // How far the player is off the ground, in blocks.
+  lift?: number;
 };
 
 export const IslandView: React.FC<IslandViewProps> = ({
@@ -60,6 +62,7 @@ export const IslandView: React.FC<IslandViewProps> = ({
   reach = 900,
   light = 0.5,
   opacity = 1,
+  lift = 0,
 }) => {
   if (opacity <= 0.002) return null;
   const glow = glowOf(tint);
@@ -90,6 +93,7 @@ export const IslandView: React.FC<IslandViewProps> = ({
         beacon={Math.min(1, P)}
         scale={p.s}
         glow={glow}
+        lift={lift}
       />
     </div>
   );
@@ -136,35 +140,15 @@ export const IslandView: React.FC<IslandViewProps> = ({
   );
 };
 
-// The player's name above his head, in the game's own colours.
-export const NameTag: React.FC<{
-  pose: IslandPose;
-  spec?: IslandSpec;
-  size: number;
-  rank?: string;
-  name: string;
-  opacity?: number;
-}> = ({ pose, spec = HOME, size, rank, name, opacity = 1 }) => {
+// The player's name above his head, in the game's own colours. `turn` 0 to 1 flips it over to the side with his rank.
+export type TagProps = { name: string; rank: string; size: number; turn?: number; opacity?: number; lift?: number };
+export const NameTag: React.FC<TagProps & { pose: IslandPose; spec?: IslandSpec }> = ({ pose, spec = HOME, size, rank, name, turn = 0, opacity = 1, lift = 0 }) => {
   const { head } = anchorsOf(pose, spec);
   if (opacity <= 0.002) return null;
+  const back = turn >= 0.5;
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: head.x,
-        top: head.y,
-        transform: "translate(-50%, -100%)",
-        padding: `${size * 0.14}px ${size * 0.42}px`,
-        background: "rgba(0,0,0,0.62)",
-        fontFamily: PIXEL,
-        fontSize: size,
-        lineHeight: 1.2,
-        color: "#ffffff",
-        whiteSpace: "nowrap",
-        opacity,
-      }}
-    >
-      {rank ? <span style={{ color: "#55ffff" }}>[{rank}] </span> : null}
+    <div style={{ position: "absolute", left: head.x, top: head.y - lift * spec.bs * pose.s, transform: `translate(-50%, -100%) perspective(${size * 12}px) rotateX(${back ? 180 * turn - 180 : 180 * turn}deg)`, transformOrigin: "50% 50%", padding: `${size * 0.12}px ${size * 0.36}px`, background: "rgba(8,6,14,0.78)", boxShadow: `inset 0 0 0 ${size * 0.03}px rgba(255,255,255,0.12)`, fontFamily: PIXEL, fontSize: size, lineHeight: 1.16, color: "#ffffff", whiteSpace: "nowrap", opacity }}>
+      {back ? <span style={{ color: "#55ffff" }}>[{rank}] </span> : null}
       {name}
     </div>
   );

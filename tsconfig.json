@@ -19,7 +19,6 @@
     "allowJs": false
   },
   "exclude": [
-    "remotion.config.ts",
-    "archive"
+    "remotion.config.ts"
   ]
 }

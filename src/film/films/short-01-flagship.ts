@@ -1,29 +1,22 @@
-import type { Shot } from "../kit/reel";
-import { endCard } from "../shots/EndCard";
-import { hookShot } from "../shots/Hook";
-import { journeyShot } from "../shots/Journey";
-import { NAME, SELL } from "./lines";
+import type { Scene } from "../kit/world";
+import type { Item } from "../parts/StorePage";
+import { arriveScene, barLeft } from "../scenes/Arrive";
+import { buyScene } from "../scenes/Buy";
+import { f } from "../scenes/common";
+import { endScene } from "../scenes/EndCard";
+import { hookScene, tagLeft } from "../scenes/Hook";
+import { storeScene } from "../scenes/Store";
+import { moneyLeft, stripeScene } from "../scenes/Stripe";
+import { QUICKSHOP, SELL, STRIPE } from "./lines";
 
-// Steve buys the MVP rank. The drop falls on the moment it lands on him, at beat 24.
-export const flagship: Shot[] = [
-  { id: "hook", at: 0, free: true, ...hookShot(SELL) },
-  {
-    id: "journey",
-    at: 7,
-    free: true,
-    ...journeyShot({
-      says: [
-        { ...NAME, at: 0.1, out: 6.5 },
-        { rows: ["A player", "buys *a rank.*"], size: [146, 146], at: 7, out: 15 },
-        { rows: ["It shows up", "*in game.*", "By itself."], size: [150, 158], at: 17, out: 24.8 },
-        { rows: ["The money", "goes to", "your *Stripe.*"], size: [150, 150], at: 25.2, out: 30.3 },
-      ],
-      close: 7,
-      buy: { add: 9.5, turn: 10, pay: 12.25, paid: 13 },
-      game: { dive: 15.4, land: 17 },
-      money: { up: 25, row: 27 },
-      to: "logo",
-    }),
-  },
-  { id: "end", at: 38, free: true, ...endCard() },
+const ITEMS: readonly Item[] = ["mvp", "vip", "legend"];
+
+// Steve buys the MVP rank. The drop of the song falls on the moment it lands on him, at beat 24.
+export const flagship: Scene[] = [
+  hookScene({ says: [SELL] }),
+  storeScene({ id: "store", at: 6, says: [QUICKSHOP], items: ITEMS, from: tagLeft(f(6)), built: 3.5 }),
+  buyScene({ id: "buy", at: 12, says: [{ rows: ["A player", "buys *a rank.*"], size: [138, 146] }], items: ITEMS, card: 0, add: 2, pay: 5, paid: 7 }),
+  arriveScene({ id: "arrive", at: 22.4, says: [{ rows: ["It shows up", "*in game.*", "By itself."], size: [126, 118] }], land: 1.6, chat: 5.1 }),
+  stripeScene({ id: "stripe", at: 31, says: [STRIPE], from: barLeft, rows: [1.5, 3, 4.5] }),
+  endScene({ at: 38.5, from: moneyLeft }),
 ];

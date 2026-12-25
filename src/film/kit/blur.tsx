@@ -2,10 +2,10 @@ import { createContext, useContext, useLayoutEffect, useRef } from "react";
 import { AbsoluteFill, Freeze, useCurrentFrame, useDelayRender, useVideoConfig } from "remotion";
 import type { Cue } from "../Sound";
 
-// Film motion blur, 180 degree shutter: a frame is the mean of many moments between f and f + 0.5.
+// Film motion blur, 150 degree shutter: a frame is the mean of many moments between f and f + 0.4.
 // scripts/render.mjs first runs a film with `take.probe` to measure how far things move while the shutter is open,
 // then renders as many moments per frame as that takes (`take.times`) and averages them. Studio shows one moment per frame.
-export const SHUTTER = 0.5;
+export const SHUTTER = 0.4;
 export type Take = { times?: number[]; probe?: boolean };
 
 const Probing = createContext(false);
@@ -17,6 +17,9 @@ export const useTrack = () => {
   const scope = useContext(TrackScope);
   return (name: string | undefined, x: number, y: number, k: number) => (on && name ? { "data-track": scope + name, "data-at": `${x.toFixed(2)},${y.toFixed(2)},${k.toFixed(5)}` } : {});
 };
+
+// Stands on the frame where something moves that the probe cannot follow by itself. It shows nothing.
+export const Follow: React.FC<{ x: number; y: number }> = ({ x, y }) => <div style={{ position: "absolute", left: x, top: y, width: 4, height: 4 }} />;
 
 export const Shutter: React.FC<{ take?: Take; cues: readonly Cue[]; children: React.ReactNode }> = ({ take, cues, children }) => {
   const f = useCurrentFrame();
@@ -113,7 +116,7 @@ const Probe: React.FC<{ cues: readonly Cue[]; children: React.ReactNode }> = ({ 
         const cut = [...words.map((w) => ({ name: `"${w.text}"`, box: w.box })), ...Array.from(a.querySelectorAll("[data-item]")).filter((e) => seen(e, a) > 0.1).map((e) => ({ name: e.getAttribute("data-item"), box: boxOf(e) }))]
           .filter(({ box }) => wide(meet(box, frame)) && (box.l < 0 || box.t < 0 || box.r > width || box.b > height))
           .map((o) => `${o.name} cut`);
-        console.log(`@probe${JSON.stringify({ f, move: +move.toFixed(2), panel: +panel.toFixed(2), free: a.querySelector("[data-free]") ? 1 : 0, track, issues: [...new Set([...over, ...cut])], cues: f === 0 ? cues : undefined })}`);
+        console.log(`@probe${JSON.stringify({ f, move: +move.toFixed(2), panel: +panel.toFixed(2), track, issues: [...new Set([...over, ...cut])], cues: f === 0 ? cues : undefined })}`);
       }
       continueRender(handle);
     };

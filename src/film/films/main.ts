@@ -1,44 +1,54 @@
-import type { Shot } from "../kit/reel";
-import { endCard } from "../shots/EndCard";
-import { hookShot } from "../shots/Hook";
-import { journeyShot } from "../shots/Journey";
-import { priceShot } from "../shots/Price";
-import { wallShot } from "../shots/Wall";
-import { NAME, SELL } from "./lines";
+import type { Scene } from "../kit/world";
+import type { Item } from "../parts/StorePage";
+import { addScene } from "../scenes/Add";
+import { arriveScene } from "../scenes/Arrive";
+import { buyScene } from "../scenes/Buy";
+import { f } from "../scenes/common";
+import { endScene } from "../scenes/EndCard";
+import { hookScene, tagLeft } from "../scenes/Hook";
+import { importScene, shelfLeft } from "../scenes/Import";
+import { offlineScene, orderLeft } from "../scenes/Offline";
+import { priceScene } from "../scenes/Price";
+import { storeScene } from "../scenes/Store";
+import { moneyLeft, stripeScene } from "../scenes/Stripe";
+import { themeLeft, themesScene, THEMES } from "../scenes/Themes";
+import { SELL, STRIPE } from "./lines";
 
-// The whole story in 40 seconds: add a rank, a player buys it, he has it, the money is there. The second drop falls on the landing, at beat 44.
-export const main: Shot[] = [
-  { id: "hook", at: 0, free: true, ...hookShot(SELL) },
-  {
-    id: "journey",
+// The whole story in a minute. The rank is not in the store until it is added, so what the store sells before is something else.
+const BEFORE: readonly Item[] = ["vip", "legend", "key_epic"];
+const AFTER: readonly Item[] = ["mvp", "vip", "legend"];
+
+export const main: Scene[] = [
+  hookScene({ says: [SELL] }),
+  storeScene({
+    id: "store",
     at: 7,
-    free: true,
-    ...journeyShot({
-      says: [
-        { ...NAME, at: 0.1, out: 8.5 },
-        { rows: ["1. Add", "your *rank.*"], size: [168, 158], at: 9, out: 20.5 },
-        { rows: ["2. A player", "*buys it.*"], size: [156, 144], at: 21, out: 34.6 },
-        { rows: ["3. It shows up", "*in game.*"], size: [132, 140], at: 37, out: 46.7 },
-        { rows: ["The money", "goes to", "your *Stripe.*"], size: [150, 150], at: 47.2, out: 57.3 },
-      ],
-      make: { turn: 9, name: 11, price: 13, art: 15, add: 18 },
-      close: 21,
-      buy: { add: 25, turn: 26, pay: 30, paid: 31 },
-      game: { dive: 35, land: 37 },
-      money: { up: 47, row: 50 },
-      to: "lens",
-    }),
-  },
-  { id: "themes", at: 65, free: true, ...wallShot({ rows: ["Make it look", "like *your*", "*server.*"], size: [146, 146], notes: [{ text: "23 themes", size: 72 }, { text: "Some themes need Pro", size: 40, dim: true }] }) },
-  {
-    id: "price",
-    at: 75,
-    free: true,
-    ...priceShot({
-      top: { rows: ["Start *free.*"], size: [176, 172], y: [130, 262] },
-      figure: [{ x: 1370, y: 520, size: 620 }, { x: 462, y: 800, size: 600 }],
-      under: { rows: ["$0 a month,", "*5% per sale.*"], size: [118, 126], y: [420, 1130], notes: [{ text: "Stripe fees are separate", size: 48, dim: true }] },
-    }),
-  },
-  { id: "end", at: 84, free: true, ...endCard() },
+    says: [
+      { rows: ["Meet *quickshop.*", "The webstore for", "Minecraft servers."], size: [94, 116], scale: [1, 0.72, 0.72], out: 7 },
+      { rows: ["Your own", "*store page.*"], size: [138, 150], at: 7.15 },
+    ],
+    items: BEFORE,
+    from: tagLeft(f(7)),
+    built: 4,
+    runs: [{ at: 8.5, to: 1 }, { at: 11, to: 2 }],
+  }),
+  addScene({ id: "add", at: 21, says: [{ rows: ["1. Add", "your *rank.*"], size: [150, 150] }], before: BEFORE, after: AFTER, slot: 0, name: 2, price: 5.5, art: 9, add: 13, dock: 16 }),
+  buyScene({ id: "buy", at: 40, says: [{ rows: ["2. A player", "*buys it.*"], size: [140, 150] }], items: AFTER, card: 0, add: 2, cart: { type: 4.5, next: 8 }, pay: 11.5, paid: 14 }),
+  arriveScene({ id: "arrive", at: 58, says: [{ rows: ["3. It arrives", "*in game.*"], size: [126, 142] }], land: 2, chat: 8.5, console: { at: 3.25, flip: 5.75 }, stays: true }),
+  offlineScene({ id: "offline", at: 70, says: [{ rows: ["No admin needed.", "Server offline?", "*It waits.*"], size: [88, 104] }], order: 0.7, back: 4.2, given: 5.5 }),
+  stripeScene({ id: "stripe", at: 79, says: [STRIPE], from: orderLeft, rows: [1.5, 4.5, 8.5], end: 12.5 }),
+  themesScene({ id: "themes", at: 96, says: [{ rows: ["Make it look", "like *your*", "*server.*"], size: [120, 112], out: 15.1, notes: [{ text: `${THEMES} themes.`, size: 60, at: 10 }, { text: "Some need Pro.", size: 60, gap: 0.12, at: 11.2 }] }], from: moneyLeft, wears: [{ theme: "blocky", at: 2 }, { theme: "daylight", at: 4.5 }, { theme: "neon", at: 7 }], back: 9.25, wave: 12 }),
+  importScene({
+    id: "import",
+    at: 112,
+    says: [{ rows: ["Already on Tebex?", "*Import your*", "*packages.*"], size: [86, 100], scale: [1, 1.1, 1.1], notes: [{ text: "They arrive hidden,", size: 50, at: 6 }, { text: "for you to check.", size: 50, gap: 0.12, at: 6 }] }],
+    from: themeLeft,
+    rows: [1.5, 2, 2.5],
+    shelf: 0,
+    slots: [1, 1.5, 2],
+    docks: [4.5, 6, 7.5],
+    middle: 8,
+  }),
+  priceScene({ id: "price", at: 124, says: [{ rows: ["Start *free.*"], size: [150, 170] }], from: shelfLeft(false), zero: 1.4, fee: 2.1, note: [2.35], notes: ["Stripe fees are separate"] }),
+  endScene({ at: 131 }),
 ];

@@ -1,28 +1,18 @@
-import type { Tint } from "../core/ui";
-import type { Shot } from "../kit/reel";
-import { byHandShot } from "../shots/ByHand";
-import { endCard } from "../shots/EndCard";
-import { journeyShot } from "../shots/Journey";
+import type { Scene } from "../kit/world";
+import type { Item } from "../parts/StorePage";
+import { arriveScene, barLeft } from "../scenes/Arrive";
+import { buyScene } from "../scenes/Buy";
+import { byHandScene, messagesLeft } from "../scenes/ByHand";
+import { endScene } from "../scenes/EndCard";
+import { storeScene } from "../scenes/Store";
 
-const RED: Tint = { a: "#6e1f2c", b: "#f0705f" };
+const ITEMS: readonly Item[] = ["mvp", "vip", "legend"];
 
 // Ranks by hand against ranks by themselves.
-export const byHand: Shot[] = [
-  { id: "chat", at: 0, free: true, tint: RED, ...byHandShot({ rows: ["Still giving", "out ranks", "*by hand?*"], size: [146, 146], lands: [-1, 2, 4] }) },
-  {
-    id: "journey",
-    at: 7,
-    free: true,
-    ...journeyShot({
-      says: [
-        { rows: ["quickshop", "*does it for you.*"], scale: [1, 0.63], size: [176, 180], logo: true, notes: [{ text: "Webstore for Minecraft servers", size: 57, gap: 0.45 }], at: 0.1, out: 6.4 },
-        { rows: ["Player pays.", "*Rank arrives.*"], size: [140, 143], at: 7, out: 18 },
-      ],
-      close: 7,
-      buy: { turn: 8, pay: 10, paid: 11 },
-      game: { dive: 12.3, land: 14 },
-      to: "logo",
-    }),
-  },
-  { id: "end", at: 26, free: true, ...endCard() },
+export const byHand: Scene[] = [
+  byHandScene({ says: [{ rows: ["Still giving", "out ranks", "*by hand?*"], size: [130, 114] }], lands: [-1, 2, 4] }),
+  storeScene({ id: "store", at: 7, says: [{ rows: ["quickshop", "*does it for you.*"], size: [156, 178], scale: [1, 0.66] }], items: ITEMS, from: messagesLeft, built: 3 }),
+  buyScene({ id: "buy", at: 12, says: [{ rows: ["A player", "*pays.*"], size: [160, 170] }], items: ITEMS, card: 0, add: 1.2, pay: 3, paid: 4.5 }),
+  arriveScene({ id: "arrive", at: 19, says: [{ rows: ["The rank arrives.", "*Automatically.*"], size: [94, 106], scale: [1, 1.12] }], land: 2, chat: 5 }),
+  endScene({ at: 27, from: barLeft }),
 ];

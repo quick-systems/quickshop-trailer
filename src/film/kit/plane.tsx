@@ -12,6 +12,8 @@ export type PlaneProps = Pose & {
   // 0 to 1: a band of light travels across the surface.
   sweep?: number;
   shadow?: boolean;
+  // How strongly the floor under it gives it back, 0 to 1.
+  mirror?: number;
   radius?: number;
   // Lays the content out that many times larger and shrinks it again, so text stays sharp when the camera comes close.
   crisp?: number;
@@ -27,7 +29,7 @@ export type PlaneProps = Pose & {
 };
 
 // A surface in the camera's world. It fades out as it passes the lens.
-export const Plane3D: React.FC<PlaneProps> = ({ w, h, opacity = 1, soft = 0, sweep, shadow = false, radius = 0, over = 0, crisp = 1, track, card, fast, children, style, ...pose }) => {
+export const Plane3D: React.FC<PlaneProps> = ({ w, h, opacity = 1, soft = 0, sweep, shadow = false, mirror = 0, radius = 0, over = 0, crisp = 1, track, card, fast, children, style, ...pose }) => {
   const { m } = useCamera();
   const tracked = useTrack();
   const all = matrixOf(m, matrixOf(modelOf({ ...pose, scale: (pose.scale ?? 1) / crisp }), move((-w * crisp) / 2, (-h * crisp) / 2, 0)));
@@ -52,7 +54,8 @@ export const Plane3D: React.FC<PlaneProps> = ({ w, h, opacity = 1, soft = 0, swe
         zIndex: layer(c.w) + over,
         filter: soft > 0.2 ? `blur(${soft}px)` : undefined,
         borderRadius: radius * crisp,
-        boxShadow: shadow ? `0 ${h * crisp * 0.05}px ${h * crisp * 0.12}px -${h * crisp * 0.03}px rgba(0,0,0,0.85), 0 0 0 ${crisp}px rgba(255,255,255,0.13)` : undefined,
+        boxShadow: shadow ? `0 ${h * crisp * 0.05}px ${h * crisp * 0.12}px -${h * crisp * 0.03}px rgba(0,0,0,0.85), 0 0 0 ${1.6 * crisp}px rgba(255,255,255,0.2)` : undefined,
+        WebkitBoxReflect: mirror > 0.01 ? `below ${h * crisp * 0.02}px linear-gradient(transparent 72%, rgba(0,0,0,${0.3 * mirror}))` : undefined,
         ...style,
       }}
     >

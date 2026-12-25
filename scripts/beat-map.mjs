@@ -123,10 +123,10 @@ const sections = [
 
 // What each video plays: [from, to) in track beats, one or more pieces. 70 beats are 30 s.
 const edits = {
-  main: [[152, 245.34]],
+  main: [[136, 276.02]],
   "short-01-flagship": [[-24, 22.67]],
   "short-02-by-hand": [[25, 60]],
-  "short-03-switch": [[249, 284]],
+  "short-03-switch": [[276, 311]],
   "short-04-free": [[313, 348]],
 };
 const shorts = Object.entries(edits).filter(([n]) => n !== "main");
@@ -139,9 +139,10 @@ for (const [i, [a, x1]] of shorts.entries())
 console.log(`Most music shared by two shorts: ${worst[0].toFixed(2)} s, ${worst[1]}`);
 // How alike the openings sound: pitch of the first 16 beats, bar against bar.
 const names = Object.keys(edits);
+const barAt = (beat) => bars.findLast((x) => x.beat <= beat) ?? bars[0];
 for (const [i, a] of names.entries())
   for (const b of names.slice(i + 1)) {
-    const s = mean([0, 4, 8, 12].map((k) => alike(bars.find((x) => x.beat === edits[a][0][0] + k), bars.find((x) => x.beat === edits[b][0][0] + k))));
+    const s = mean([0, 4, 8, 12].map((k) => alike(barAt(edits[a][0][0] + k), barAt(edits[b][0][0] + k))));
     if (s > 0.75) console.log(`Openings alike: ${a} and ${b} ${s.toFixed(2)}`);
   }
 writeFileSync("src/film/beats.json", JSON.stringify({ bpm: BPM, drop: DROP, duration: +duration.toFixed(3), sections, edits, beats: beats.map((b) => ({ beat: b.beat, time: +at(b.beat).toFixed(3), hit: +(b.hit / top).toFixed(2) })), bars: bars.map(({ v, ...b }) => b) }, null, 1));
