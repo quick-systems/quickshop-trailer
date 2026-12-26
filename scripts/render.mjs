@@ -88,7 +88,8 @@ const picture = async (serveUrl, composition, moments, file) => {
     jpegQuality: 97,
     outputDir: null,
     muted: true,
-    concurrency: 3,
+    // PAGES=2 for a computer that is short of memory: every page holds the whole 3D world.
+    concurrency: Number(process.env.PAGES ?? 3),
     onStart: () => undefined,
     onFrameUpdate: (done) => {
       if (done < (shown + 0.25) * times.length) return;

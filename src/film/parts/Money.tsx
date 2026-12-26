@@ -13,41 +13,53 @@ export const PAYMENTS = [
   { ...product("vip"), player: "Alex" },
   { ...product("legend"), player: "Zuri" },
 ];
-export const MONEY = { w: 332, h: 304, head: 88, row: 62, gap: 7, pad: 16 };
-export const rowTop = (i: number) => MONEY.head + i * (MONEY.row + MONEY.gap);
+export const MONEY = { w: 332, h: 162 };
 // The sum after the first `n` payments.
 export const sumOf = (n: number) => PAYMENTS.slice(0, n).reduce((s, p) => s + p.price, 0);
 
-// `lit` 0 to 1 per payment: how fresh it is. `bare` leaves the payments out.
-export const moneyFace = (scale: number, { total, lit, big, bare }: { total: (t: number) => number; lit: readonly number[]; big: number; bare?: boolean }): Face => ({
+// `big` 0 to 1 lights the sum up.
+export const moneyFace = (scale: number, { total, big }: { total: (t: number) => number; big: number }): Face => ({
   ...MONEY,
   scale,
   radius: 44,
   bg: DARK,
   node: (
     <Viewport width={MONEY.w} height={MONEY.h}>
-      <style>{".money .qs-slot{width:46px!important;height:46px!important;border-radius:13px!important}.money .qs-slot img{scale:1.5}"}</style>
-      <div className="money" style={{ position: "relative", height: MONEY.h }}>
-        <div className="money-total flex items-center justify-between" style={{ position: "absolute", left: MONEY.pad + 2, right: MONEY.pad + 2, top: 6, height: MONEY.head - 12 }}>
-          <span>
-            <FontAwesomeIcon icon={faStripe} style={{ fontSize: 76, height: 36, display: "block" }} color="#a5a0ff" />
-            <span className="block font-semibold text-white/65" style={{ fontSize: 19, letterSpacing: "-0.02em", lineHeight: 1.1, marginTop: 2 }}>Today</span>
-          </span>
-          <span className="font-semibold text-white" style={{ fontSize: 57, letterSpacing: "-0.045em", transform: `scale(${1 + 0.13 * big})`, transformOrigin: "100% 50%", color: `color-mix(in srgb, #6ee7b7 ${100 * big}%, #fff)` }}>
-            <NumberRoll of={total} decimals={2} prefix="$" />
-          </span>
+      <div style={{ position: "relative", height: MONEY.h }}>
+        <div className="flex items-center" style={{ position: "absolute", left: 18, right: 16, top: 12, height: 38, gap: 11 }}>
+          <FontAwesomeIcon icon={faStripe} style={{ fontSize: 70, height: 33, display: "block" }} color="#a5a0ff" />
+          <span className="font-semibold text-white/65" style={{ fontSize: 21, letterSpacing: "-0.02em", lineHeight: 1 }}>Today</span>
+          <span style={{ marginLeft: "auto", fontSize: 17.5, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1, padding: "7px 11px 8px", borderRadius: 11, color: "rgba(255,255,255,.86)", background: "rgba(255,255,255,.09)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>Demo store</span>
         </div>
-        {bare ? null : PAYMENTS.map((p, i) => (
-          <div key={p.id} className={`pay-${i} flex items-center`} style={{ position: "absolute", left: MONEY.pad - 6, right: MONEY.pad - 6, top: rowTop(i), height: MONEY.row, gap: 10, padding: "0 12px 0 10px", borderRadius: 17, background: `color-mix(in srgb, rgb(52 211 153) ${8 + 34 * lit[i]}%, #15161b)`, boxShadow: `inset 0 0 0 1.5px rgba(110,231,183,${0.16 + 0.55 * lit[i]})` }}>
-            <ItemSlot src={p.icon} size="md" />
-            <span className="min-w-0 flex-1">
-              <span className="block whitespace-nowrap font-semibold text-white" style={{ fontSize: 21.5, lineHeight: 1.12, letterSpacing: "-0.03em" }}>{p.name}</span>
-              <span className="block font-mono text-white/70" style={{ fontSize: 18, lineHeight: 1.2, letterSpacing: "-0.03em" }}>{p.player}</span>
-            </span>
-            <span className="font-semibold tabular-nums text-emerald-300" style={{ fontSize: 25, letterSpacing: "-0.04em" }}>+{formatMoney(p.price, "USD")}</span>
-          </div>
-        ))}
+        <div className="font-semibold" style={{ position: "absolute", left: 0, right: 0, top: 57, height: 94, display: "grid", placeItems: "center", fontSize: 91, letterSpacing: "-0.05em", transform: `scale(${1 + 0.05 * big})`, color: `color-mix(in srgb, #6ee7b7 ${100 * big}%, #fff)`, filter: big > 0.02 ? `drop-shadow(0 0 ${15 * big}px rgba(110,231,183,${0.5 * big}))` : undefined }}>
+          <NumberRoll of={total} decimals={2} prefix="$" />
+        </div>
       </div>
     </Viewport>
   ),
 });
+
+// One payment as a card of its own. `lit` 0 to 1 is how fresh it is.
+export const PAID = { w: 316, h: 64 };
+export const paidFace = (scale: number, i: number, lit: number): Face => {
+  const p = PAYMENTS[i];
+  return {
+    ...PAID,
+    scale,
+    radius: 19 * scale,
+    bg: `color-mix(in srgb, rgb(52 211 153) ${(12 + 34 * lit).toFixed(1)}%, #14161a)`,
+    node: (
+      <Viewport width={PAID.w} height={PAID.h}>
+        <style>{".money .qs-slot{width:48px!important;height:48px!important;border-radius:13px!important}.money .qs-slot img{scale:1.5}"}</style>
+        <div className="money flex items-center" style={{ height: PAID.h, gap: 11, padding: "0 14px 0 9px", borderRadius: 19, boxShadow: `inset 0 0 0 1.5px rgba(110,231,183,${(0.2 + 0.6 * lit).toFixed(3)})` }}>
+          <ItemSlot src={p.icon} size="md" />
+          <span className="min-w-0 flex-1">
+            <span className="block whitespace-nowrap font-semibold text-white" style={{ fontSize: 22, lineHeight: 1.12, letterSpacing: "-0.03em" }}>{p.name}</span>
+            <span className="block font-mono text-white/70" style={{ fontSize: 18.5, lineHeight: 1.2, letterSpacing: "-0.03em" }}>{p.player}</span>
+          </span>
+          <span className="font-semibold tabular-nums text-emerald-300" style={{ fontSize: 25, letterSpacing: "-0.04em" }}>+{formatMoney(p.price, "USD")}</span>
+        </div>
+      </Viewport>
+    ),
+  };
+};

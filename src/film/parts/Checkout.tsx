@@ -1,8 +1,6 @@
-import type { ReactNode } from "react";
 import Shop from "@/components/home/Shop";
 import { en } from "@/content/home/copy";
 import { showcaseSample } from "@/lib/showcase-sample";
-import { sans } from "../core/fonts";
 import { Viewport } from "../core/viewport";
 import { DARK, type Face } from "../kit/surface";
 import { Film } from "../state";
@@ -62,33 +60,3 @@ export const payFace = (scale: number, { paying, press, spin }: { paying: boolea
   scale,
   node: <Sim kind="pay" {...PAY} state={{ "Shop.chosenStep": 1, "Shop.code": "", "Shop.nickname": SALE.player, "Shop.debounced": SALE.player, "Shop.method": 0, "Shop.paying": paying }} css={`.buy-pay .qs-sim-step>div:last-child>button{scale:${(1 - 0.05 * press).toFixed(4)}}.buy-pay .qs-spinner{rotate:${spin.toFixed(1)}deg}`} />,
 });
-
-// The green check of the paid order, as large as the frame lets it be. `draw` 0 to 1 runs the tick, `says` lets the amount in.
-export const CHECK = { w: 300, h: 300 };
-const GREEN = "#34d399";
-export const checkFace = (scale: number, { draw, says }: { draw: number; says: number }): Face => ({
-  ...CHECK,
-  scale,
-  radius: (CHECK.w * scale) / 2,
-  bg: GREEN,
-  node: (
-    <Tick draw={draw}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 208, textAlign: "center", fontFamily: sans, fontSize: 37, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1.1, color: "#032318", opacity: says, transform: `translateY(${(1 - says) * 14}px)` }}>Paid ${SALE.price}</div>
-    </Tick>
-  ),
-});
-// Two bars that grow out of each other, in px of the face.
-const LEGS = [
-  { x: 97, y: 127, length: 55, turn: 45 },
-  { x: 136, y: 166, length: 106, turn: -49.7 },
-];
-const THICK = 22;
-const Tick: React.FC<{ draw: number; children: ReactNode }> = ({ draw, children }) => (
-  <div style={{ position: "absolute", inset: 0 }}>
-    {LEGS.map(({ x, y, length, turn }, i) => {
-      const run = Math.min(1, Math.max(0, (draw * (LEGS[0].length + LEGS[1].length) - (i ? LEGS[0].length : 0)) / length));
-      return run > 0 ? <div key={turn} style={{ position: "absolute", left: x - THICK / 2, top: y - THICK / 2, width: length * run + THICK, height: THICK, borderRadius: THICK / 2, background: "#032318", transformOrigin: `${THICK / 2}px 50%`, transform: `rotate(${turn}deg)` }} /> : null;
-    })}
-    {children}
-  </div>
-);

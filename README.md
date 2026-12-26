@@ -9,6 +9,9 @@ and the money is in the owner's Stripe account.
 
 The store, the dashboard and the checkout in the films are the real quickshop
 components, imported from the product repository and driven frame by frame.
+They stand in one 3D room with a block island, a diamond, a wall of themes and a
+glass price made with [three.js](https://threejs.org), all seen by one camera
+with real depth of field and motion blur.
 
 ## Requirements
 
@@ -36,6 +39,7 @@ belongs to its owners and is not licensed for redistribution. Render without it:
 ```bash
 npm run render -- --no-music                     # all films, effects only
 npm run render -- short-01-flagship --no-music   # one film
+PAGES=2 npm run render -- --no-music             # short of memory: two pages, not three
 ```
 
 The films land in `out/launch/<id>-sfx-only.mp4`, their sound cue lists in
@@ -58,6 +62,8 @@ npm run dev      # Remotion Studio. It plays the sound of the last render
 npm run lint     # eslint and tsc
 npm run prep     # take the styles, themes and pictures from quickshop and quickshop-themes again
 npm run stills -- short-01-flagship out/stills "0,90,180"   # single frames
+node scripts/check.mjs short-01-flagship     # headlines covered, objects cut by the frame
+node scripts/plates.mjs                      # take the pictures of the theme wall again
 ```
 
 ## Layout
@@ -66,8 +72,9 @@ npm run stills -- short-01-flagship out/stills "0,90,180"   # single frames
 src/film/films/    one scene list per film, in beats of the song
 src/film/scenes/   the scenes, shared by all films
 src/film/kit/      the room, its camera, surfaces, type and timing
+src/film/gl/       the 3D objects and the renderer that adds up moments of light
 src/film/parts/    the product components the scenes show
-src/film/island/   the block island and its player
+src/film/island/   the plan of the block island
 scripts/           render, motion blur, sound effects and mix, checks
 ```
 

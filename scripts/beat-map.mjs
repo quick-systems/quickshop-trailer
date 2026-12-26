@@ -123,7 +123,7 @@ const sections = [
 
 // What each video plays: [from, to) in track beats, one or more pieces. 70 beats are 30 s.
 const edits = {
-  main: [[136, 276.02]],
+  main: [[-12, 32], [180, 276.02]],
   "short-01-flagship": [[-24, 22.67]],
   "short-02-by-hand": [[25, 60]],
   "short-03-switch": [[276, 311]],

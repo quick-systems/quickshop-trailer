@@ -53,8 +53,6 @@ export const fieldsFace = (scale: number, { step, name, price, art, press }: { s
   radius: 40,
   node: <Form {...FIELD} scroll={step * FIELD.h} css={`${FIELDS}.form #${step < 0.5 ? "name" : "price"}{border-color:rgb(168 85 247/.9)!important}.form .h-16.w-16 img{scale:${(1.75 * art).toFixed(3)}}.form button[type=submit]{scale:${(1 - 0.05 * press).toFixed(4)}}`} values={{ name, price, icon: art > 0 ? asset("/demo/items/mvp-rank.png") : "" }} />,
 });
-// Where the picture stands in its field.
-export const SLOT = { x: FIELD.w - 34 - 53, y: FIELD.h / 2 };
 
 // The command field of the same form.
 export const COMMAND = { w: 332, h: 139 };

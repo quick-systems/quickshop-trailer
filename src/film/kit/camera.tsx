@@ -2,9 +2,10 @@ import { createContext, useContext } from "react";
 import { useVideoConfig } from "remotion";
 
 // One virtual camera over a 3D stage. World units are pixels of the frame at the point the camera looks at, with zoom 1.
+// `open` is how wide the lens is: what stands before or behind the distance `focus` (1 is the target) gets that much softer.
 // The camera orbits its target, so a move in on a button is a new target and a larger zoom.
-export type Lens = { x: number; y: number; z: number; zoom: number; yaw: number; pitch: number; roll: number };
-export const HOME_LENS: Lens = { x: 0, y: 0, z: 0, zoom: 1, yaw: 0, pitch: 0, roll: 0 };
+export type Lens = { x: number; y: number; z: number; zoom: number; yaw: number; pitch: number; roll: number; open: number; focus: number };
+export const HOME_LENS: Lens = { x: 0, y: 0, z: 0, zoom: 1, yaw: 0, pitch: 0, roll: 0, open: 26, focus: 1 };
 export const FOCAL = 1700;
 
 // Row-major 4x4.
@@ -37,6 +38,8 @@ export const see = (m: M4, x: number, y: number, z: number) => {
   const w = m[12] * x + m[13] * y + m[14] * z + m[15];
   return { x: (m[0] * x + m[1] * y + m[2] * z + m[3]) / w, y: (m[4] * x + m[5] * y + m[6] * z + m[7]) / w, k: 1 / w, w };
 };
+// Blur in px of the frame for something that far away. Around the focus there is room to move, so a panel that sways stays sharp.
+export const softness = ({ open, focus }: Lens, w: number) => Math.min(34, open * Math.max(0, Math.abs(1 - focus / Math.max(0.12, w)) - 0.11));
 // The stacking order of something that far from the lens; always over the backdrop.
 export const layer = (w: number) => Math.round(w <= 4 ? 5000 - w * 1000 : 4000 / w);
 export const matrixOf = (view: M4, model: M4) => mul(view, model);

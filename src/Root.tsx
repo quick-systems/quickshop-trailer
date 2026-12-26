@@ -11,6 +11,7 @@ export const RemotionRoot: React.FC = () => (
     {FILMS.map((film) => (
       <Composition key={film.id} id={film.id} component={FilmView} durationInFrames={film.frames} fps={30} width={film.wide ? 1920 : 1080} height={film.wide ? 1080 : 1920} defaultProps={{ film: film.id, music: true }} />
     ))}
-    <Still id="Plate" component={Plate} width={1110} height={1066} defaultProps={{ theme: "aurora" }} />
+    <Still id="Plate-tall" component={Plate} width={1080} height={1920} defaultProps={{ theme: "aurora", shape: "tall" }} />
+    <Still id="Plate-wide" component={Plate} width={1920} height={1080} defaultProps={{ theme: "aurora", shape: "wide" }} />
   </>
 );

@@ -21,12 +21,12 @@ export type Say = {
   stood?: boolean;
   notes?: readonly { text: string; size: number; gap?: number; dim?: boolean; at?: number }[];
 };
-export const Says: React.FC<{ says: readonly Say[]; len: number; first?: boolean }> = ({ says, len, first }) => {
+export const Says: React.FC<{ says: readonly Say[]; len: number; first?: boolean; plain?: number }> = ({ says, len, first, plain }) => {
   const L = useLayout();
   return (
     <>
       {says.map(({ rows, size, scale, at, out, stays, stood, notes }) => (
-        <Line key={rows.join()} rows={rows} size={pick(L, ...size)} scale={scale} at={stood ? -99 : at === undefined ? (first ? -9 : 1) : f(at)} out={stays ? undefined : out === undefined ? len - OUT : f(out) - OUT} notes={notes?.map((n) => ({ ...n, at: n.at === undefined ? undefined : f(n.at) }))} />
+        <Line key={rows.join()} rows={rows} size={pick(L, ...size)} scale={scale} plain={plain} at={stood ? -99 : at === undefined ? (first ? -9 : 1) : f(at)} out={stays ? undefined : out === undefined ? len - OUT : f(out) - OUT} notes={notes?.map((n) => ({ ...n, at: n.at === undefined ? undefined : f(n.at) }))} />
       ))}
     </>
   );

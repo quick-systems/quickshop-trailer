@@ -9,6 +9,9 @@ export const SHUTTER = 0.4;
 export type Take = { times?: number[]; probe?: boolean };
 
 const Probing = createContext(false);
+// How many moments the frame on screen is made of (none outside of a render), and how much of the shutter each one covers.
+const Moment = createContext({ count: 0, slot: SHUTTER });
+export const useMoment = () => ({ ...useContext(Moment), probe: useContext(Probing) });
 // Keeps the names of two shots apart while both are on.
 export const TrackScope = createContext("");
 // What the sound and the layout check need to know about a moving object: where it is on the frame and how large.
@@ -18,13 +21,21 @@ export const useTrack = () => {
   return (name: string | undefined, x: number, y: number, k: number) => (on && name ? { "data-track": scope + name, "data-at": `${x.toFixed(2)},${y.toFixed(2)},${k.toFixed(5)}` } : {});
 };
 
-// Stands on the frame where something moves that the probe cannot follow by itself. It shows nothing.
-export const Follow: React.FC<{ x: number; y: number }> = ({ x, y }) => <div style={{ position: "absolute", left: x, top: y, width: 4, height: 4 }} />;
-
 export const Shutter: React.FC<{ take?: Take; cues: readonly Cue[]; children: React.ReactNode }> = ({ take, cues, children }) => {
   const f = useCurrentFrame();
   if (take?.probe) return <Probe cues={cues}>{children}</Probe>;
-  return take?.times ? <Freeze frame={take.times[f]}>{children}</Freeze> : <>{children}</>;
+  if (!take?.times) return <>{children}</>;
+  const { times } = take;
+  const own = (i: number) => times[i] !== undefined && Math.floor(times[i]) === Math.floor(times[f]);
+  let [a, b] = [f, f];
+  while (own(a - 1)) a--;
+  while (own(b + 1)) b++;
+  const count = b - a + 1;
+  return (
+    <Moment.Provider value={{ count, slot: count > 1 ? times[a + 1] - times[a] : SHUTTER }}>
+      <Freeze frame={times[f]}>{children}</Freeze>
+    </Moment.Provider>
+  );
 };
 
 type Box = { l: number; t: number; r: number; b: number };

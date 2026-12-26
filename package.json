@@ -17,11 +17,13 @@
     "@remotion/renderer": "4.0.551",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "remotion": "4.0.551"
+    "remotion": "4.0.551",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@remotion/eslint-config-flat": "4.0.551",
     "@types/react": "19.2.7",
+    "@types/three": "0.188.0",
     "@types/web": "0.0.166",
     "eslint": "9.19.0",
     "playwright": "^1.62.0",

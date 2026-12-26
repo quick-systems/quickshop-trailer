@@ -64,6 +64,7 @@ export const byHandScene = ({ id = "chat", says, lands }: { id?: string; says: r
     tail: 9,
     View,
     moves: (len) => ({
+      open: [[-30, 40, 1], [len - 8, 26, 8]],
       yaw: [[-30, 18, 1], [-10, -5, 40, SETTLE], ...at.slice(1).map((a, i) => [a - 6, i % 2 ? -4 : 6, 22, SWING] as const), [len - 9, 0, 9, SWING]],
       pitch: [[-30, -8, 1], [-10, 1, 40, SETTLE]],
       zoom: [[-30, 1.1, 1], [-10, 1, 28, SETTLE], [f(4), 1.04, len - f(4) - 8, SETTLE], [len - 9, 1, 9, SWING]],

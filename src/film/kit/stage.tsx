@@ -1,10 +1,8 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { pick, useLayout } from "../core/layout";
 import { INK, PURPLE } from "../core/ui";
-import { IslandView, NameTag, type IslandViewProps, type TagProps } from "../island/view";
-import { MEADOW } from "../island/voxel";
 import { useTrack } from "./blur";
-import { layer, see, useCamera } from "./camera";
+import { see, useCamera } from "./camera";
 import { decay, go, SWING } from "./ease";
 
 // The room: deep black with one wide light behind the hero, which swings against the camera.
@@ -21,36 +19,6 @@ export const Stage: React.FC<{ glow?: number; children?: React.ReactNode }> = ({
       <div {...tracked("camera", -lens.yaw * 26 - lens.x, lens.pitch * 26 - lens.y, lens.zoom * Math.exp(-lens.z / 2200))} />
       {children}
     </AbsoluteFill>
-  );
-};
-
-// A pool of soft light behind an object of the world.
-export const Halo: React.FC<{ x: number; y: number; z?: number; size: number; strength: number; colour?: string; over?: number }> = ({ x, y, z = 0, size, strength, colour = PURPLE.b, over = -30 }) => {
-  const { m } = useCamera();
-  const p = see(m, x, y, z);
-  const s = size * p.k;
-  if (strength <= 0.01) return null;
-  return <div data-loose="" style={{ position: "absolute", left: p.x - s, top: p.y - s, width: s * 2, height: s * 2, background: `radial-gradient(closest-side, ${colour}, transparent)`, opacity: strength, zIndex: layer(p.w) + over }} />;
-};
-
-// The island as an object of the world: it turns with the camera and keeps its size against the planes next to it.
-export type IslandPose = { x: number; y: number; z: number; size: number; yaw: number; pitch: number };
-const RASTER = 2;
-export const useIslandPose = (at: IslandPose) => {
-  const { m, lens } = useCamera();
-  const p = see(m, at.x, at.y, at.z);
-  return { p, k: (at.size * p.k) / RASTER, pose: { x: 0, y: 0, s: RASTER, yaw: at.yaw + lens.yaw, pitch: at.pitch + lens.pitch } };
-};
-type IslandProps = Omit<IslandViewProps, "pose"> & { at: IslandPose; track?: string; over?: number; tag?: TagProps };
-export const Island3D: React.FC<IslandProps> = ({ at, track, over = 0, opacity = 1, tag, spec = MEADOW, ...rest }) => {
-  const { p, k, pose } = useIslandPose(at);
-  const tracked = useTrack();
-  if (p.w < 0.1 || opacity <= 0.002) return null;
-  return (
-    <div data-isle="" {...tracked(track, p.x, p.y, p.k)} style={{ position: "absolute", left: p.x, top: p.y, width: 0, height: 0, opacity, zIndex: layer(p.w) + over, transform: `scale(${k})` }}>
-      <IslandView pose={pose} spec={spec} {...rest} />
-      {tag ? <NameTag {...tag} pose={pose} spec={spec} size={tag.size / k} /> : null}
-    </div>
   );
 };
 
@@ -84,3 +52,11 @@ export const Cursor3D: React.FC<{ stops: CursorStop[]; from: number; to: number;
   );
 };
 export const pressed = (t: number, at: number) => (t < at - 3 || t > at + 7 ? 0 : t <= at ? (t - at + 3) / 3 : decay(t, at, 14));
+
+// Darkness behind a headline while the world fills the frame: what comes near the words sinks into it. In 16:9 it lies on the left, in 9:16 on top.
+export const Shade: React.FC<{ on?: number; reach?: number; strength?: number }> = ({ on = 1, reach = 1, strength = 0.94 }) => {
+  const L = useLayout();
+  if (on <= 0.002) return null;
+  const at = (v: number, o: number) => `rgba(5,5,7,${(o * strength).toFixed(3)}) ${(v * reach).toFixed(1)}%`;
+  return <div data-loose="" style={{ position: "absolute", inset: 0, zIndex: 8950, opacity: on, background: pick(L, `linear-gradient(90deg, ${at(0, 1)}, ${at(33, 0.94)}, ${at(44, 0.6)}, ${at(53, 0.22)}, ${at(63, 0)})`, `linear-gradient(180deg, ${at(0, 1)}, ${at(25, 0.94)}, ${at(33, 0.62)}, ${at(40, 0.22)}, ${at(47, 0)})`) }} />;
+};

@@ -1,77 +1,93 @@
+import * as THREE from "three";
 import { sans } from "../core/fonts";
 import { pick, useLayout, type Layout } from "../core/layout";
 import { accent } from "../core/ui";
-import { decay, go, mix, SETTLE, SWING } from "../kit/ease";
-import { Plane3D } from "../kit/plane";
-import { Halo } from "../kit/stage";
+import { GlLayer } from "../gl/Layer";
+import { lampsTo } from "../gl/studio";
+import { aim, type Held, type Orbit } from "../gl/world";
+import { zero as glass } from "../gl/zero";
+import { FOCAL } from "../kit/camera";
+import { decay, go, mix } from "../kit/ease";
 import { Surface } from "../kit/surface";
 import type { Scene, SceneProps } from "../kit/world";
-import { Giant } from "../parts/Giant";
 import type { Cue } from "../Sound";
 import { f, Says, useT, type FromOf, type Say } from "./common";
 
-// What it costs: one figure that counts down to nothing and stops, then the two things that belong to it.
-// What was there before steps back, or drops out of the frame with the island it stood on.
-type Plan = { id: string; at: number; says: readonly Say[]; from: FromOf; zero: number; fee: number; note: readonly number[]; notes: readonly string[]; sweep?: number; drops?: boolean };
-const COUNT = [9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+// What it costs: "$0" as a block of glass the camera goes around while light travels through it, and under it the two things that belong to it.
+// What was there before turns its edge to the lens, and what comes out of the turn is the figure. It leaves the same way.
+type Plan = { id: string; at: number; says: readonly Say[]; from: FromOf; zero: number; fee: number; note: readonly number[]; notes: readonly string[]; light?: readonly number[] };
 
-const placeOf = (L: Layout) => pick(L, { x: 360, y: -166, size: 640, low: 184, month: 118, fee: 104, note: 46 }, { x: -35, y: -230, size: 540, low: 106, month: 150, fee: 126, note: 46 });
+const placeOf = (L: Layout) => pick(L, { x: 372, y: -168, size: 456, low: 226, month: 112, fee: 100, note: 44 }, { x: -35, y: -196, size: 452, low: 196, month: 142, fee: 120, note: 46 });
+export const OUT = 7;
+// Where the figure is when it stands on its edge, for what comes out of the turn.
+export const zeroLeft = (L: Layout): Held => ({ x: L.W / 2 + placeOf(L).x, y: L.H / 2 + placeOf(L).y, size: placeOf(L).size * 0.92 });
 
-export const priceScene = ({ id, at, says, from, zero, fee, note, notes, sweep, drops }: Plan): Scene => {
-  const T = { zero: f(zero), fee: f(fee), notes: note.map(f), sweep: sweep === undefined ? f(zero) + 4 : f(sweep) };
+export const priceScene = ({ id, at, says, from, zero, fee, note, notes, light = [] }: Plan): Scene => {
+  const T = { zero: f(zero), fee: f(fee), notes: note.map(f) };
   const View: React.FC<SceneProps> = ({ len }) => {
     const t = useT();
     const L = useLayout();
     const P = placeOf(L);
-    // Slower towards the end, one sharp digit at a time.
-    const p = go(Math.floor(t), T.zero - 15, 15, (x) => 1 - (1 - x) ** 1.8);
-    const digit = COUNT[Math.min(COUNT.length - 1, Math.floor(p * (COUNT.length - 0.001)))];
-    const come = go(t, 4, T.zero - 4);
-    const hit = t < T.zero + 1 ? go(t, T.zero - 3, 4, (x) => x) : decay(t, T.zero + 1, 14);
     const gone = go(t, len - 9, 6, (x) => x);
-    // The figure ends up where the button of the next scene opens.
-    const q = go(t, len - 8, 10, SWING);
-    const text = (size: number, top: number, from: number, style: React.CSSProperties, says: string, colour = false) => (
-      <Plane3D x={P.x} y={top} z={0} w={1100} h={size * 1.3} opacity={go(t, from, 9, (x) => x) * (1 - gone)} over={30}>
-        <div style={{ textAlign: "center", transform: `translateY(${(1 - go(t, from, 11)) * 34}px)` }}>
-          <span data-word="" style={{ display: "inline-block", fontFamily: sans, fontSize: size, lineHeight: 1.2, whiteSpace: "nowrap", ...style, ...(colour ? accent : {}) }}>{says}</span>
-        </div>
-      </Plane3D>
+    const orbitAt = (now: number): Orbit => {
+      const come = go(now, OUT, T.zero - OUT + 6, (x) => 1 - (1 - x) ** 3.4);
+      const out = go(now, len - OUT, OUT, (x) => x * x);
+      const away = FOCAL / P.size;
+      const round = go(now, T.zero - 4, len - T.zero + 4, (x) => x);
+      return {
+        at: new THREE.Vector3(mix(-0.3, 0, come), mix(-0.05, 0, come), 0),
+        dist: mix(away * 1.04, away * (1.05 - 0.1 * round), come) * (1 + 0.012 * Math.sin((now - T.zero) * 0.8) * decay(now, T.zero, 14)),
+        yaw: mix(88, 26, come) - 50 * round - 78 * out,
+        pitch: mix(2, 9, come) - 4 * round,
+        roll: mix(-7, 0, come),
+        x: P.x * mix(0.94, 1, come),
+        y: P.y + 34 * (1 - come),
+      };
+    };
+    const pose = (now: number) => {
+      const set = glass();
+      const orbit = orbitAt(now);
+      aim(set.camera, orbit);
+      // Light goes through it as it arrives, and again on the beats that follow.
+      const runs = [OUT - 2, ...light.map(f)];
+      const start = [...runs].reverse().find((r) => now >= r) ?? runs[0];
+      set.run.uBand.value = mix(-1.5, 1.6, go(now, start, 40, (x) => x));
+      set.run.uRun.value = 1;
+      set.looks.forEach((m) => lampsTo(m, set.camera, 0.1, -0.5 + 0.016 * now, 0));
+      return { focus: orbit.dist, aperture: 0.045 + 0.07 * (1 - go(now, OUT, T.zero - OUT + 4)), x: orbit.x, y: orbit.y, bloom: 0.14 };
+    };
+    const text = (size: number, top: number, at: number, style: React.CSSProperties, words: string) => (
+      <div style={{ position: "absolute", left: L.W / 2 + P.x - 600, width: 1200, top: L.H / 2 + top - size * 0.6, textAlign: "center", zIndex: 9000, opacity: go(t, at, 9, (x) => x) * (1 - gone), transform: `translateY(${(1 - go(t, at, 12)) * 30}px)` }}>
+        <span data-word="" style={{ display: "inline-block", fontFamily: sans, fontSize: size, lineHeight: 1.2, whiteSpace: "nowrap", ...style }}>{words}</span>
+      </div>
     );
-    const start = from(L);
-    const month = P.low;
+    const before = from(L);
+    const turn = go(t, 0, OUT, (x) => x * x);
     return (
       <>
-        <Surface steps={[{ at: -99, ...start }]} move={drops ? { y: 1700 * go(t, 0, 9, (x) => x ** 1.6) } : { z: -700 * go(t, 0, 7, (x) => x * x) }} opacity={drops ? 1 - go(t, 9, 1) : 1 - go(t, 0, 4, (x) => x)} track="gone" over={400} fast />
-        <Halo x={P.x} y={P.y} size={700} strength={(0.2 + 0.3 * hit) * go(t, 0, 8, (x) => x) * (1 - q)} />
-        <Giant text={`$${digit}`} size={P.size} x={mix(P.x, pick(L, 0, -35), q)} y={mix(P.y, 0, q)} z={-2600 * (1 - come) + 90 * hit} scale={1 - 0.75 * q} rx={16 * (1 - come)} ry={-34 * (1 - come) - 13 + 20 * go(t, T.zero, len, SETTLE)} depth={P.size * 0.22} opacity={go(t, 4, 4) * (1 - go(t, len - 3, 4, (x) => x))} sweep={go(t, T.sweep, 32, SETTLE)} track="figure" />
-        {text(P.month, month, T.zero + 1, { fontWeight: 700, letterSpacing: "-0.045em", color: "#fff" }, "a month")}
-        {text(P.fee, month + P.month * 0.62 + P.fee * 0.72, T.fee, { fontWeight: 700, letterSpacing: "-0.045em" }, "5% per sale", true)}
+        {t < OUT ? <Surface steps={[{ at: -99, ...before }]} move={{ x: (P.x - (before.pose.x ?? 0)) * turn, y: (P.y - (before.pose.y ?? 0)) * turn, z: 260 * turn, ry: (90 - (before.pose.ry ?? 0)) * turn }} track="gone" over={400} fast shadow /> : null}
+        {t >= OUT ? <GlLayer z={2} shot={() => glass().shot} aim={(shot) => (shot.pose = pose)} opacity={t < len ? 1 : 0} /> : null}
+        {text(P.month, P.low, T.zero, { fontWeight: 700, letterSpacing: "-0.045em", color: "#fff" }, "a month")}
+        {text(P.fee, P.low + P.month * 0.6 + P.fee * 0.66, T.fee, { fontWeight: 700, letterSpacing: "-0.045em", ...accent }, "5% per sale")}
         {notes.map((n, i) => (
-          <div key={n} style={{ display: "contents" }}>{text(P.note, month + P.month * 0.62 + P.fee * 1.5 + P.note * (0.9 + i * 1.32), T.notes[i], { fontWeight: 550, letterSpacing: "-0.03em", color: "rgba(255,255,255,0.86)" }, n)}</div>
+          <div key={n} style={{ display: "contents" }}>{text(P.note, P.low + P.month * 0.6 + P.fee * 1.42 + P.note * (0.9 + i * 1.32), T.notes[i], { fontWeight: 550, letterSpacing: "-0.03em", color: "rgba(255,255,255,0.88)" }, n)}</div>
         ))}
-        {/* The words are gone before the figure sets off, which on a wide frame crosses the place they stood. */}
-        <Says says={says} len={len - 5} />
+        <Says says={says} len={len - 3} />
       </>
     );
   };
   return {
     id,
     at,
-    tail: 6,
     View,
-    moves: (len) => ({
-      yaw: [[0, -6, 14, SWING], [T.zero, 5, len - T.zero, SETTLE]],
-      pitch: [[0, 4, 12, SWING], [T.zero - 4, -1, 20, SETTLE]],
-      zoom: [[0, 1, 10, SWING], [T.zero - 2, 1.035, 5, SWING], [T.zero + 4, 1, 26, SETTLE], [T.fee, 1.03, Math.max(12, len - T.fee), SETTLE]],
-      x: [[0, 0, 10, SWING]],
-      y: [[0, 0, 10, SWING]],
-    }),
-    cues: (): Cue[] => [
-      ...[0, 4, 8, 12].map((d): Cue => ({ at: T.zero - 15 + d, sound: "tick", event: "the price counts down", gain: -1 })),
-      { at: T.zero, sound: "thud", event: "$0 a month stands", gain: 0, duck: 1.5 },
-      { at: T.sweep, to: T.sweep + 30, sound: "sweep", event: "light runs over it", gain: -4 },
+    moves: () => ({ yaw: [[0, 0, 6]], pitch: [[0, 0, 6]], zoom: [[0, 1, 6]], x: [[0, 0, 6]], y: [[0, 0, 6]], z: [[0, 0, 6]], glow: [[0, 0.6, 8], [T.zero, 1.05, 10]] }),
+    cues: (len): Cue[] => [
+      { at: 0, to: T.zero, sound: "whoosh", event: "it turns over and is the figure", gain: -2 },
+      { at: OUT, to: OUT + 40, sound: "sweep", event: "light travels through the glass", gain: -5 },
+      { at: T.zero, sound: "impact", event: "$0 a month stands", gain: -4, duck: 1.5 },
+      ...light.map((b): Cue => ({ at: f(b), to: f(b) + 40, sound: "sweep", event: "light travels through it again", gain: -7 })),
       { at: T.fee, sound: "tick", event: "5% per sale", gain: 0 },
+      { at: len - OUT, to: len, sound: "whoosh", event: "it turns its edge to the lens", gain: -7 },
     ],
   };
 };

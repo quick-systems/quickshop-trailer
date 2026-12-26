@@ -1,7 +1,7 @@
 import { useCurrentFrame } from "remotion";
 import { useLayout } from "../core/layout";
 import { sans } from "../core/fonts";
-import { accent, headline } from "../core/ui";
+import { accentOf, headline } from "../core/ui";
 import { go, leave } from "./ease";
 
 type Note = { text: string; size: number; gap?: number; dim?: boolean; at?: number };
@@ -18,13 +18,15 @@ type Props = {
   // Px from the top of the frame, instead of the top of the safe area in 9:16 and the middle of the frame in 16:9.
   y?: number;
   align?: "left" | "center";
+  // 0 to 1: how far its coloured words turn white, while something bright passes behind them.
+  plain?: number;
 };
 export const IN = 9;
 export const OUT = 6;
 
 // The headline of a scene. The whole line comes in at once, stands still on the frame whatever the camera does, and is gone before the next big move.
 // It travels so little that the shutter never smears it.
-export const Line: React.FC<Props> = ({ rows, size, at = 0, out = 1e6, y, scale = [], notes = [], align = "left" }) => {
+export const Line: React.FC<Props> = ({ rows, size, at = 0, out = 1e6, y, scale = [], notes = [], align = "left", plain = 0 }) => {
   const t = useCurrentFrame();
   const L = useLayout();
   if (t < at || t > out + OUT) return null;
@@ -37,7 +39,7 @@ export const Line: React.FC<Props> = ({ rows, size, at = 0, out = 1e6, y, scale 
           <div key={i} style={{ ...headline(size * (scale[i] ?? 1)), lineHeight: 1.02, marginTop: i && (scale[i] ?? 1) !== (scale[i - 1] ?? 1) ? size * 0.09 : 0 }}>
             {row.split("*").map((part, k) =>
               part ? (
-                <span key={k} data-word="" style={{ display: "inline-block", whiteSpace: "pre", ...(k % 2 ? accent : {}) }}>
+                <span key={k} data-word="" style={{ display: "inline-block", whiteSpace: "pre", ...(k % 2 ? accentOf(plain) : {}) }}>
                   {part}
                 </span>
               ) : null,

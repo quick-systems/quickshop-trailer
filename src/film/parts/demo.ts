@@ -4,7 +4,7 @@ import { asset } from "../core/asset";
 // One set of demo data for every film: the same store, players and prices.
 export type DemoProduct = { id: string; name: string; price: number; priceLabel: string; compareAtLabel: string | null; description: string; icon: string };
 const PRODUCTS = (showcaseSample("en").products as DemoProduct[]).map((p) => ({ ...p, icon: asset(p.icon.replace(/^https?:\/\/[^/]+/, "")) }));
-export type ProductId = "vip" | "mvp" | "legend" | "key_epic";
+export type ProductId = "vip" | "mvp" | "legend" | "key_vote" | "key_epic" | "trail";
 export const product = (id: ProductId) => PRODUCTS.find((p) => p.id === `prod_${id}`)!;
 
 export const STORE = "Blockhaven";

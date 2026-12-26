@@ -3,7 +3,7 @@
 import { renderFrames } from "@remotion/renderer";
 
 // The GPU draws a moment about eight times faster than the software renderer, with the same picture.
-export const CHROME = { chromiumOptions: { gl: "angle" }, timeoutInMilliseconds: 240000 };
+export const CHROME = { chromiumOptions: { gl: "angle" }, timeoutInMilliseconds: 600000 };
 
 const SHUTTER = 0.4;
 const MOST = 48;
