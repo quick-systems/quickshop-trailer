@@ -1,5 +1,5 @@
 // Usage: node scripts/render.mjs [CompositionId ...] [--no-music] [--sound-only]
-// Renders into out/launch, with the sound at -14 LUFS and a true peak below -1 dB. No ids: every film.
+// Renders into out/final, with the sound at -14 LUFS and a true peak below -1 dB. No ids: every film.
 // --no-music writes <id>-sfx-only.mp4 instead: the same picture with the effects alone, without needing the song.
 // --sound-only keeps the picture of the last render.
 import { bundle } from "@remotion/bundler";
@@ -19,7 +19,7 @@ if (song && !existsSync(SONG)) {
   console.error(`The music is not part of this repository. Render with --no-music, or put your own copy at "${SONG}".`);
   process.exit(1);
 }
-const OUT = "out/launch";
+const OUT = "out/final";
 const WORK = "out/work";
 const CUES = "out/cues";
 for (const dir of [OUT, WORK, CUES, "public/sound"]) mkdirSync(dir, { recursive: true });
@@ -110,13 +110,12 @@ const join = (video, audio, seconds, file) =>
 const serveUrl = process.env.BUNDLE ?? (await bundle({ entryPoint: path.resolve("src/index.ts"), webpackOverride: webpackFilm }));
 const all = await getCompositions(serveUrl, CHROME);
 for (const composition of all.filter((c) => c.durationInFrames > 1 && (!ids.length || ids.includes(c.id)))) {
-  const { id, durationInFrames: count, fps, width } = composition;
+  const { id, durationInFrames: count, fps } = composition;
   const started = Date.now();
   const { frames, cues } = await probe(serveUrl, composition);
   const moments = momentsOf(frames);
-  frames.forEach(({ f, issues }) => issues.length && console.log(id, f, issues.join("; ")));
 
-  const sound = mixdown({ id, cues, frames, count, width, song });
+  const sound = mixdown({ id, cues, count, song });
   const columns = Object.keys(sound.sheet[0]);
   writeFileSync(path.join(CUES, `${id}-cues.csv`), [columns, ...sound.sheet.map((row) => columns.map((c) => row[c]))].map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n") + "\n");
   if (song) console.log(id, `mix ${sound.full.lufs} LUFS, peak ${sound.full.peak} dB, master gain ${sound.volume.toFixed(1)} dB`);

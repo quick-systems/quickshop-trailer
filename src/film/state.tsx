@@ -21,10 +21,5 @@ export function useFilmState<T>(scope: string, name: string, initial: T | (() =>
   return Object.prototype.hasOwnProperty.call(values, key) ? [values[key] as T, ignore] : own;
 }
 
-export function useFilmValue<T>(key: string, fallback: T): T {
-  const values = useContext(Context);
-  return Object.prototype.hasOwnProperty.call(values, key) ? (values[key] as T) : fallback;
-}
-
 // Requests of the live app never answer in the film: everything on screen comes from the scene.
 export const filmFetch = () => new Promise<never>(ignore);

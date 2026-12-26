@@ -1,9 +1,9 @@
 // Takes the letters the 3D words are made of out of the headline font. Usage: node scripts/outlines.mjs
-// Writes src/film/gl/type.json: outlines of Geist Bold (SIL Open Font License) in the form three's FontLoader reads.
+// Writes src/film/gl/type.json: outlines of Geist SemiBold (SIL Open Font License) in the form three's FontLoader reads.
 import { writeFileSync } from "fs";
 
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789$€£%.,:;-+/!?&'✓ ";
-const css = await (await fetch("https://fonts.googleapis.com/css2?family=Geist:wght@700", { headers: { "User-Agent": "Mozilla/4.0" } })).text();
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789$€£%.,:;-+/!?&'_{}()[]>✓ ";
+const css = await (await fetch("https://fonts.googleapis.com/css2?family=Geist:wght@600", { headers: { "User-Agent": "Mozilla/4.0" } })).text();
 const v = new DataView(await (await fetch(/url\(([^)]+)\)/.exec(css)[1])).arrayBuffer());
 const [u8, u16, i16, u32] = [(o) => v.getUint8(o), (o) => v.getUint16(o), (o) => v.getInt16(o), (o) => v.getUint32(o)];
 const table = Object.fromEntries(Array.from({ length: u16(4) }, (_, i) => [String.fromCharCode(...[0, 1, 2, 3].map((k) => u8(12 + i * 16 + k))), u32(12 + i * 16 + 8)]));
@@ -85,8 +85,7 @@ const listOf = (points) => {
 };
 
 // The type is drawn with lines that cross inside a corner. A browser fills that well and a solid letter does not, so a contour like that is made of short straight lines and the small loop at each crossing is cut off.
-const STEPS = 10;
-const straight = (list) => {
+const straight = (list, STEPS = 10) => {
   const out = [];
   for (let i = 0; i < list.length - 1; i++) {
     if (!list[i].on) continue;
@@ -119,12 +118,59 @@ const clean = (p) => {
   return p;
 };
 
+// The bar of a dollar sign is drawn over its S. Two such contours become the one that goes around both, with the holes that are left in it.
+const inside = ([x, y], p) => p.reduce((on, [x1, y1], i) => {
+  const [x2, y2] = p[(i + 1) % p.length];
+  return y1 > y !== y2 > y && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1 ? !on : on;
+}, false);
+const cuts = (p, q) =>
+  p.flatMap((a, i) => {
+    const b = p[(i + 1) % p.length];
+    const hits = q.flatMap((c, k) => {
+      const e = q[(k + 1) % q.length];
+      const d = (b[0] - a[0]) * (e[1] - c[1]) - (b[1] - a[1]) * (e[0] - c[0]);
+      if (!d) return [];
+      const u = ((c[0] - a[0]) * (e[1] - c[1]) - (c[1] - a[1]) * (e[0] - c[0])) / d;
+      const w = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / d;
+      return u > 0 && u < 1 && w >= 0 && w < 1 ? [u] : [];
+    });
+    return [a, ...hits.sort((m, n) => m - n).map((u) => [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])])];
+  });
+const key = (p) => p.map((n) => n.toFixed(3)).join();
+const around = (a, b) => {
+  const [p, q] = [cuts(a, b), cuts(b, a)];
+  if (p.length === a.length) return null;
+  const next = new Map();
+  for (const [mine, other] of [[p, b], [q, a]])
+    mine.forEach((from, i) => {
+      const to = mine[(i + 1) % mine.length];
+      if (!inside([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], other)) next.set(key(from), [from, key(to)]);
+    });
+  const loops = [];
+  while (next.size) {
+    const loop = [];
+    for (let at = next.keys().next().value; next.has(at); ) {
+      const [point, to] = next.get(at);
+      next.delete(at);
+      loop.push(point);
+      at = to;
+    }
+    loops.push(loop);
+  }
+  return loops;
+};
+const drawn = ([first, ...others]) => `m ${first.join(" ")} ${[...others, first].map((p) => `l ${p.join(" ")}`).join(" ")}`;
+const merged = (contours) => {
+  if (contours.length !== 2) return null;
+  const [a, b] = contours.map((c) => straight(listOf(c), 28));
+  return around(a, b)?.map(drawn).join(" ");
+};
+
 const outline = (points) => {
   const list = listOf(points);
   const lines = straight(list);
   if (crossing(lines)) {
-    const [first, ...others] = clean(lines);
-    return `m ${first.join(" ")} ${[...others, first].map((p) => `l ${p.join(" ")}`).join(" ")}`;
+    return drawn(clean(lines));
   }
   let out = `m ${list[0].x} ${list[0].y}`;
   for (let i = 1; i < list.length; i++) {
@@ -137,7 +183,7 @@ const outline = (points) => {
 const glyphs = {};
 for (const c of LETTERS) {
   const g = glyphOf(c.codePointAt(0));
-  if (g) glyphs[c] = { ha: width(g), o: contoursOf(g).map(outline).join(" ").replace(/-?\d+\.\d+/g, (x) => String(Math.round(Number(x)))) };
+  if (g) glyphs[c] = { ha: width(g), o: (merged(contoursOf(g)) ?? contoursOf(g).map(outline).join(" ")).replace(/-?\d+\.\d+/g, (x) => String(Number(Number(x).toFixed(1)))) };
 }
 writeFileSync("src/film/gl/type.json", JSON.stringify({ familyName: "Geist", resolution: unit, ascender: 1005, descender: -295, underlineThickness: 50, underlinePosition: -100, boundingBox: { xMin: 0, xMax: unit, yMin: -295, yMax: 1005 }, glyphs }));
 console.log(`${Object.keys(glyphs).length} of ${LETTERS.length} letters, missing ${[...LETTERS].filter((c) => !glyphs[c]).join("")}`);

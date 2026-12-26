@@ -1,30 +1,29 @@
 # Posting plan
 
-Sixteen shorts, one every 2 to 3 days, on TikTok and Instagram Reels. At that
-pace they last about six weeks.
+Sixteen shorts of 8 to 10 seconds, one every 2 to 3 days, on TikTok and
+Instagram Reels. At that pace they last about six weeks.
 
-The order puts the strongest hooks first. No two neighbours share a topic or a
-look: a dark one is followed by a light or a coloured one, and a scene made of
-blocks by one made of plain interface.
+The order puts the strongest hooks first. All of them share one look, so no two
+neighbours share a topic, an opening shot or a way into the end card.
 
-| # | File | Topic | Look |
-|---|---|---|---|
-| 1 | `short-02-by-hand` | delivery | chat lines on black |
-| 2 | `short-05-themes` | design | wall of stores, light grey |
-| 3 | `short-13-offline` | delivery | frozen block island, night blue |
-| 4 | `short-06-promo-code` | promotion | black keys on orange |
-| 5 | `short-12-plugin` | setup | crafting grid in a wall of earth |
-| 6 | `short-04-free` | pricing | three cards on lavender |
-| 7 | `short-01-flagship` | the whole story | block island in black water |
-| 8 | `short-10-payments` | checkout | ring of tiles on blue |
-| 9 | `short-08-voucher` | giveaways | foil ticket on black |
-| 10 | `short-14-server-modes` | networks | two block worlds in the sky |
-| 11 | `short-07-weekend-sale` | promotion | flap board on red |
-| 12 | `short-03-switch` | moving over | import on violet black |
-| 13 | `short-11-languages` | reach | picker wheel on sand |
-| 14 | `short-09-sales-goal` | community | experience bar on green |
-| 15 | `short-15-own-domain` | brand | address bar on graphite |
-| 16 | `short-16-sales-charts` | numbers | lit bars on violet black |
+| # | File | Topic | Opens with | Into the end card |
+|---|---|---|---|---|
+| 1 | `short-02-by-hand` | delivery | messages pouring in | falls into the button |
+| 2 | `short-09-themes` | design | one store changing its look | whip to the side |
+| 3 | `short-07-order-waits` | delivery | the block island losing its light | ring of light |
+| 4 | `short-05-start-free` | pricing | a solid $0 | through the nought |
+| 5 | `short-12-supporters` | community | a chat line from very close | crane up |
+| 6 | `short-08-username` | checkout | a name typed into the field | the scene turns over |
+| 7 | `short-01-flagship` | the whole story | an item as large as the frame | the camera falls back |
+| 8 | `short-04-payouts` | money | a ride along a line of light | the payout becomes the button |
+| 9 | `short-13-weekend-sale` | promotion | a price that gets cut | the camera falls back |
+| 10 | `short-10-network` | networks | a board of servers | falls into the button |
+| 11 | `short-14-reward` | giveaways | a code in solid letters | the ticket becomes the button |
+| 12 | `short-03-switch` | moving over | a plain list in grey | the scene turns over |
+| 13 | `short-16-thirty-days` | temporary ranks | a name tag made of pixels | ring of light |
+| 14 | `short-11-payments` | checkout | a fan of payment methods | crane down |
+| 15 | `short-06-four-steps` | setup | a flight past four panels | the panel becomes the button |
+| 16 | `short-15-refund` | trust | a stack of orders | whip to the side |
 
 Put the link https://quickshop.kotelek.dev in the bio before the first post. The
 first frame of every short is its cover: pick frame 0 in the app.
@@ -35,23 +34,23 @@ account can be muted for it. If you have no licence, post a render made with
 
 ## 1. short-02-by-hand
 
-Someone bought a rank at 3 am and you were asleep. quickshop runs the command
-for you, on every order.
+"I paid for MVP. Where is my rank?" at 2:14 am. quickshop runs the command for
+you, on every order.
 
 **Call to action:** Start free, link in bio.
 
 #minecraftserver #minecraft #serverowner #minecraftadmin
 
-## 2. short-05-themes
+## 2. short-09-themes
 
-One store, 23 looks. Pick a theme, change it whenever you want. A few need the
-Pro plan, most are free.
+One store, 23 looks. Pick a theme and change it whenever you want. Some of them
+need the Pro plan.
 
 **Call to action:** Which one would your server get? Tell us in the comments.
 
 #minecraftserver #webdesign #minecraft #serverowner
 
-## 3. short-13-offline
+## 3. short-07-order-waits
 
 Restarting? Crashed? Orders wait until your server is back, then they are
 delivered.
@@ -60,25 +59,7 @@ delivered.
 
 #minecraftserver #minecraft #serverowner #paper
 
-## 4. short-06-promo-code
-
-Make a code, choose the discount, how often it works and when it ends. Your
-players type it at checkout and pay less.
-
-**Call to action:** What would your code be called? Comment it.
-
-#minecraftserver #promocode #minecraft #serverowner
-
-## 5. short-12-plugin
-
-One file for Spigot, Paper, Folia and Velocity. Drop it in the plugins folder
-and start the server.
-
-**Call to action:** Send this to the person who runs your server.
-
-#spigot #papermc #velocity #minecraftplugins #minecraftserver
-
-## 6. short-04-free
+## 4. short-05-start-free
 
 Free costs $0 a month and 5% per sale. Pro is $12 and 1.5%. Network is $29 and
 0%. Stripe fees are separate.
@@ -87,44 +68,44 @@ Free costs $0 a month and 5% per sale. Pro is $12 and 1.5%. Network is $29 and
 
 #minecraftserver #serverowner #minecraft #pricing
 
+## 5. short-12-supporters
+
+Someone buys a rank and the whole server reads it in chat. Your store page keeps
+the list of the top buyers.
+
+**Call to action:** Who would be number one on your server? Tag them.
+
+#minecraftserver #community #minecraft #serverowner
+
+## 6. short-08-username
+
+No account, no password. Your players type their Minecraft username, pay, and get
+their items in game.
+
+**Call to action:** Send this to someone who runs a server.
+
+#minecraftserver #minecraft #checkout #serverowner
+
 ## 7. short-01-flagship
 
-A player buys a rank. It shows up in game. The money goes to your own Stripe
-account. That is all of it.
+A player buys a rank. It shows up in game a few seconds later, and you did not
+have to do anything.
 
 **Call to action:** Build your store today, link in bio.
 
 #minecraftserver #minecraft #serverowner #webstore
 
-## 8. short-10-payments
+## 8. short-04-payouts
 
-Not every player has a card. BLIK, Apple Pay, Google Pay, iDEAL and Przelewy24
-can all sit behind one button. What shows up depends on your Stripe account, your
-store's currency and the buyer's country.
+Payments go straight to your own Stripe account, and Stripe pays them out to your
+bank. quickshop never holds your money. Stripe fees and the fee of your plan
+apply.
 
-**Call to action:** How do your players pay? Tell us in the comments.
+**Call to action:** Connect your Stripe, link in bio.
 
-#minecraftserver #blik #applepay #ideal #serverowner
+#minecraftserver #stripe #serverowner #minecraft
 
-## 9. short-08-voucher
-
-Event prize, giveaway, thank you. Make a code that gives one free rank and works
-once. Up to 50 in one go.
-
-**Call to action:** Run your next giveaway with it, link in bio.
-
-#minecraftserver #giveaway #minecraft #serverowner
-
-## 10. short-14-server-modes
-
-Survival and Skyblock in one store. Every order finds the right server. More than
-one server needs the Pro plan.
-
-**Call to action:** Tag someone who runs a network.
-
-#minecraftnetwork #skyblock #survival #minecraftserver
-
-## 11. short-07-weekend-sale
+## 9. short-13-weekend-sale
 
 Set the start, the end and the discount. Prices drop on time and go back on time,
 even if you are away. Part of the Pro plan.
@@ -133,47 +114,66 @@ even if you are away. Part of the Pro plan.
 
 #minecraftserver #weekendsale #minecraft #serverowner
 
+## 10. short-10-network
+
+Lobby, SkyBlock, BedWars. One plugin, one store, and every order finds the right
+server. More than one server needs the Pro plan.
+
+**Call to action:** Tag someone who runs a network.
+
+#minecraftnetwork #skyblock #bedwars #minecraftserver
+
+## 11. short-14-reward
+
+A promo code for everyone, or a voucher that gives one free rank to the winner of
+your event.
+
+**Call to action:** Run your next giveaway with it, link in bio.
+
+#minecraftserver #giveaway #minecraft #serverowner
+
 ## 12. short-03-switch
 
-Already selling on Tebex or CraftingStore? Import your packages, add your
-commands, go live. The import is free.
+Already selling on Tebex or CraftingStore? Import your packages. They arrive
+hidden, so you can add your commands first. The import is free.
 
 **Call to action:** Try the import, link in bio.
 
 #minecraftserver #serverowner #webstore #minecraft
 
-## 13. short-11-languages
+## 13. short-16-thirty-days
 
-19 languages and 13 currencies. Pick one of each and the whole store follows,
-down to the last button.
+Sell a rank for 30 days with one LuckPerms command. It ends by itself, without a
+reminder in your calendar.
 
-**Call to action:** Which language does your server speak? Comment it.
+**Call to action:** Copy the command from the video.
 
-#minecraftserver #minecraft #localization #serverowner
+#minecraftserver #luckperms #minecraft #serverowner
 
-## 14. short-09-sales-goal
+## 14. short-11-payments
 
-Show your players the goal of the month and the latest purchases, right on the
-store page. Part of the Pro plan.
+Not every player has a card. Apple Pay, Google Pay, BLIK and iDEAL can sit in the
+same checkout. What shows up depends on your Stripe account, your currency and
+the buyer's country.
 
-**Call to action:** What would your server save up for? Tell us in the comments.
+**Call to action:** How do your players pay? Tell us in the comments.
 
-#minecraftserver #community #minecraft #serverowner
+#minecraftserver #applepay #blik #ideal #serverowner
 
-## 15. short-15-own-domain
+## 15. short-06-four-steps
 
-Your store on your own address. Add two DNS records and HTTPS comes with it. Part
-of the Pro plan.
+Create a shop, pick a theme, add products, connect Stripe and the plugin. That is
+the whole setup.
 
-**Call to action:** Put your name on it, link in bio.
+**Call to action:** Your store could be live tonight, link in bio.
 
-#minecraftserver #domain #minecraft #serverowner
+#minecraftserver #serverowner #minecraft #webstore
 
-## 16. short-16-sales-charts
+## 16. short-15-refund
 
-See what you sold every day. Free keeps 30 days. Revenue by product comes with
-Pro.
+Refund an order from your dashboard and quickshop returns its own fee too. The
+fees of Stripe are up to Stripe.
 
 **Call to action:** Follow for more on running a server store.
 
-#minecraftserver #analytics #serverowner #minecraft
+#minecraftserver #serverowner #minecraft #stripe

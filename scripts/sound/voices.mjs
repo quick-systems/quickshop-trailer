@@ -64,9 +64,9 @@ export const VOICES = {
     });
     return { L, R, hall: 0.12, room: 0, lead: sec };
   },
-  // Moving air. Loudness, colour and place follow the measured speed of the thing on screen.
-  whoosh: (r, { sec, speed = (p) => Math.sin(Math.PI * p) }) => {
-    const v = (t) => speed(clamp(t / sec));
+  // Moving air, loudest and brightest half way.
+  whoosh: (r, { sec }) => {
+    const v = (t) => Math.sin(Math.PI * clamp(t / sec));
     const tone = 1.2 * vary(r, 0.18);
     const side = () =>
       layer(

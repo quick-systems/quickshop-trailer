@@ -14,7 +14,26 @@ const DROP = map.drop;
 const MUSIC = 0.62;
 const FADE = 0.09;
 // The master gain each film ends up with when the song is in the mix. Without the song the effects get the same one, so they are as loud as in the full film.
-const GAIN = { "main-16x9": -4.8, "main-9x16": -4.8, "short-01-flagship": -3.8, "short-02-by-hand": -4.3, "short-03-switch": -4.7, "short-04-free": -4.3 };
+const GAIN = {
+  "main-16x9": -4.2,
+  "main-9x16": -4.2,
+  "short-01-flagship": -2.9,
+  "short-02-by-hand": -4.4,
+  "short-03-switch": -4.3,
+  "short-04-payouts": -5.2,
+  "short-05-start-free": -3.9,
+  "short-06-four-steps": -4.8,
+  "short-07-order-waits": -1.9,
+  "short-08-username": -3.5,
+  "short-09-themes": -4.5,
+  "short-10-network": 1.7,
+  "short-11-payments": -2.8,
+  "short-12-supporters": -4.2,
+  "short-13-weekend-sale": -4,
+  "short-14-reward": -4.5,
+  "short-15-refund": -4.1,
+  "short-16-thirty-days": -3.5,
+};
 
 export const samplesIn = (frames) => Math.round((frames * RATE) / FPS);
 
@@ -42,33 +61,7 @@ const music = (id, total) => {
   });
 };
 
-// Where a tracked thing is and how fast it moves, frame by frame. Growing towards the lens counts as speed as well.
-const motionOf = (frames, name, a, b, width) => {
-  const rows = [];
-  for (let f = Math.floor(a); f <= Math.ceil(b); f++) {
-    const now = frames[f]?.track[name];
-    rows.push(now ? { x: now[0][0], dx: now[1][0] - now[0][0], speed: Math.hypot(now[1][0] - now[0][0], now[1][1] - now[0][1]) + 540 * Math.abs(Math.log(Math.max(1e-3, now[1][2]) / Math.max(1e-3, now[0][2]))) } : { x: rows[rows.length - 1]?.x ?? width / 2, dx: 0, speed: 0 });
-  }
-  const at = (list, p) => {
-    const i = clamp(p, 0, 1) * (list.length - 1);
-    const k = Math.min(list.length - 2, Math.floor(i));
-    return list.length < 2 ? list[0] : list[k] + (list[k + 1] - list[k]) * (i - k);
-  };
-  const smooth = rows.map((r, i) => (rows[Math.max(0, i - 1)].speed + 2 * r.speed + rows[Math.min(rows.length - 1, i + 1)].speed) / 4);
-  const top = Math.max(...smooth, 1e-6);
-  let place;
-  if (name === "camera") {
-    // The world sweeps past from one side to the other, as far as the camera turns.
-    const way = rows.reduce((s, r) => s + 2 * r.dx, 0);
-    const reach = Math.sign(way) * Math.min(0.75, Math.abs(way) / 420);
-    const sum = [];
-    smooth.reduce((s, v, i) => (sum[i] = s + v), 0);
-    place = sum.map((s) => reach * ((2 * s) / (sum[sum.length - 1] || 1) - 1));
-  } else place = rows.map((r) => clamp((r.x / width) * 2 - 1, -1, 1) * 0.8);
-  return { top, speed: (p) => at(smooth, p) / top, pan: (p) => at(place, p) };
-};
-
-export const effects = (cues, frames, count, width) => {
+export const effects = (cues, count) => {
   const total = samplesIn(count);
   const bus = () => [new Float32Array(total), new Float32Array(total)];
   const dry = bus();
@@ -78,16 +71,12 @@ export const effects = (cues, frames, count, width) => {
   cues.forEach((cue, i) => {
     const r = dice(i + 11);
     const sec = cue.to === undefined ? undefined : (cue.to - cue.at) / FPS;
-    const motion = typeof cue.pan === "string" ? motionOf(frames, cue.pan, cue.at, cue.to ?? cue.at + 1, width) : null;
-    // Nothing measured, nothing to follow: the voice keeps its own curve.
-    const v = voice(cue.sound, r, { sec, speed: motion?.top > 1 ? motion.speed : undefined });
-    // A faster move is a louder one.
-    const size = cue.sound === "whoosh" && motion ? clamp((motion.top / 70) ** 0.35, 0.55, 1.25) : 1;
-    const g = db(cue.gain ?? 0) * size;
+    const v = voice(cue.sound, r, { sec });
+    const g = db(cue.gain ?? 0);
+    const pan = cue.pan ?? 0;
+    const angle = ((clamp(pan, -1, 1) + 1) * Math.PI) / 4;
     const start = Math.round((cue.at / FPS - (sec === undefined ? v.lead : 0)) * RATE);
     for (let n = Math.max(0, -start); n < v.L.length && start + n < total; n++) {
-      const pan = motion ? motion.pan(sec ? n / RATE / sec : 0) : (cue.pan ?? 0);
-      const angle = ((clamp(pan, -1, 1) + 1) * Math.PI) / 4;
       const L = v.L[n] * g * Math.SQRT2 * Math.cos(angle);
       const R = v.R[n] * g * Math.SQRT2 * Math.sin(angle);
       const k = start + n;
@@ -98,8 +87,7 @@ export const effects = (cues, frames, count, width) => {
       small[0][k] += L * v.room;
       small[1][k] += R * v.room;
     }
-    const pans = motion ? [motion.pan(0), motion.pan(1)] : [cue.pan ?? 0];
-    sheet.push({ frame: cue.at, end: cue.to ?? "", time: (cue.at / FPS).toFixed(3), sound: cue.sound, event: cue.event, gain: (20 * Math.log10(g)).toFixed(1), pan: pans.map((p) => p.toFixed(2)).join(" to "), duck: cue.duck ?? 0 });
+    sheet.push({ frame: cue.at, end: cue.to ?? "", time: (cue.at / FPS).toFixed(3), sound: cue.sound, event: cue.event, gain: (20 * Math.log10(g)).toFixed(1), pan: pan.toFixed(2), duck: cue.duck ?? 0 });
   });
   const wet = [0, 1].map((c) => {
     const h = convolve(hall[c], room(2.1, 5200, 3 + c, 0.018));
@@ -139,9 +127,9 @@ const CEILING = db(-1.8);
 const master = (from, to, volume) => execFileSync("ffmpeg", ["-v", "error", "-y", "-i", from, "-af", `volume=${volume}dB,aresample=192000,alimiter=limit=${CEILING}:level=false:attack=3:release=80,aresample=48000`, "-c:a", "pcm_f32le", to]);
 
 // Writes public/sound/<id>.wav and <id>-sfx.wav, or the effects alone when `song` is false.
-export const mixdown = ({ id, cues, frames, count, width, song: withSong = true }) => {
+export const mixdown = ({ id, cues, count, song: withSong = true }) => {
   const total = samplesIn(count);
-  const fx = effects(cues, frames, count, width);
+  const fx = effects(cues, count);
   const alone = `public/sound/${id}-sfx.wav`;
   const raw = `public/sound/.${id}.wav`;
   if (!withSong) {

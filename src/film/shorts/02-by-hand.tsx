@@ -1,206 +1,161 @@
 import * as THREE from "three";
-import { asset } from "../core/asset";
-import { GlLayer } from "../gl/Layer";
-import { blend, ends, mixOrbit, pack, screen, setOf, slab, stand, v3, type Stand } from "../gl/set";
-import { glossy, lampsTo } from "../gl/studio";
-import { aim, type Orbit } from "../gl/world";
-import { clamp01, decay, go, mix, SETTLE, SWING } from "../kit/ease";
-import type { Scene, SceneProps } from "../kit/world";
-import { useT } from "../scenes/common";
-import type { Cue } from "../Sound";
-import { EndCard, f, Ground, NIGHT, Title, Veil, type Way } from "./kit";
+import { f, Headline, useT, type Short } from "../brand/kit";
+import { copyOf, flight, glow, HOME, px, shine, stand, v3, wire, type Panel } from "../brand/set";
+import { roomOf, Space, type FacePlan } from "../brand/space";
+import { Broadcast, Chat, Command, Paid } from "../brand/ui";
+import { aim, type Orbit } from "../gl/orbit";
+import { clamp01, decay, go, mix, pop, SWING } from "../kit/ease";
 
-// Messages nobody has time for fall into a tower. The tower is pulled into a queue of commands that runs by itself, and what stands there in the end is a chat that says thanks.
-type Player = "Steve" | "Alex" | "Zuri" | "Kai" | "Herobrine";
-const BRICKS: readonly { who: Player; asks: string; runs: string; thanks?: string }[] = [
-  { who: "Steve", asks: "I paid for MVP", runs: "lp user Steve parent add mvp", thanks: "got my MVP!!" },
-  { who: "Alex", asks: "where is my VIP?", runs: "lp user Alex parent add vip", thanks: "that was fast" },
-  { who: "Kai", asks: "hello? admin?", runs: "lp user Kai parent add legend", thanks: "Legend!! thank you" },
-  { who: "Zuri", asks: "no keys yet :(", runs: "crate key give Zuri vote 5", thanks: "keys are here :)" },
-  { who: "Herobrine", asks: "still waiting...", runs: "eco give Herobrine 1000", thanks: "thanks!" },
-  { who: "Steve", asks: "ADMIN??", runs: "kit mvp Steve" },
-  { who: "Alex", asks: "anyone there?", runs: "crate key give Alex epic 1" },
-  { who: "Kai", asks: "", runs: "give Kai diamond 64" },
-  { who: "Zuri", asks: "", runs: "lp user Zuri parent add vip" },
-  { who: "Steve", asks: "", runs: "crate key give Steve vote 5" },
-  { who: "Herobrine", asks: "", runs: "lp user Herobrine parent add mvp" },
-  { who: "Alex", asks: "", runs: "eco give Alex 1000" },
+// Messages pour in until they are a wall. It falls into one order, and the camera goes down with that order as it takes care of itself.
+const T = { second: f(0.5), third: f(1), wall: f(1.5), fall: f(5), card: f(6), command: f(7.5), ran: f(9), told: f(10), done: f(12) };
+const RAN = "lp user Steve parent add mvp";
+
+const SAID: readonly (readonly [string, string, string])[] = [
+  ["Steve", "I paid for MVP", "2:14"], ["Steve", "where is my rank?", "2:31"], ["Steve", "hello?? admin?", "3:02"], ["Alex", "VIP pls", "2:16"], ["Kai", "is anyone here", "2:19"], ["Zuri", "I sent the money", "2:22"],
+  ["Alex", "still no rank", "2:27"], ["Kai", "admin online?", "2:35"], ["Zuri", "check your DMs", "2:38"], ["Steve", "it has been an hour", "2:44"], ["Alex", "can I get my key", "2:47"], ["Kai", "??", "2:51"],
+  ["Zuri", "refund?", "2:55"], ["Alex", "hello", "2:58"], ["Kai", "I bought Legend", "3:05"], ["Zuri", "who gives the ranks", "3:09"],
 ];
-const TOWER = 7;
-const CHAT = 5;
-const [W, H, D] = [3.9, 0.6, 0.86];
-const STEP = H + 0.035;
-const PX = 380;
-const PIXEL = '"QS Pixelify Sans"';
+const CARD = { w: 860, h: 150 } as const;
+const FACES = {
+  ...Object.fromEntries(SAID.map((_, i) => [`c${i}`, { ...CARD, dense: i < 3 ? 2 : 1, still: true } as FacePlan])),
+  order: { w: 868, h: 200 },
+  command: { w: 868, h: 152 },
+  told: { w: 868, h: 264 },
+} as Record<string, FacePlan>;
 
-const pictures = pack(Object.fromEntries((["Steve", "Alex", "Zuri", "Kai", "Herobrine"] as const).map((n) => [n, asset(`/heads/${n}`)])), (image) => {
-  const [w, h] = [W * PX, H * PX];
-  const line = (who: Player, text: string, back: readonly [string, string], name: string) => ({
-    w,
-    h,
-    draw: (c: CanvasRenderingContext2D) => {
-      const g = c.createLinearGradient(0, 0, w, 0);
-      g.addColorStop(0, back[0]);
-      g.addColorStop(1, back[1]);
-      c.fillStyle = g;
-      c.fillRect(0, 0, w, h);
-      c.imageSmoothingEnabled = false;
-      c.drawImage(image(who), 34, 32, 164, 164);
-      c.textBaseline = "alphabetic";
-      c.font = `400 70px ${PIXEL}`;
-      c.fillStyle = name;
-      c.fillText(who, 236, 92);
-      c.font = `400 98px ${PIXEL}`;
-      c.fillStyle = "#fff";
-      c.fillText(text, 234, 184);
+const [COLS, ROWS] = [9, 27];
+const SPOT = { order: 760, command: 1000, told: 1252 };
+const room = roomOf(FACES, ({ scene, camera, card }) => {
+  scene.fog = new THREE.Fog("#050507", 22, 64);
+  const kinds = SAID.map((_, i) => card(`c${i}`));
+  const wall: { o: Panel; home: THREE.Vector3; late: number; yaw: number; there: number }[] = [];
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++) {
+      const [x, y] = [(c - (COLS - 1) / 2) * 9.3 + (r % 2 ? 2.2 : -1.4), (r - (ROWS - 1) / 2) * 1.86];
+      const o = copyOf(kinds[3 + ((r * 5 + c * 7) % 13)]);
+      const late = ((r * 13 + c * 29) % 17) / 17;
+      // The first ones hang there already; the others come faster and faster, from the middle outwards.
+      wall.push({ o, home: v3(x, y - 3, -7 - 0.045 * x * x * 0.4 + ((r * 7 + c * 3) % 5) * 0.55), late, yaw: -x * 1.3, there: -19 + 0.95 * Math.hypot(x * 0.8, y) + 34 * late });
+      scene.add(o);
+    }
+  // The wall is dimmer than the three messages in front of it.
+  kinds.slice(3).forEach((o) => (o.front.own.value = 0.74));
+  const first = [0, 1, 2].map((i) => kinds[i]);
+  const heart = px(506, SPOT.order);
+  const light = glow(26, 26, "#8b3ff0", 0, 2.4);
+  const order = card("order");
+  const command = card("command");
+  const told = card("told");
+  const steps = [{ o: order, y: SPOT.order, at: T.card }, { o: command, y: SPOT.command, at: T.command }, { o: told, y: SPOT.told, at: T.told }];
+  const threads = [[SPOT.order + 100, SPOT.command - 76], [SPOT.command + 76, SPOT.told - 132]].map(([a, b]) => wire(new THREE.LineCurve3(px(506, a, -0.02), px(506, b, -0.02)), { r: 0.026, long: 0.6 }));
+  const pool = glow(17, 9, "#8b3ff0", 0, 2.1);
+  scene.add(...first, light, pool, order, command, told, ...threads);
+  const on = (y: number, seen: number, more: Partial<Orbit>): Orbit => ({ at: px(506, y), dist: HOME, yaw: 0, pitch: 0, x: -34, y: seen - 960, ...more });
+  return {
+    pose: (t) => {
+      const orbit = flight(t, [
+        { at: -6, to: { at: v3(0, -1.2), dist: 15.4, yaw: -9, pitch: 2, roll: -2, x: 0, y: 0 }, by: { dist: 0.004, yaw: 0.16 } },
+        { at: T.wall - 8, to: { at: v3(0, -3, -5), dist: 30, yaw: 9, pitch: 5, roll: 1.5, x: 0, y: 200 }, by: { dist: 0.0032, yaw: 0.22 }, long: 44 },
+        { at: T.fall - 2, to: on(SPOT.order, 960, { dist: 15.9, yaw: -13, roll: -1.5 }), by: { yaw: 0.3, y: -2.4 }, long: 18, ease: SWING },
+        { at: T.command - 5, to: on(SPOT.command, 1130, { dist: 15.8, yaw: 10 }), by: { yaw: -0.24, y: -2.2 }, long: 17 },
+        { at: T.told - 5, to: on(SPOT.told, 1252, { dist: 16, yaw: -9 }), by: { yaw: 0.24, x: 1.6, y: 1.4 }, long: 17 },
+        { at: T.done - 6, to: on(1022, 1040, { dist: 18.2, yaw: 11 }), by: { yaw: -0.3, dist: -0.0026, y: 0.4 }, long: 20 },
+      ]);
+      aim(camera, orbit);
+      const home = go(t, T.fall, 12);
+      const draw = (late: number) => go(t, T.fall - 3 + late * 6, 12, (x) => (x < 0.2 ? -0.05 * Math.sin((x / 0.2) * Math.PI) : ((x - 0.2) / 0.8) ** 2.4));
+      // Every message is thrown past the lens onto its place.
+      for (const { o, home: at, late, yaw, there } of wall) {
+        const p = draw(late);
+        const come = go(t, there, 11);
+        o.visible = p < 0.985 && t > there;
+        const turn = 1 - p;
+        const swirl = 2.4 * Math.sin(Math.PI * clamp01(p)) * (late - 0.5);
+        const off = 1 - come;
+        stand(o, { x: mix(at.x, heart.x, p) + swirl + 3 * off * (late - 0.5), y: mix(at.y, heart.y, p) + 5 * off, z: mix(at.z, 0, p) + Math.abs(swirl) + 17 * off, ry: yaw * turn + 70 * p * (late - 0.5), rx: 40 * p * (late - 0.3) - 34 * off, rz: 16 * p * (0.5 - late), s: mix(1, 0.1, clamp01(p)) });
+      }
+      first.forEach((o, i) => {
+        const at = px(496 + 28 * i, 830 + 178 * i);
+        const p = draw(0.2 * i);
+        const come = i ? go(t, [T.second, T.third][i - 1] - 3, 11) : go(t, -9, 14);
+        o.visible = p < 0.985 && come > 0.01;
+        stand(o, { x: mix(at.x, heart.x, p), y: mix(at.y, heart.y, p) - 1.5 * (1 - come), z: mix(0.2 * i, 0, p) + 9 * (1 - come), rx: 30 * p + 26 * (1 - come), rz: -10 * p, s: mix(1, 0.1, clamp01(p)) });
+        shine(o, t, [i ? [T.second, T.third][i - 1] + 4 : 2]);
+      });
+      const hit = decay(t, T.card, 24);
+      const gather = go(t, T.fall, T.card - T.fall, (x) => x ** 3) * (t < T.card ? 1 : 0);
+      light.position.copy(heart).setZ(-0.8);
+      light.scale.setScalar(t < T.card ? mix(1, 0.3, go(t, T.fall, T.card - T.fall, (x) => x ** 2)) : mix(0.3, 1, go(t, T.card, 9)));
+      light.power.value = 1.5 * gather + 2.4 * hit;
+      // The step that is on stands closer to the lens and brighter than the others.
+      const all = go(t, T.done - 4, 12);
+      steps.forEach(({ o, y, at }, i) => {
+        const p = i ? pop(t, at, 17) : pop(t, at - 1, 18);
+        const next = steps[i + 1] ? go(t, steps[i + 1].at, 12) * (1 - all) : 0;
+        o.visible = t >= at - 1;
+        const born = i ? 1 : hit;
+        stand(o, { x: heart.x, y: px(0, y).y - (i ? 1.8 * (1 - p) : 0), z: (i ? -2.4 * (1 - p) : 1.1 * born) + 0.7 * (1 - next) * (1 - all) * p - 0.5 * next, rx: i ? 44 * (1 - p) : 0, ry: i ? 0 : -22 * hit, s: i ? 0.86 + 0.14 * p : 0.3 + 0.7 * p });
+        o.front.own.value = (i ? 0.94 * clamp01(p * 1.6) : 0.94 + 2 * hit) * (1 - 0.42 * next) + 0.45 * decay(t, T.done, 20);
+        shine(o, t, [at + 5, T.done + i * 3]);
+      });
+      const n = t >= T.told ? 2 : t >= T.command ? 1 : 0;
+      pool.position.copy(px(506, mix(steps[n].y, 1010, all), -1.6)).x += 1.6 * Math.sin((t - T.card) * 0.07);
+      pool.power.value = (0.42 + 0.7 * Math.max(...steps.map((s) => decay(t, s.at, 18)), decay(t, T.done, 22))) * go(t, T.card, 12);
+      threads.forEach((w, i) => {
+        const at = [T.command, T.told][i] - 5;
+        w.visible = t >= at;
+        w.drawn.value = go(t, at, 8, (x) => x);
+        w.at.value = t < at + 60 ? go(t, at, 13, (x) => x) * 1.2 : -1;
+      });
+      return { focus: mix(orbit.dist - 0.2, orbit.dist - 0.5, home), aperture: mix(0.2, 0.07, home), x: orbit.x, y: orbit.y, bloom: 0.05 + 0.28 * hit };
     },
-  });
-  const run = (text: string) => ({
-    w,
-    h,
-    draw: (c: CanvasRenderingContext2D) => {
-      c.fillStyle = "#04120c";
-      c.fillRect(0, 0, w, h);
-      c.textBaseline = "middle";
-      c.font = '600 78px "Geist Mono"';
-      const long = Math.min(1, (w - 190) / c.measureText(text).width);
-      c.font = `600 ${78 * long}px "Geist Mono"`;
-      c.fillStyle = "rgba(255,255,255,.42)";
-      c.fillText(">", 46, h / 2);
-      c.fillStyle = "#7df0c0";
-      c.fillText(text, 122, h / 2);
-    },
-  });
-  return Object.fromEntries(
-    BRICKS.flatMap((b, i) => [
-      [`run${i}`, run(b.runs)],
-      ...(b.asks ? [[`ask${i}`, line(b.who, b.asks, ["#331318", "#1d0b11"], "#ffb84d")] as const] : []),
-      ...(b.thanks ? [[`thanks${i}`, line(b.who, b.thanks, ["#0d3a2a", "#0a2119"], "#6ee7b7")] as const] : []),
-    ]),
-  );
+  };
 });
 
-const LANE = 0.92;
-const set = setOf((scene) => {
-  const bricks = BRICKS.map((b, i) => {
-    const body = glossy({ color: "#2a0f14", roughness: 0.3, envMapIntensity: 0.9 }, 0.5);
-    const front = screen(pictures.of(b.asks ? `ask${i}` : `run${i}`), { own: 0.95 });
-    const s = slab({ w: W, h: H, d: D, r: 0.13, front, back: screen(pictures.of(`run${i}`), { own: 0.95 }), body });
-    // A brick falls on its face, so what is on its back is written the other way up.
-    s.back!.rotation.set(0, Math.PI, Math.PI);
-    scene.add(s);
-    return Object.assign(s, { look: body, face: front });
-  });
-  return { bricks, floor: -0.02, gloss: 0.4, marks: () => ends(...bricks) };
-});
-
-// Three players answer at once, two more a little later.
-const THANKS = [0, 1.6, 3.2, 36, 62];
-const T = { pull: f(7), run: f(8.6), back: f(15.4), chat: f(16), end: f(24) };
-const LAND = [-60, -50, -40, f(1), f(2.5), f(4), f(5.25)];
-const COLOUR = { ask: new THREE.Color("#3a1118"), run: new THREE.Color("#0c5a3e"), thanks: new THREE.Color("#0f4a35") };
-
-const tower = (i: number, t: number): Stand => {
-  const p = clamp01((t - LAND[i] + 13) / 13);
-  // They come from the side, under the headline.
-  const side = i % 2 ? 1 : -1;
-  const lean = [2, -5, 4, -7, 6, -4, 8][i];
-  // Every one that lands shakes the whole tower, and it leans more with each.
-  const shake = LAND.reduce((v, a, k) => (k > i ? v + decay(t, a, 13) * Math.sin((t - a) * 1.15) : v), 0);
-  const own = decay(t, LAND[i], 12) * Math.cos((t - LAND[i]) * 0.95);
-  const tilt = 0.8 * i * go(t, f(5.25), f(2), SETTLE);
-  return { x: 7 * side * (1 - p) ** 1.2 + [0, 0.12, -0.1, 0.16, -0.14, 0.1, -0.05][i] + 0.012 * i * shake + tilt * 0.045 * i, y: H / 2 + i * STEP + 0.2 * Math.sin(Math.PI * p) * (1 - p) + (t > LAND[i] ? 0.02 * own : 0), z: 2.4 * (1 - p), ry: lean + 1.6 * shake + (1 - p) * 60 * side, rz: (1 - p) * 10 * (i % 2 ? -1 : 1) - 0.7 * own - tilt, rx: (1 - p) * -14 };
-};
-// The queue goes on by one place on every half beat, quick and then still, so each command can be read.
-const placeAt = (t: number) => {
-  const n = Math.max(0, (t - T.run) / (f(1) / 2));
-  const k = Math.floor(n);
-  return k + SWING(clamp01((n - k) / 0.72));
-};
-// Who leaves it at the far end comes in again at the near one, out of sight.
-const slotAt = (i: number, t: number) => ((((placeAt(t) - i + 3) % BRICKS.length) + BRICKS.length) % BRICKS.length) - 3;
-const queue = (i: number, t: number): Stand => ({ x: 0, y: D / 2, z: 1.7 - slotAt(i, t) * LANE, rx: 90, ry: 0, rz: 0 });
-const chat = (i: number, t: number): Stand => ({ y: H / 2 + 0.16 + (CHAT - 1 - i) * (STEP + 0.11), x: 0, z: 0, rx: 0, ry: 3 * Math.sin(t * 0.05 + i), rz: 0 });
-
-const poseAt = (now: number) => {
-  const s = set();
-  s.bricks.forEach((b, i) => {
-    const out = go(now, T.pull + i * 1.6, 20, SWING);
-    const wait = THANKS[i] ?? 0;
-    const home = go(now, T.back + wait, i > 2 ? 14 : 18, SWING);
-    const left = go(now, T.back, 16, (x) => x * x);
-    const first = i < TOWER ? tower(i, now) : { x: 0, y: 0.4, z: 9 };
-    let at = blend(first, queue(i, now), out);
-    at.y = (at.y ?? 0) + 0.35 * Math.sin(Math.PI * out);
-    if (home > 0 && i < CHAT) {
-      if (i > 2) at = { ...chat(i, now), x: i % 2 ? 7 : -7, z: 2, ry: i % 2 ? 60 : -60 };
-      at = blend(at, chat(i, now), home);
-      at.z = (at.z ?? 0) + 0.5 * Math.sin(Math.PI * home);
-    } else if (left > 0) at = { ...at, x: (i % 2 ? 9 : -9) * left };
-    stand(b, at);
-    b.visible = i < TOWER ? now > LAND[i] - 14 : now > T.pull;
-    if ((i >= CHAT || i > 2) && left > 0.98 && !(i < CHAT && home > 0)) b.visible = false;
-    const done = now >= T.back + wait + (i > 2 ? 0 : 9);
-    b.face.map = pictures.of(done && i < CHAT ? `thanks${i}` : BRICKS[i].asks && out < 0.5 ? `ask${i}` : `run${i}`);
-    b.look.color.copy(COLOUR.ask).lerp(COLOUR.run, clamp01(out * 1.6)).lerp(COLOUR.thanks, home);
-    // The command that is being run lights up.
-    const s0 = slotAt(i, now);
-    const live = out > 0.9 && home === 0 ? Math.exp(-((s0 - 2) ** 2) * 2.2) : 0;
-    b.look.own.value = 0.55 + 3.2 * live + (i < CHAT ? 1.6 * decay(now, T.back + wait + 13, 14) : 0) + 1.2 * (i < TOWER ? decay(now, LAND[i], 9) : 0);
-    (b.back!.material as ReturnType<typeof screen>).own.value = 0.62 + 0.7 * live;
-    lampsTo(b.look, s.camera, 0.1, 0.012 * now, 0);
-    lampsTo(b.face, s.camera, 0.1, 0.012 * now, 0);
-  });
-  const high = mix(1.35, 2.5, go(now, -20, T.pull + 10, SETTLE));
-  const jolt = LAND.reduce((v, a) => v + decay(now, a, 9) * Math.sin((now - a) * 1.7), 0);
-  const a: Orbit = { at: v3(0, high - 0.02 * jolt, 0), dist: mix(7.2, 8.6, go(now, -10, T.pull, SETTLE)), yaw: mix(-20, 17, go(now, -10, T.pull + 14, (x) => x)), pitch: mix(9, 3, go(now, 0, T.pull, SETTLE)), roll: 0.25 * jolt, x: -35, y: 140 };
-  const b: Orbit = { at: v3(0, 0.4, -0.5), dist: 9 - 0.4 * go(now, T.run, 100, (x) => x), yaw: mix(7, -7, go(now, T.run - 10, T.back - T.run + 20, (x) => x)), pitch: 52, roll: 0, x: -35, y: 120 };
-  const c: Orbit = { at: v3(0, 1.78, 0), dist: mix(8.5, 7.85, go(now, T.chat, T.end - T.chat, (x) => x)), yaw: mix(16, -9, go(now, T.back, T.end - T.back, (x) => 1 - (1 - x) ** 1.6)), pitch: 4, roll: 0, x: -35, y: 120 };
-  const orbit = mixOrbit(mixOrbit(a, b, go(now, T.pull - 2, 26, SWING)), c, go(now, T.back - 2, 26, SWING));
-  const away = go(now, T.end - 8, 12, (x) => x ** 2.2);
-  orbit.y += 1500 * away;
-  aim(s.camera, orbit);
-  return { focus: orbit.dist - D / 2, aperture: 0.06, x: orbit.x, y: orbit.y, bloom: 0.16 };
-};
-
-const pop: Way = (_, t, i) => {
-  const p = go(t, i * 2, 9, (x) => 1 - (1 - x) ** 3);
-  return { opacity: go(t, i * 2, 3, (x) => x), transform: `translateY(${((1 - p) * 120).toFixed(1)}px) scale(${(0.86 + 0.14 * p + 0.03 * Math.sin(Math.PI * p)).toFixed(4)})` };
-};
-
-const View: React.FC<SceneProps> = () => {
+export const ByHand: React.FC = () => {
   const t = useT();
-  const calm = go(t, T.pull, 26, SETTLE);
-  const [r, g, b] = [mix(120, 6, calm), mix(18, 92, calm), mix(22, 62, calm)];
-  const lift = 0.75 + 0.25 * decay(t, T.chat + 4, 40);
+  const open = go(t, T.fall + 2, 8, (x) => x);
+  const typed = go(t, T.command + 3, T.ran - T.command - 4, (x) => x) * RAN.length;
   return (
-    <>
-      <Ground colour={`radial-gradient(ellipse 88% 46% at 47% 62%, rgba(${r | 0},${g | 0},${b | 0},${(0.62 * lift).toFixed(3)}), transparent 72%), #060507`} />
-      {t < T.end + 8 ? <GlLayer z={2} shot={() => set().shot} aim={(shot) => (shot.pose = poseAt)} there={pictures.there} load={pictures.load} /> : null}
-      <Veil colour="#060507" to={840} soft={170} on={go(t, T.pull + 8, 10) * (1 - go(t, T.back + 6, 12))} />
-      <Title rows={["Still giving", "out ranks", "*by hand?*"]} size={134} out={T.pull - 5} tone={{ ...NIGHT, accent: ["#ffb199", "#ff5a4e"] }} />
-      <Title rows={["quickshop runs", "*the commands.*"]} size={122} at={T.run - 7} out={T.back - 6} tone={{ ...NIGHT, accent: ["#b8ffe0", "#34d399"] }} notes={[{ text: "For every player. By itself.", size: 50, at: T.run + 12 }]} />
-      <Title rows={["Your chat", "*says thanks.*"]} size={146} at={T.chat + 2} out={T.end - 7} tone={{ ...NIGHT, accent: ["#b8ffe0", "#34d399"] }} />
-      <EndCard at={T.end} way={pop} tone={{ ...NIGHT, accent: ["#b8ffe0", "#34d399"] }} />
-    </>
+    <Space
+      room={room}
+      under={[mix(520, 440, open), mix(740, 630, open)]}
+      faces={{
+        ...Object.fromEntries(SAID.map(([name, text, time], i) => [`c${i}`, <Chat key={i} name={name} text={text} time={time} />])),
+        order: <Paid name="MVP rank" who="Steve" right={t < T.done ? "Paid $9.99" : "Delivered"} hot={0.9 * Math.max(decay(t, T.done, 40), decay(t, T.card, 30))} />,
+        command: <Command rows={[RAN]} n={typed} caret={t < T.ran + 6} />,
+        told: <Broadcast rows={["Steve just", "bought MVP rank"]} note="in game, a few seconds later" />,
+      }}
+    />
   );
 };
 
-export const byHand: Scene[] = [
-  {
-    id: "by-hand",
-    at: 0,
-    View,
-    cues: (): Cue[] => [
-      ...LAND.flatMap((a, i): Cue[] => (a < 0 ? [] : [{ at: a, sound: "thud", event: `message ${i + 1} lands on the tower`, gain: -1 }, { at: a, sound: "pop", event: "the chat rings", gain: -5, pan: i % 2 ? 0.2 : -0.2 }])),
-      { at: T.pull - 2, to: T.pull + 24, sound: "whoosh", event: "the tower is pulled into a queue", gain: 0 },
-      { at: T.run, sound: "impact", event: "the queue runs", gain: -5, duck: 1.5 },
-      ...Array.from({ length: 13 }, (_, i): Cue => ({ at: Math.round(T.run + ((i + 0.6) * f(1)) / 2), sound: "key", event: "a command is run", gain: -2, pan: i % 2 ? 0.12 : -0.12 })),
-      { at: T.back - 2, to: T.back + 24, sound: "whoosh", event: "the queue stands up as a chat", gain: -2 },
-      ...Array.from({ length: CHAT }, (_, i): Cue => ({ at: Math.round(T.back + THANKS[i] + 13), sound: i > 2 ? "pop" : "chime", event: "a player says thanks", gain: -8, pan: i % 2 ? 0.25 : -0.25 })),
-      { at: T.end - 8, to: T.end + 6, sound: "whoosh", event: "the chat drops away", gain: -5 },
-      ...[0, 1, 2, 3].map((i): Cue => ({ at: T.end + i * 2 + 1, sound: "pop", event: "the lines of the last card", gain: -5 })),
-      { at: T.end, sound: "logo", event: "the name", gain: -3, duck: 2 },
-    ],
-  },
-];
+const View: Short["View"] = ({ end }) => (
+  <>
+    <ByHand />
+    <Headline rows={["Still giving out", "ranks by hand?"]} at={-11} out={T.fall - 3} />
+    <Headline rows={["quickshop does it", "for you."]} at={T.card + 3} out={end - 8} />
+  </>
+);
+
+export const byHand: Short = {
+  id: "short-02-by-hand",
+  beats: 16,
+  hits: [T.second, T.third, T.card, T.command, T.told, T.done],
+  out: { kind: "fall" },
+  View,
+  cues: () => [
+    { at: 0, to: T.wall, sound: "whoosh", event: "messages pour in", gain: -8 },
+    { at: T.second, sound: "pop", event: "another message", gain: -8 },
+    { at: T.third, sound: "pop", event: "and one more", gain: -7 },
+    { at: T.wall - 8, to: T.fall, sound: "whoosh", event: "the wall of messages opens up", gain: -5 },
+    { at: T.fall - 10, to: T.card, sound: "riser", event: "every message falls in", gain: -4 },
+    { at: T.card, sound: "impact", event: "one order is left", gain: 0, duck: 2 },
+    ...Array.from({ length: 6 }, (_, i) => ({ at: T.command + 3 + i * 3, sound: "key" as const, event: "the command types itself", gain: -8 })),
+    { at: T.command - 5, to: T.command + 8, sound: "whoosh", event: "down to the command", gain: -8 },
+    { at: T.ran, sound: "enter", event: "it runs", gain: -4 },
+    { at: T.told - 5, to: T.told + 8, sound: "whoosh", event: "down to the chat", gain: -8 },
+    { at: T.told, sound: "chime", event: "the server says it", gain: -5 },
+    { at: T.done, sound: "rankup", event: "Delivered", gain: -5 },
+  ],
+};

@@ -1,5 +1,7 @@
 import * as THREE from "three";
-import { FOCAL } from "../kit/camera";
+
+// The distance of the lens in px of the frame: something that far away is drawn at its own size.
+export const FOCAL = 1700;
 
 // Draws a scene the way a real camera would: a frame is the mean of many samples, each at another moment of the open shutter,
 // through another point of the lens and with the lamp a little to the side. That gives motion blur, depth of field, soft shadows and smooth edges at once.
@@ -13,6 +15,10 @@ export type Shot = {
   // A dark floor that gives the scene back, at this height, and how much of it.
   floor?: number;
   gloss?: number;
+  // How high above the floor a thing may be to be seen in it. Below that it fades out, and the floor is satin instead of a mirror.
+  satin?: number;
+  // Where the floor is at its brightest; it fades out around that point.
+  middle?: THREE.Vector3;
   // A wave that runs over it: how far it is from `at`, and how strong.
   swell?: () => { at: THREE.Vector3; ring: number; power: number; tint: THREE.Color };
   lamp?: THREE.DirectionalLight;
@@ -25,6 +31,8 @@ export type Lensing = {
   x?: number;
   y?: number;
   bloom?: number;
+  // The whole frame flies past, faster than any mark on it can tell.
+  rush?: boolean;
 };
 
 export const FOV = (H: number) => (2 * Math.atan(H / 2 / FOCAL) * 180) / Math.PI;
@@ -47,6 +55,7 @@ const build = (W: number, H: number) => {
   renderer.getContext().getExtension("OES_texture_float_linear");
   const shot = target(W, H, THREE.HalfFloatType, true);
   const mirror = target(W >> 1, H >> 1, THREE.HalfFloatType, true);
+  mirror.depthTexture = new THREE.DepthTexture(W >> 1, H >> 1, THREE.UnsignedIntType);
   const sum = target(W, H, deep);
   const down = Array.from({ length: LEVELS }, (_, i) => target(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1)), THREE.HalfFloatType));
   const up = Array.from({ length: LEVELS - 1 }, (_, i) => target(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1)), THREE.HalfFloatType));
@@ -90,15 +99,29 @@ const build = (W: number, H: number) => {
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2),
     new THREE.ShaderMaterial({
-      uniforms: { map: { value: mirror.texture }, matrix: { value: new THREE.Matrix4() }, shake: { value: new THREE.Vector2() }, strength: { value: 0.6 }, at: { value: new THREE.Vector3() }, ring: { value: 0 }, power: { value: 0 }, tint: { value: new THREE.Color() } },
+      uniforms: { map: { value: mirror.texture }, deep: { value: mirror.depthTexture }, matrix: { value: new THREE.Matrix4() }, back: { value: new THREE.Matrix4() }, satin: { value: 0 }, turn: { value: 0 }, shake: { value: new THREE.Vector2() }, strength: { value: 0.6 }, middle: { value: new THREE.Vector3() }, at: { value: new THREE.Vector3() }, ring: { value: 0 }, power: { value: 0 }, tint: { value: new THREE.Color() } },
       vertexShader: "uniform mat4 matrix; varying vec4 vAt; varying vec3 vWorld; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; vAt = matrix * w; gl_Position = projectionMatrix * viewMatrix * w; }",
-      fragmentShader: `uniform sampler2D map; uniform vec2 shake; uniform float strength; uniform vec3 at; uniform float ring; uniform float power; uniform vec3 tint; varying vec4 vAt; varying vec3 vWorld;
+      fragmentShader: `uniform sampler2D map; uniform sampler2D deep; uniform mat4 back; uniform float satin; uniform float turn; uniform vec2 shake; uniform float strength; uniform vec3 middle; uniform vec3 at; uniform float ring; uniform float power; uniform vec3 tint; varying vec4 vAt; varying vec3 vWorld;
+      vec4 soft(vec2 uv){
+        // Many looks around the point, wider the higher the thing is, each worth less with its height.
+        vec4 sum = vec4(0.0); float a = turn + 6.2832 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        for (int i = 0; i < 14; i++) {
+          float r = sqrt((float(i) + 0.5) / 14.0);
+          vec2 p = uv + r * vec2(cos(a), sin(a)) * vec2(0.021, 0.016);
+          a += 2.39996;
+          vec4 w = back * vec4(vec3(p, texture2D(deep, p).x) * 2.0 - 1.0, 1.0);
+          float up = w.y / w.w - vWorld.y;
+          float k = 1.0 - clamp(up / satin, 0.0, 1.0);
+          sum += min(texture2D(map, p), vec4(1.4)) * k * k * step(-0.02, up);
+        }
+        return sum / 14.0;
+      }
       void main(){
         vec2 way = vWorld.xz - at.xz; float r = length(way); float d = r - ring;
         float crest = exp(-d * d * 3.0) * power;
         vec2 uv = vAt.xy / vAt.w + shake * (0.5 + 0.16 * length(vWorld.xz)) + (way / max(r, 0.01)) * sin(d * 7.0) * exp(-d * d * 0.5) * power * 0.012;
-        vec4 c = texture2D(map, uv);
-        float k = strength * (1.0 - smoothstep(4.0, 17.0, length(vWorld.xz)));
+        vec4 c = satin > 0.0 ? soft(vAt.xy / vAt.w) : texture2D(map, uv);
+        float k = strength * (1.0 - smoothstep(4.0, 17.0, length(vWorld.xz - middle.xz)));
         vec3 light = tint * crest * 0.5 * (1.0 - smoothstep(6.0, 15.0, r));
         gl_FragColor = vec4(c.rgb * k + light, c.a * k);
       }`,
@@ -152,7 +175,7 @@ export const develop = (shot: Shot, { W, H, t, span, least, most }: { W: number;
   const { scene, camera, lamp } = shot;
   camera.fov = FOV(H);
   camera.aspect = W / H;
-  const n = Math.round(Math.min(most, Math.max(least, speed(shot, t, span, W, H) / 2)));
+  const n = Math.round(shot.pose(t).rush || shot.pose(t + span).rush ? most : Math.min(most, Math.max(least, speed(shot, t, span, W, H) / 2)));
   // Every moment of a frame starts its pattern somewhere else, so together they fill the lens evenly.
   const seed = frac(Math.sin(t * 127.1) * 43758.5453);
   const home = lamp?.position.clone();
@@ -200,7 +223,11 @@ export const develop = (shot: Shot, { W, H, t, span, least, most }: { W: number;
       m.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(twin.projectionMatrix).multiply(twin.matrixWorldInverse);
       (e.ground.material.uniforms.shake.value as THREE.Vector2).set((u - 0.5) * 0.012, (b - 0.5) * 0.02);
       e.ground.material.uniforms.strength.value = shot.gloss ?? 0.6;
+      e.ground.material.uniforms.satin.value = shot.satin ?? 0;
+      e.ground.material.uniforms.turn.value = v * 6.2832;
+      (e.ground.material.uniforms.back.value as THREE.Matrix4).multiplyMatrices(twin.projectionMatrix, twin.matrixWorldInverse).invert();
       e.ground.material.uniforms.power.value = 0;
+      (e.ground.material.uniforms.middle.value as THREE.Vector3).set(shot.middle?.x ?? 0, 0, shot.middle?.z ?? 0);
       const swell = shot.swell?.();
       if (swell) {
         const g = e.ground.material.uniforms;

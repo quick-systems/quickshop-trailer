@@ -1,35 +1,25 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { built, MEADOW } from "../island/voxel";
-import { bodyTexture, textureOf } from "./pictures";
+import { island } from "./blocks";
+import { textureOf } from "./pictures";
 
 // The island and its player as real geometry, one unit per block, y up. The player looks towards +z.
-const spec = MEADOW;
-const b = built(spec);
-export const FEET = new THREE.Vector3(b.axis[0] / spec.bs, -b.standY / spec.bs, b.axis[2] / spec.bs);
+export const FEET = new THREE.Vector3(...island.feet);
 // It stands in still, black water, which gives it back.
 export const FLOOR = -0.92;
-const shore = new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLOOR);
-const dry = [shore];
-// The island with its water, that much lower.
-export const sinkTo = (root: THREE.Object3D, by: number) => {
-  root.position.y = -by;
-  shore.constant = by - FLOOR;
-  return FLOOR - by;
-};
+const dry = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLOOR)];
 const SHADE = [0.4, 0.62, 0.82, 1];
 
 const terrain = () => {
   const lists = new Map<string, THREE.BufferGeometry[]>();
-  for (const f of b.faces) {
-    if (f.group === "player") continue;
-    const deco = f.kind === "deco";
-    const turn = deco ? ((f.rot.includes("-") ? -45 : 45) * Math.PI) / 180 : 0;
+  for (const f of island.faces) {
+    const deco = f.turn !== undefined;
+    const turn = ((f.turn ?? 0) * Math.PI) / 180;
     const ux = deco ? ([Math.cos(turn), 0, -Math.sin(turn)] as const) : f.ux;
-    const cell = [0, 1, 2].map((i) => f.c[i] / spec.bs + (deco ? 0 : f.n[i] * 0.5));
-    const block = (d: readonly number[]) => b.solid(Math.round(cell[0] + d[0]), Math.round(-(cell[1] + d[1]) - 0.5), Math.round(cell[2] + d[2]));
+    const cell = [0, 1, 2].map((i) => f.c[i] + (deco ? 0 : f.n[i] * 0.5));
+    const block = (d: readonly number[]) => island.solid(Math.round(cell[0] + d[0]), Math.round(-(cell[1] + d[1]) - 0.5), Math.round(cell[2] + d[2]));
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => {
-      const p = [0, 1, 2].map((i) => (f.c[i] + (ux[i] * u * f.w) / 2 + (f.uy[i] * v * f.h) / 2) / spec.bs);
+      const p = [0, 1, 2].map((i) => f.c[i] + ((ux[i] * u + f.uy[i] * v) * f.size) / 2);
       const [s, t] = [f.ux.map((x) => x * u), f.uy.map((x) => x * v)];
       const [a, c, d] = [block(s), block(t), block([0, 1, 2].map((i) => s[i] + t[i]))].map(Number);
       const open = deco ? 1 : SHADE[a && c ? 0 : 3 - a - c - d];
@@ -52,7 +42,7 @@ const terrain = () => {
 // Limbs are boxes with a picture per side; they hang from their joint.
 type Sides = { front: string; back: string; left: string; right: string; top: string; bottom: string };
 const limb = (w: number, h: number, d: number, sides: Sides, look: (map: THREE.Texture) => THREE.Material) => {
-  const m = [sides.right, sides.left, sides.top, sides.bottom, sides.front, sides.back].map((name) => look(bodyTexture(name)));
+  const m = [sides.right, sides.left, sides.top, sides.bottom, sides.front, sides.back].map((name) => look(textureOf(name)));
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w / 16, h / 16, d / 16), m);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -61,19 +51,21 @@ const limb = (w: number, h: number, d: number, sides: Sides, look: (map: THREE.T
 
 export const isleModel = () => {
   // Light that runs over the ground: a ring around the player and what it leaves behind.
+  // `uRim` is violet light on what is seen almost from the side.
   // `uDrain` 0 to 1 takes the colour and most of the light out of everything further from him than `uBack`.
-  const ring = { uAt: { value: FEET.clone() }, uRing: { value: 0 }, uPower: { value: 0 }, uTrail: { value: 0 }, uTint: { value: new THREE.Color("#6ff5dc") }, uDrain: { value: 0 }, uBack: { value: -10 } };
+  const ring = { uAt: { value: FEET.clone() }, uRing: { value: 0 }, uPower: { value: 0 }, uTrail: { value: 0 }, uTint: { value: new THREE.Color("#6ff5dc") }, uDrain: { value: 0 }, uBack: { value: -10 }, uRim: { value: 0 } };
   const lit = <T extends THREE.Material>(m: T, share = 1) => {
     m.clippingPlanes = dry;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, ring);
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vGround;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = (modelMatrix * vec4(position, 1.0)).xyz;");
       s.fragmentShader = s.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec3 vGround; uniform vec3 uAt; uniform float uRing; uniform float uPower; uniform float uTrail; uniform vec3 uTint; uniform float uDrain; uniform float uBack;")
+        .replace("#include <common>", "#include <common>\nvarying vec3 vGround; uniform vec3 uAt; uniform float uRing; uniform float uPower; uniform float uTrail; uniform vec3 uTint; uniform float uDrain; uniform float uBack; uniform float uRim;")
         .replace("#include <map_fragment>", "#include <map_fragment>\nfloat far0 = length(vGround.xz - uAt.xz) + max(0.0, uAt.y - vGround.y) * 0.35; float dry0 = uDrain * smoothstep(-0.5, 0.3, far0 - uBack);\nfloat grey = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); diffuseColor.rgb = max(vec3(0.0), mix(vec3(grey), diffuseColor.rgb, mix(1.32, 0.0, dry0))) * mix(1.0, 0.3, dry0);")
         .replace("#include <emissivemap_fragment>", `
           float away = length(vGround.xz - uAt.xz) + max(0.0, uAt.y - vGround.y) * 0.35;
           float d = away - uRing;
+          totalEmissiveRadiance += vec3(0.27, 0.075, 0.95) * uRim * pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 4.0);
           float line = exp(-d * d * 9.0) + 0.35 * exp(-d * d * 1.1);
           float wake = d < 0.0 ? exp(d * 0.55) : 0.0;
           totalEmissiveRadiance += ${share.toFixed(2)} * uTint * (diffuseColor.rgb * 2.2 + 0.16) * (line * uPower + wake * uTrail);
@@ -133,4 +125,3 @@ export const isleModel = () => {
   flash.position.copy(FEET).add(new THREE.Vector3(0, 1.3, 0.6));
   return { root, steve, head, armL, armR, skin, ring, lamp, back, cold, sky, flash };
 };
-export type Isle = ReturnType<typeof isleModel>;

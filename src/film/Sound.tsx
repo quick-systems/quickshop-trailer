@@ -10,8 +10,8 @@ export type Cue = {
   // What happens on screen.
   event: string;
   gain?: number;
-  // -1 left to 1 right, or the name of a tracked object: the sound then follows its place, and a whoosh its speed.
-  pan?: number | string;
+  // -1 left to 1 right.
+  pan?: number;
   // How many dB the music steps back.
   duck?: number;
 };
