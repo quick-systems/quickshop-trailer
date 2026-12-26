@@ -121,13 +121,25 @@ const sections = [
   [64, "breakdown"], [96, "second verse"], [128, "claps build"], [160, "full build"], [188, "fill"], [196, "drop 2"], [256, "drop 2, new lead"], [320, "last chorus"], [352, "last chord and tail"],
 ].map(([beat, name]) => ({ beat, time: +at(beat).toFixed(3), name }));
 
-// What each video plays: [from, to) in track beats, one or more pieces. 70 beats are 30 s.
+// What each video plays: [from, to) in track beats, one or more pieces. 28 beats are 12 s, 24 are 10.3 s; no two shorts share a part.
 const edits = {
   main: [[-12, 32], [180, 276.02]],
   "short-01-flagship": [[-24, 22.67]],
-  "short-02-by-hand": [[25, 60]],
+  "short-02-by-hand": [[152, 180]],
   "short-03-switch": [[276, 311]],
-  "short-04-free": [[313, 348]],
+  "short-04-free": [[312, 340]],
+  "short-05-themes": [[24, 48]],
+  "short-06-promo-code": [[128, 152]],
+  "short-07-weekend-sale": [[252, 276]],
+  "short-08-voucher": [[-72, -48]],
+  "short-09-sales-goal": [[100, 128]],
+  "short-10-payments": [[204, 228]],
+  "short-11-languages": [[48, 76]],
+  "short-12-plugin": [[180, 204]],
+  "short-13-offline": [[-48, -24]],
+  "short-14-server-modes": [[76, 100]],
+  "short-15-own-domain": [[-96, -72]],
+  "short-16-sales-charts": [[228, 252]],
 };
 const shorts = Object.entries(edits).filter(([n]) => n !== "main");
 let worst = [0, ""];

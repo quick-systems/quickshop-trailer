@@ -4,6 +4,7 @@ import "./film/core/fonts";
 import { Composition, Still } from "remotion";
 import { FILMS } from "./film/films";
 import { FilmView } from "./film/FilmView";
+import { Board, BOARD } from "./film/parts/Board";
 import { Plate } from "./film/parts/Plate";
 
 export const RemotionRoot: React.FC = () => (
@@ -13,5 +14,6 @@ export const RemotionRoot: React.FC = () => (
     ))}
     <Still id="Plate-tall" component={Plate} width={1080} height={1920} defaultProps={{ theme: "aurora", shape: "tall" }} />
     <Still id="Plate-wide" component={Plate} width={1920} height={1080} defaultProps={{ theme: "aurora", shape: "wide" }} />
+    <Still id="Board" component={Board} width={BOARD.w} height={BOARD.h} defaultProps={{ locale: "en" }} />
   </>
 );

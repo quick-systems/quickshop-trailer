@@ -3,6 +3,7 @@ import { renderStorefront } from "@/components/storefront/StorefrontView";
 import StorefrontMotd from "@/components/storefront/StorefrontMotd";
 import { showcaseSample } from "@/lib/showcase-sample";
 import { storefrontLook } from "@/lib/storefront-look";
+import { placeWidgetSections } from "@/lib/store-widgets";
 import { applyPalette, themeFromData } from "@/lib/theme-schema";
 import { toContainer } from "../../../scripts/container-css.cjs";
 import themes from "../generated/themes.json";
@@ -37,6 +38,10 @@ export type StoreProps = {
   logo?: string;
   hide?: ("motd" | "buyers")[];
   products?: (list: Product[]) => Product[];
+  // Groups the products are sorted into, one per game mode of the server.
+  categories?: { id: string; name: string; icon: string | null }[];
+  // What the store shows beside its products, in the form the site's own server gives it.
+  widgets?: { goal?: { title: string | null; mode: "amount" | "percent"; percent: number; bar: number; raised?: string; target?: string }; recent?: { name: string | null; product: string; ago: string }[] };
 };
 export type Product = { id: string; name: string; price: number; priceLabel: string; compareAtLabel: string | null; description: string; [key: string]: unknown };
 
@@ -44,20 +49,21 @@ const NONE: NonNullable<StoreProps["hide"]> = [];
 // The film calls two of the demo buyers by names that belong to nobody well known.
 const FILM_NAMES: Record<string, string> = { Notch: "Kai", Jeb_: "Zuri" };
 
-export const Storefront: React.FC<StoreProps> = memo(({ theme, palette, locale = "en", language, name, logo, hide = NONE, products }) => {
+export const Storefront: React.FC<StoreProps> = memo(({ theme, palette, locale = "en", language, name, logo, hide = NONE, products, categories, widgets }) => {
   const look = lookOf(theme, palette);
   const sample = useMemo(() => showcaseSample(locale), [locale]);
   return (
     <div className={`store-${theme}-${palette ?? "default"}`}>
       {renderStorefront({
-        look,
+        look: widgets ? { ...look, sections: placeWidgetSections(look.sections, { goal: Boolean(widgets.goal), recent: Boolean(widgets.recent) }) } : look,
         shop: { ...sample.shop, locale: language ?? sample.shop.locale, name: name ?? sample.shop.name, logo: asset(logo ?? sample.shop.logo) },
         products: products ? products(sample.products) : sample.products,
-        categories: sample.categories,
+        categories: categories ?? sample.categories,
         topBuyers: hide.includes("buyers") ? [] : sample.topBuyers.map((b: { nickname: string }) => ({ ...b, nickname: FILM_NAMES[b.nickname] ?? b.nickname })),
         players: sample.players,
         motd: sample.motd && !hide.includes("motd") ? <StorefrontMotd key="motd" motd={sample.motd} /> : null,
         preview: true,
+        ...(widgets ? { widgets } : {}),
       })}
     </div>
   );
