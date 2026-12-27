@@ -1,17 +1,17 @@
 import { AbsoluteFill, Freeze, Img, staticFile } from "remotion";
 import { getInfo } from "@remotion/google-fonts/Geist";
-import { mono, sans } from "../core/fonts";
+import { sans } from "../core/fonts";
 import { ATTACK, clamp01, decay, go, mix, pop, RELEASE, SURGE } from "../kit/ease";
 import { beat } from "../kit/time";
 import type { Cue } from "../Sound";
-import { AHEAD, Ahead, cardAt, goneBy, LAND, LEAVE, RUSH, usePlace, useT, Ways, type Rect, type Way } from "./ways";
+import { AHEAD, Ahead, cardAt, goneBy, LAND, LEAVE, RUSH, usePlace, useT, Ways, type Way } from "./ways";
 
 // What is the same in every film: the dark ground with its light from above, the name at the top left, the headline, and the card at the end.
 export const f = (b: number) => Math.round(beat(b));
 export { useT };
-// A short is eight bars of the song: seven of them tell the story and the last one is the card.
-const STORY = 28;
-export const END = f(STORY + 4) - f(STORY);
+// The card at the end holds its words for as long as it takes to read them.
+export const CARD = 17;
+export const END = f(CARD);
 
 // Geist in the weights between the named ones.
 const FLEX = "Geist Flex";
@@ -21,12 +21,12 @@ if (typeof document !== "undefined") {
   void face.load();
 }
 export const flex = `"${FLEX}", ${sans}`;
-export const LINE = 1.02;
+const LINE = 1.02;
 const LILAC = "linear-gradient(95deg, #c084fc 0%, #f3e8ff 88%)";
 export const lilac: React.CSSProperties = { backgroundImage: LILAC, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" };
 
 // The light above swings with the camera and answers every hit; the grid drifts behind everything, slower than what stands in front of it.
-export const Backdrop: React.FC<{ hits?: readonly number[]; phase?: number }> = ({ hits = [], phase = 0 }) => {
+const Backdrop: React.FC<{ hits?: readonly number[]; phase?: number }> = ({ hits = [], phase = 0 }) => {
   const t = useT();
   const { tall } = usePlace();
   const hit = hits.reduce((v, at) => Math.max(v, decay(t, at, 22) * clamp01((t - at + 1) / 2)), 0);
@@ -61,17 +61,16 @@ const Lockup: React.FC<{ k: number }> = ({ k }) => (
 
 // The name. At the end it goes to the middle of the card, so the last picture grows out of the first.
 // The name goes from its corner to the middle over the card. Where the whole card would cross it on the way, it leaves with the last picture instead and comes back with the card.
-export const Brand: React.FC<{ way: Way; long?: number }> = ({ way, long = END }) => {
+const Brand: React.FC<{ way: Way }> = ({ way }) => {
   const t = useT();
   const { tall, W, H } = usePlace();
   const { kind, at, dir = 1, spot = { x: 506, y: 1040 } } = way;
   const rides = kind === "back" || (kind === "crane" && dir < 0);
-  const push = 1 + 0.03 * (long / END) * go(t, at + 8, long, (x) => x);
-  const [x, y, to] = tall ? [73, 238, 427] : [110, 86, 150];
+  const [x, y, to] = tall ? [73, 238, 440] : [110, 86, 150];
   const name = (p: number, style?: React.CSSProperties) => (
     <div style={{ position: "absolute", inset: 0, zIndex: 9500, ...style }}>
-      <div style={{ position: "absolute", left: mix(x, W / 2 - (292 * 1.61 * push) / 2, p), top: mix(y, to - (tall ? 520 : 330) * (push - 1), p) }}>
-        <Lockup k={mix(1, 1.61, p) * push} />
+      <div style={{ position: "absolute", left: mix(x, W / 2 - (292 * 1.61) / 2, p), top: mix(y, to, p) }}>
+        <Lockup k={mix(1, 1.61, p)} />
       </div>
     </div>
   );
@@ -87,132 +86,105 @@ export const Brand: React.FC<{ way: Way; long?: number }> = ({ way, long = END }
   );
 };
 // Something that passes the lens on its way to its place.
-const nearer = (p: number, scale = 1): React.CSSProperties => ({ transform: `scale(${(scale * Math.exp(Math.log(7) * (1 - p))).toFixed(5)})`, opacity: clamp01(p * 3) });
+const nearer = (p: number): React.CSSProperties => (p < 1 ? { transform: `scale(${Math.exp(Math.log(7) * (1 - p)).toFixed(5)})`, opacity: clamp01(p * 3) } : {});
 
 // Lines rise out of their own mask, soft at first and sharp when they stand, one after the other. They leave faster than they came. A row that begins with a star is lilac; without any the last one is.
-export const Headline: React.FC<{ rows: readonly string[]; wide?: readonly string[]; at?: number; out?: number; y?: number; size?: number }> = ({ rows, wide, at = -99, out = 1e6, y, size }) => {
+// `sub` is one normal sentence under them. Once they stand, nothing of it moves until it leaves.
+type Say = { rows: readonly string[]; wide?: readonly string[]; size?: number; sub?: string };
+const Headline: React.FC<Say & { at?: number; out?: number }> = ({ rows, wide, sub, at = -99, out = 1e6, size }) => {
   const t = useT();
   const { tall } = usePlace();
   if (t < at || t > out + 7) return null;
   const own = tall ? rows : (wide ?? rows);
-  const px = size ?? (tall ? 104 : 96);
+  const px = size ?? (tall ? 104 : 92);
   const starred = own.some((r) => r.startsWith("*"));
-  const top = y ?? (tall ? 322 : 540 - (own.length * px * LINE) / 2);
+  const top = tall ? 322 : 540 - (own.length * px * LINE + (sub ? 90 : 0)) / 2;
   const line: React.CSSProperties = { fontFamily: flex, fontWeight: 620, fontSize: px, letterSpacing: "-0.05em", lineHeight: LINE, whiteSpace: "nowrap", width: "fit-content" };
+  const [sp, sq] = [go(t, at + own.length * 2.5, 11, ATTACK), go(t, out + own.length, 5, RELEASE)];
   return (
     <div style={{ position: "absolute", left: tall ? 73 : 110, top, zIndex: 9400 }}>
-      {own.map((row, i) => {
-        const p = go(t, at + i * 2.5, 11, ATTACK);
-        const q = go(t, out + i, 5, RELEASE);
-        const blur = 10 * (1 - p) ** 1.2 + 9 * q;
-        const violet = starred ? row.startsWith("*") : i === own.length - 1;
-        return (
-          <div key={row} style={{ height: px * LINE, margin: "0 -40px", padding: "0 40px", clipPath: p < 1 || q > 0 ? `inset(-${0.1 * px}px 0 -${0.2 * px}px 0)` : undefined }}>
-            <div data-word="" style={{ ...line, ...(violet ? lilac : { color: "#fff" }), paddingRight: "0.06em", paddingBottom: "0.2em", opacity: clamp01(p * 1.5) * (1 - q), transform: `translateY(${(44 * (1 - p) - 34 * q).toFixed(2)}px)`, filter: blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : undefined }}>{row.replace("*", "")}</div>
-          </div>
-        );
-      })}
+      <div data-read="headline">
+        {own.map((row, i) => {
+          const p = go(t, at + i * 2.5, 11, ATTACK);
+          const q = go(t, out + i, 5, RELEASE);
+          const blur = 10 * (1 - p) ** 1.2 + 9 * q;
+          const violet = starred ? row.startsWith("*") : i === own.length - 1;
+          return (
+            <div key={row} style={{ height: px * LINE, margin: "0 -40px", padding: "0 40px", clipPath: p < 1 || q > 0 ? `inset(-${0.1 * px}px 0 -${0.2 * px}px 0)` : undefined }}>
+              <div data-word="" style={{ ...line, ...(violet ? lilac : { color: "#fff" }), paddingRight: "0.06em", paddingBottom: "0.2em", opacity: clamp01(p * 1.5) * (1 - q), transform: `translateY(${(44 * (1 - p) - 34 * q).toFixed(2)}px)`, filter: blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : undefined }}>{`${row.replace("*", "")} `}</div>
+            </div>
+          );
+        })}
+      </div>
+      {sub ? <div data-word="" data-read="line" style={{ marginTop: 22, width: "fit-content", fontFamily: flex, fontSize: tall ? 47 : 44, fontWeight: 460, letterSpacing: "-0.018em", lineHeight: 1.25, whiteSpace: "nowrap", color: "rgba(255,255,255,.86)", opacity: clamp01(sp * 1.5) * (1 - sq), transform: `translateY(${(30 * (1 - sp) - 24 * sq).toFixed(2)}px)` }}>{sub}</div> : null}
     </div>
   );
 };
 
-// A quiet line of grey under the picture, for what has to be said without a headline.
-export const Quiet: React.FC<{ at?: number; out?: number; y?: number; low?: number; size?: number; children: React.ReactNode }> = ({ at = -99, out = 1e6, y = 1416, low = 720, size = 34, children }) => {
-  const t = useT();
-  const { tall } = usePlace();
-  if (t < at || t > out + 7) return null;
-  const [p, q] = [go(t, at, 11), go(t, out, 5, RELEASE)];
-  return <div data-word="" style={{ position: "absolute", left: tall ? 75 : 113, top: tall ? y : low, zIndex: 9000, fontFamily: flex, fontSize: size, fontWeight: 450, letterSpacing: "-0.012em", lineHeight: 1.3, color: `rgba(255,255,255,${size > 40 ? 0.78 : 0.6})`, opacity: p * (1 - q), transform: `translateY(${(24 * (1 - p)).toFixed(2)}px)` }}>{children}</div>;
-};
-
 const VIOLET = "linear-gradient(180deg, #8b3fe0, #6420b8)";
-// The same last picture for every film. It arrives the way the last scene leaves, and the camera goes on moving towards it. `note` is what a paid plan needs to say, in one quiet line.
-export const EndCard: React.FC<{ way: Way; note?: string; hits?: readonly number[]; phase?: number; long?: number }> = ({ way, note, hits, phase, long = END }) => {
+// The same last picture for every film. It arrives the way the last scene leaves. Once its words stand, only the light behind them moves.
+const EndCard: React.FC<{ way: Way }> = ({ way }) => {
   const t = useT();
   const { tall, W, H } = usePlace();
-  const { kind, at, dir = 1, spot = { x: 506, y: 1040 }, rect } = way;
+  const { kind, at, dir = 1 } = way;
   const first = cardAt(way);
-  if (t < (kind === "morph" ? at - 3 : first)) return null;
-  const S = tall ? { head: [609, 719], size: 108, sub: 873, button: 1007, url: 1208, note: 1306, legal: 1400 } : { head: [262, 372], size: 108, sub: 510, button: 602, url: 794, note: 876, legal: 956 };
-  const push = 1 + 0.03 * (long / END) * go(t, at + 8, long, (x) => x);
-  const flies = kind === "whip" || kind === "crane" || kind === "through" || kind === "turn" || kind === "back";
+  if (t < first) return null;
+  const S = tall ? { head: [612, 724], size: 112, sub: 862, pro: 930, button: 1040, url: 64, w: 820, h: 158, bio: 1232, legal: 1408 } : { head: [272, 386], size: 112, sub: 526, pro: 594, button: 700, url: 66, w: 840, h: 156, bio: 0, legal: 940 };
+  const flies = kind === "whip" || kind === "crane" || kind === "through" || kind === "back";
   // Every row comes a little later than the one before it, and the one that leads is the one that has the shortest way.
   const come = (i: number): React.CSSProperties => {
-    const p = go(t, first + (kind === "crane" && dir < 0 ? 6 - i : i) * 0.9, 13, LAND);
+    const p = go(t, first + (kind === "crane" && dir < 0 ? 6 - i : i) * 0.6, 11, LAND);
+    if (p >= 1) return {};
     if (kind === "whip") return { transform: `translateX(${(dir * W * 1.25 * (1 - p)).toFixed(1)}px)` };
     if (kind === "crane") return { transform: `translateY(${(dir * H * 0.95 * (1 - p)).toFixed(1)}px)` };
-    if (kind === "through" || kind === "turn" || kind === "back" || kind === "wave") return {};
-    // What falls into the button, or goes dark around it, is out from under the words before they come.
-    const r = go(t, at + (kind === "fall" ? 4 : kind === "morph" ? 3 : 1) + i * 1.4, 11, ATTACK);
+    if (kind === "through" || kind === "back") return {};
+    // What falls into the button is out from under the words before they come.
+    const r = go(t, at + 4 + i * 0.9, 10, ATTACK);
+    if (r >= 1) return {};
     return { opacity: clamp01(r * 1.5), transform: `translateY(${(46 * (1 - r)).toFixed(2)}px)`, filter: r < 0.995 ? `blur(${(9 * (1 - r) ** 1.2).toFixed(2)}px)` : undefined };
   };
   const whole = go(t, first, 14, LAND);
   const group: React.CSSProperties =
-    kind === "through" ? { transform: `scale(${(push * mix(0.04, 1, whole)).toFixed(5)})` }
-    : kind === "back" ? nearer(whole, push)
-    : kind === "turn" ? { transform: `perspective(1700px) rotateY(${(dir * 89 * (1 - whole)).toFixed(3)}deg) scale(${push.toFixed(5)})`, opacity: whole > 0.12 ? 1 : 0 }
-    : { transform: `scale(${push.toFixed(5)})` };
+    kind === "through" ? { transform: whole < 1 ? `scale(${mix(0.04, 1, whole).toFixed(5)})` : undefined }
+    : kind === "back" ? nearer(whole)
+    : {};
   const row = (top: number, i: number, more: React.CSSProperties): React.CSSProperties => ({ position: "absolute", left: 0, right: 0, top, textAlign: "center", whiteSpace: "nowrap", fontFamily: flex, ...more, ...come(i) });
   const big: React.CSSProperties = { fontWeight: 620, fontSize: S.size, letterSpacing: "-0.052em", lineHeight: LINE };
   const press = kind === "fall" ? pop(t, at + 2, 16) : 1;
-  const m = kind === "morph" ? go(t, at - 2, 11, SURGE) : 1;
-  const from: Rect = rect ?? { x: W / 2, y: S.button + 71, w: 600, h: 142, r: 32 };
-  const box = { x: mix(from.x, W / 2, m), y: mix(from.y, S.button + 71, m), w: mix(from.w, 600, m), h: mix(from.h, 142, m), r: mix(from.r, 32, m) };
-  const sweep = go(t, at + 9, 24, (x) => x);
+  // Light runs over the button again and again; its words stay where they are.
+  const sweep = ((t - at - 9) % 62) / 26;
   const lit = decay(t, at + 3, 26);
-  const label = kind === "morph" ? go(t, at + 2, 7, ATTACK) : 1;
-  // The card it was lights up in the colour of the button before it moves.
-  const taken = kind === "morph" ? go(t, at - 3, 3, (x) => x) : 1;
-  const card = (
+  return (
     <div style={{ position: "absolute", inset: 0, zIndex: 9450, transformOrigin: `50% ${tall ? 947 : 540}px`, ...group }}>
-      <div data-word="" style={row(S.head[0], 0, { ...big, color: "#fff" })}>Your store could be</div>
-      <div style={row(S.head[1], 1, {})}>
-        <span data-word="" style={{ ...big, ...lilac, display: "inline-block", paddingBottom: "0.16em" }}>live tonight.</span>
-      </div>
-      <div data-word="" style={row(S.sub, 2, { fontSize: 41, fontWeight: 450, letterSpacing: "-0.012em", lineHeight: 1.3, color: "rgba(255,255,255,.6)" })}>Free to open. No card needed.</div>
-      <div style={{ position: "absolute", left: box.x - box.w / 2, top: box.y - box.h / 2, width: box.w, height: box.h, ...(flies ? come(3) : { opacity: clamp01(press * 3) * taken, transform: `scale(${(0.3 + 0.7 * press).toFixed(4)})` }) }}>
-        <div data-loose="" style={{ position: "absolute", inset: -190, borderRadius: 300, background: "radial-gradient(closest-side, rgba(168,85,247,.6), rgba(126,34,206,.25) 50%, transparent)", opacity: 0.4 + 0.12 * Math.sin((t - at) * 0.13) + 0.5 * lit }} />
-        <div style={{ position: "absolute", inset: 0, borderRadius: box.r, overflow: "hidden", background: VIOLET, boxShadow: "inset 0 2px 0 rgba(255,255,255,.3), inset 0 0 0 1.5px rgba(216,180,254,.28), 0 26px 80px -14px rgba(147,51,234,.85)" }}>
-          <div style={{ position: "absolute", inset: 0, background: `linear-gradient(105deg, transparent ${sweep * 150 - 45}%, rgba(255,255,255,.34) ${sweep * 150 - 25}%, transparent ${sweep * 150 - 5}%)` }} />
-        </div>
-        <div data-word="" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 14, fontFamily: flex, fontWeight: 600, fontSize: 47, letterSpacing: "-0.03em", color: "#fff", whiteSpace: "nowrap", opacity: label, transform: `translateY(${(26 * (1 - label)).toFixed(2)}px)` }}>
-          Start for free
-          <Arrow size={36} />
+      <div data-read="headline">
+        <div data-word="" style={row(S.head[0], 0, { ...big, color: "#fff" })}>{"A web store for "}</div>
+        <div style={row(S.head[1], 1, {})}>
+          <span data-word="" style={{ ...big, ...lilac, display: "inline-block", paddingBottom: "0.16em" }}>Minecraft servers.</span>
         </div>
       </div>
-      <div data-word="" style={row(S.url, 4, { fontFamily: mono, fontSize: 41, fontWeight: 450, letterSpacing: "-0.01em", lineHeight: 1.3, color: "#fff" })}>quickshop.kotelek.dev</div>
-      {note ? <div data-word="" style={row(S.note, 5, { fontSize: 34, fontWeight: 450, letterSpacing: "-0.01em", lineHeight: 1.3, color: "rgba(255,255,255,.56)" })}>{note}</div> : null}
-      <div data-word="" style={row(S.legal, 6, { fontSize: 32, fontWeight: 430, letterSpacing: 0, lineHeight: 1.44, color: "rgba(255,255,255,.44)" })}>
+      <div data-word="" data-read="line" style={row(S.sub, 2, { fontSize: 52, fontWeight: 480, letterSpacing: "-0.022em", lineHeight: 1.3, color: "rgba(255,255,255,.9)" })}>Free plan: 5% + Stripe fees</div>
+      <div data-word="" data-read="line" style={row(S.pro, 2.4, { fontSize: 52, fontWeight: 480, letterSpacing: "-0.022em", lineHeight: 1.3, color: "rgba(255,255,255,.9)" })}>Pro: 1.5% + Stripe, $12/mo</div>
+      <div style={{ position: "absolute", left: (W - S.w) / 2, top: S.button, width: S.w, height: S.h, ...(flies ? come(3) : press < 0.999 ? { opacity: clamp01(press * 3), transform: `scale(${(0.3 + 0.7 * press).toFixed(4)})` } : {}) }}>
+        <div data-loose="" style={{ position: "absolute", inset: -210, borderRadius: 320, background: "radial-gradient(closest-side, rgba(168,85,247,.6), rgba(126,34,206,.25) 50%, transparent)", opacity: 0.4 + 0.14 * Math.sin((t - at) * 0.13) + 0.5 * lit }} />
+        <div style={{ position: "absolute", inset: 0, borderRadius: 40, overflow: "hidden", background: VIOLET, boxShadow: "inset 0 2px 0 rgba(255,255,255,.3), inset 0 0 0 1.5px rgba(216,180,254,.28), 0 26px 80px -14px rgba(147,51,234,.85)" }}>
+          <div data-loose="" style={{ position: "absolute", inset: 0, background: sweep > 0 && sweep < 1 ? `linear-gradient(105deg, transparent ${sweep * 150 - 45}%, rgba(255,255,255,.26) ${sweep * 150 - 25}%, transparent ${sweep * 150 - 5}%)` : undefined }} />
+        </div>
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span data-word="" data-read="line" style={{ fontFamily: flex, fontWeight: 620, fontSize: S.url, letterSpacing: "-0.035em", color: "#fff", whiteSpace: "nowrap" }}>quickshop.kotelek.dev</span>
+        </div>
+      </div>
+      {tall ? <div data-word="" data-read="line" style={row(S.bio, 4, { fontSize: 54, fontWeight: 560, letterSpacing: "-0.03em", lineHeight: 1.3, color: "#fff" })}>Link in bio</div> : null}
+      <div data-word="" style={row(S.legal, 5, { fontSize: 32, fontWeight: 430, letterSpacing: 0, lineHeight: 1.44, color: "rgba(255,255,255,.5)" })}>
         Not an official Minecraft product.
         {tall ? <br /> : " "}
         Not approved by or associated with Mojang or Microsoft.
       </div>
     </div>
   );
-  if (kind !== "wave") return card;
-  // The ring of light runs over the frame, and the card is what it leaves behind.
-  const r = 2400 * go(t, at, 15, (x) => 1 - (1 - x) ** 1.8);
-  const ring = 1 - go(t, at + 4, 11, (x) => x);
-  const hole = `radial-gradient(circle at ${spot.x}px ${spot.y}px, #000 ${r - 2}px, transparent ${r}px)`;
-  return (
-    <>
-      {t < at + 16 ? <div data-loose="" style={{ position: "absolute", left: spot.x - r - 90, top: spot.y - r - 90, width: 2 * r + 180, height: 2 * r + 180, zIndex: 9460, borderRadius: "50%", opacity: ring, background: `radial-gradient(closest-side, transparent ${(100 * (r - 60)) / (r + 90)}%, rgba(168,85,247,.55) ${(100 * (r - 6)) / (r + 90)}%, #fff ${(100 * r) / (r + 90)}%, rgba(168,85,247,.6) ${(100 * (r + 10)) / (r + 90)}%, transparent)` }} /> : null}
-      <div style={{ position: "absolute", inset: 0, zIndex: 9450, WebkitMaskImage: t < at + 16 ? hole : undefined, maskImage: t < at + 16 ? hole : undefined }}>
-        <Backdrop hits={hits} phase={phase} />
-        {card}
-      </div>
-    </>
-  );
 };
 
-export const Arrow: React.FC<{ size: number; colour?: string }> = ({ size, colour = "currentColor" }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={colour} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}>
-    <path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" />
-  </svg>
-);
-
-const SOUNDS: Record<Way["kind"], string> = { fall: "the last picture falls into the button", through: "the camera flies through the last picture", back: "the camera falls back", whip: "the camera is thrown to the side", crane: "the camera goes on over the last picture", turn: "the last picture turns over", morph: "the last picture becomes the button", wave: "a ring of light runs over the frame" };
-export const endCues = ({ kind, at, dir = 1 }: Way): Cue[] => [
+const SOUNDS: Record<Way["kind"], string> = { fall: "the last picture falls into the button", through: "the camera flies through the last picture", back: "the camera falls back", whip: "the camera is thrown to the side", crane: "the camera goes on over the last picture" };
+const endCues = ({ kind, at, dir = 1 }: Way): Cue[] => [
   { at: at - 6, to: at + 9, sound: "whoosh", event: SOUNDS[kind], gain: -3, pan: kind === "whip" ? 0.4 * dir : 0 },
   { at: at + 1, sound: "impact", event: "the card stands", gain: -7 },
   { at: at + 3, sound: "logo", event: "the name in the middle", gain: -3, duck: 1.5 },
@@ -227,17 +199,15 @@ export type Part = {
   at: number;
   from?: number;
   way?: Omit<Way, "at">;
-  // Words in beats after its start.
-  says: readonly { rows: readonly string[]; wide?: readonly string[]; size?: number; at?: number; out?: number }[];
-  note?: { text: React.ReactNode; at: number; y?: number; low?: number; size?: number };
+  // Words in beats after its start. One headline leaves when the next one comes.
+  says: readonly (Say & { at?: number; out?: number })[];
   hits?: readonly number[];
   cues?: Cue[];
 };
 // A room with the frames its light answers to and what is heard in it, all in its own time.
 export type Scene = Required<Pick<Part, "Act" | "hits" | "cues">>;
-type Plan = { id: string; parts: readonly Part[]; out: Omit<Way, "at">; note?: string; phase?: number };
-export const shortOf = (plan: Plan): Film => longOf({ ...plan, end: STORY, last: END, phase: (Number(/\d+/.exec(plan.id)?.[0] ?? 0) * 1.7) % 6.28 });
-export const longOf = ({ id, parts, end, last, out, note, phase }: Plan & { end: number; last: number }): Film => {
+type Plan = { id: string; parts: readonly Part[]; out: Omit<Way, "at">; phase?: number };
+export const longOf = ({ id, parts, end, last = END, out, phase = (Number(/\d+/.exec(id)?.[0] ?? 0) * 1.7) % 6.28 }: Plan & { end: number; last?: number }): Film => {
   const stop = f(end);
   const spans = parts.map((part, i) => {
     const start = f(part.at);
@@ -254,7 +224,7 @@ export const longOf = ({ id, parts, end, last, out, note, phase }: Plan & { end:
     return (
       <>
         <Backdrop hits={hits} phase={phase} />
-        {spans.map(({ part: { id: name, Act, says, note: small }, start, until, from, ways }) => {
+        {spans.map(({ part: { id: name, Act, says }, start, until, from, ways }) => {
           if (t < start - 12 || t > until + 16) return null;
           // A flight through the picture starts earlier than the other ways, and the words are gone before it.
           const clear = ways.out?.kind === "through" ? 14 : 9;
@@ -267,15 +237,16 @@ export const longOf = ({ id, parts, end, last, out, note, phase }: Plan & { end:
                   </Ways.Provider>
                 </Ahead.Provider>
               </Freeze>
-              {says.map((say, i) => (
-                <Headline key={i} rows={say.rows} wide={say.wide} size={say.size} at={start === 0 && !i ? -11 : start + (say.at === undefined ? 1 : f(say.at))} out={say.out === undefined ? until - clear : start + f(say.out)} />
-              ))}
-              {small ? <Quiet at={start + f(small.at)} out={until - clear} y={small.y} low={small.low} size={small.size}>{small.text}</Quiet> : null}
+              {says.map((say, i) => {
+                const next = says[i + 1]?.at;
+                const come = start === 0 && !i ? -11 : start + (say.at === undefined ? 1 : f(say.at));
+                return <Headline key={i} {...say} at={come} out={say.out !== undefined ? start + f(say.out) : next !== undefined ? start + f(next) - 6 : until - clear} />;
+              })}
             </div>
           );
         })}
-        <Brand way={way} long={last} />
-        <EndCard way={way} note={note} hits={hits} phase={phase} long={last} />
+        <Brand way={way} />
+        <EndCard way={way} />
       </>
     );
   };
@@ -289,4 +260,23 @@ export const longOf = ({ id, parts, end, last, out, note, phase }: Plan & { end:
       ...endCues(way),
     ],
   };
+};
+
+// A short: what it is with the store on the frame, one feature as cause and effect, the way it is set up, and the card. Lengths are in beats.
+const OPEN = 12;
+const SETUP = 21;
+type Short = { id: string; hook: readonly string[]; size?: number; open: Scene; body: readonly (Scene & Pick<Part, "id" | "says"> & { long: number; from?: number; way: Omit<Way, "at"> })[]; setup?: Scene & { way: Omit<Way, "at"> }; out: Omit<Way, "at"> };
+export const shortOf = ({ id, hook, size, open, body, setup, out }: Short): Film => {
+  let at = OPEN;
+  const parts: Part[] = [{ id: "the store", ...open, at: 0, says: [{ rows: hook, size, sub: "A web store for Minecraft servers." }] }];
+  for (const { long, ...part } of body) {
+    parts.push({ ...part, at });
+    at += long;
+  }
+  if (setup) {
+    parts.push({ id: "the setup", ...setup, at, says: [{ rows: ["Add the plugin.", "Connect Stripe."], sub: "Java: Spigot, Paper, Folia, Velocity" }] });
+    at += SETUP;
+  }
+  if ((at + CARD) % 4) throw new Error(`${id} is ${at + CARD} beats long, which is no whole number of bars`);
+  return longOf({ id, parts, end: at, out });
 };

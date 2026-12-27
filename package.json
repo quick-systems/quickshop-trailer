@@ -23,15 +23,15 @@
     "@remotion/eslint-config-flat": "4.0.551",
     "@types/react": "19.2.7",
     "@types/three": "0.188.0",
-    "@types/web": "0.0.166",
     "eslint": "9.19.0",
-    "prettier": "3.8.1",
     "typescript": "5.9.3"
   },
   "scripts": {
     "dev": "remotion studio",
     "prep": "node scripts/prep.mjs",
     "stills": "node scripts/stills.mjs",
+    "read": "node scripts/read.mjs",
+    "sheet": "node scripts/sheet.mjs",
     "render": "node scripts/render.mjs",
     "lint": "eslint src && tsc"
   },

@@ -16,24 +16,24 @@ const MUSIC = 0.62;
 const DUCK = 2;
 // The master gain each film ends up with when the song is in the mix. Without the song the effects get the same one, so they are as loud as in the full film.
 const GAIN = {
-  "main-16x9": -4.5,
-  "main-9x16": -4.5,
-  "short-01-flagship": -4,
-  "short-02-by-hand": -4.6,
-  "short-03-switch": -5.1,
-  "short-04-payouts": -4.3,
-  "short-05-start-free": -4,
-  "short-06-four-steps": -5,
-  "short-07-order-waits": -4.4,
-  "short-08-username": -4.4,
-  "short-09-themes": -4.1,
-  "short-10-network": -4.4,
-  "short-11-payments": -4.3,
-  "short-12-supporters": -4.6,
-  "short-13-weekend-sale": -4.3,
-  "short-14-reward": -2.9,
-  "short-15-refund": -3.9,
-  "short-16-thirty-days": -3.6,
+  "main-16x9": -4.2,
+  "main-9x16": -4.2,
+  "short-01-flagship": -3.7,
+  "short-02-by-hand": -4.3,
+  "short-03-switch": -4.7,
+  "short-04-payouts": -3.6,
+  "short-05-start-free": -4.2,
+  "short-06-four-steps": -4.7,
+  "short-07-order-waits": -4.6,
+  "short-08-username": -3.5,
+  "short-09-themes": -4.3,
+  "short-10-network": -4.3,
+  "short-11-payments": -4.8,
+  "short-12-supporters": -4,
+  "short-13-weekend-sale": -3.6,
+  "short-14-reward": -4.7,
+  "short-15-refund": -3.4,
+  "short-16-thirty-days": -4.1,
 };
 
 export const samplesIn = (frames) => Math.round((frames * RATE) / FPS);
@@ -92,7 +92,7 @@ const duckOf = (cues, total) => {
   const down = new Float32Array(total);
   for (const { at, to, sound, duck } of cues) {
     if (!duck) continue;
-    const rises = sound === "riser" || sound === "swell";
+    const rises = sound === "swell";
     const a = (rises ? at : at - 0.4) / FPS;
     const full = (rises ? to : at) / FPS;
     const hold = rises ? 0 : 0.07;

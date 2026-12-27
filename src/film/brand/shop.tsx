@@ -5,8 +5,9 @@ import { STORE } from "../parts/demo";
 import { EMERALD } from "../parts/emerald";
 import { usePictures } from "../parts/pictures";
 import { Film } from "../state";
+import { serializeCart } from "@/lib/storefront-cart";
 import { clamp01, go, pop } from "../kit/ease";
-import { useT } from "./kit";
+import { flex, useT } from "./kit";
 
 // A store keeps its own controls visible against any rule of a theme, so these have to weigh more than its own.
 const ROOT = ".qs-store".repeat(6);
@@ -68,7 +69,7 @@ export const ProductCard: React.FC<{ products: StoreProps["products"]; css?: str
 
 // The front page of the store as one slab of 868 px: its name and two products a row, each `card` css px high. Low cards get smaller type, so that their picture keeps its room. `at` is when each of them comes up.
 const PAGE = { w: 434, gap: 14, pad: 16, zoom: 2 };
-export const pageHigh = (rows: number, card: number, head = 104) => (head + rows * card + (rows - 1) * PAGE.gap + PAGE.pad) * PAGE.zoom;
+const pageHigh = (rows: number, card: number, head = 104) => (head + rows * card + (rows - 1) * PAGE.gap + PAGE.pad) * PAGE.zoom;
 const PAGE_LOOK = (card: number, head: number) => `
 .qs-net,.qs-sub,.qs-toolbar,.qs-tabs,.qs-redeem,.qs-index,.qs-featured-title,.qs-card-desc,.qs-card-was,.qs-badges{display:none!important}
 .qs-section:not(.qs-section-products),.qs-section-products>*:not(:has(.qs-card)):not(.qs-grid){display:none!important}
@@ -89,7 +90,7 @@ const PAGE_LOOK = (card: number, head: number) => `
 .qs-btn{font-size:18px!important;height:42px!important;border-radius:12px!important;width:100%;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding:0!important}
 ${card < 200 ? ".qs-card-media img{object-fit:contain!important;height:100%!important;scale:1.75}.qs-card-body{padding:7px 12px 11px!important}.qs-card-name{font-size:20px!important}.qs-card-price{font-size:23px!important;margin:1px 0 7px!important}.qs-btn{height:36px!important;font-size:17px!important}" : ""}
 `;
-export const StorePage: React.FC<{ rows: number; card: number; head?: number; at?: readonly number[]; products?: StoreProps["products"]; css?: string }> = ({ rows, card, head, at = [], products, css = "" }) => {
+const StorePage: React.FC<{ rows: number; card: number; head?: number; at?: readonly number[]; products?: StoreProps["products"]; css?: string; scroll?: number; high?: number; theme?: string; hide?: StoreProps["hide"] }> = ({ rows, card, head, at = [], products, css = "", scroll, high: own, theme = "aurora", hide }) => {
   const t = useT();
   const come = at
     .map((k, i) => {
@@ -97,10 +98,58 @@ export const StorePage: React.FC<{ rows: number; card: number; head?: number; at
       return p >= 0.999 ? "" : `.qs-card:nth-child(${i + 1}){opacity:${clamp01(go(t, k - 3, 6)).toFixed(3)}!important;transform:translateY(${(90 * (1 - p)).toFixed(1)}px) scale(${(0.8 + 0.2 * p).toFixed(4)})!important}`;
     })
     .join("");
-  const high = pageHigh(rows, card, head) / PAGE.zoom;
+  const high = own ?? pageHigh(rows, card, head) / PAGE.zoom;
   return (
     <div style={{ width: PAGE.w, height: high, zoom: PAGE.zoom, background: "#0b1316" }}>
-      <Shop w={PAGE.w} h={high} theme="aurora" products={products} css={PAGE_LOOK(card, head ?? 104) + css + come} />
+      <Shop w={PAGE.w} h={high} theme={theme} scroll={scroll} {...(hide ? { hide } : {})} products={products} css={PAGE_LOOK(card, head ?? 104) + css + come} />
+    </div>
+  );
+};
+
+// The page of the store in a browser, under the address every store of quickshop has. `press` is the button under the cursor, `cursor` its place on the window in px.
+const ADDRESS = "quickshop.kotelek.dev/shop/shop_5e1c9a2b7d40f3a8";
+export const BAR = 96;
+export const Browser: React.FC<React.ComponentProps<typeof StorePage> & { h: number; cursor?: { x: number; y: number; down?: number }; bg?: string; children?: React.ReactNode }> = ({ h, cursor, bg = "#0b1316", children, ...page }) => (
+  <div style={{ position: "absolute", inset: 0, background: bg, overflow: "hidden", borderRadius: 34 }}>
+    <div style={{ height: BAR, background: "#17171c", display: "flex", alignItems: "center", padding: "0 18px", boxSizing: "border-box", boxShadow: "inset 0 -2px 0 rgba(255,255,255,.08), inset 0 3px 0 rgba(255,255,255,.14)" }}>
+      <div style={{ flex: 1, height: 62, borderRadius: 31, background: "#26262d", display: "flex", alignItems: "center", gap: 12, padding: "0 20px", color: "#fff", fontFamily: flex, fontSize: 31.5, fontWeight: 480, letterSpacing: "-0.038em", whiteSpace: "nowrap", overflow: "hidden" }}>
+        <svg width={24} height={28} viewBox="0 0 24 28" style={{ flex: "none" }}><path d="M4 12V8a8 8 0 0 1 16 0v4" fill="none" stroke="#a1a1aa" strokeWidth={3} /><rect x={1} y={11} width={22} height={16} rx={4} fill="#a1a1aa" /></svg>
+        <span>{ADDRESS}</span>
+      </div>
+    </div>
+    {children ?? <StorePage {...page} high={(h - BAR) / 2} />}
+    {cursor ? <Cursor {...cursor} /> : null}
+  </div>
+);
+export const Cursor: React.FC<{ x: number; y: number; down?: number }> = ({ x, y, down = 0 }) => (
+  <svg width={92} height={104} viewBox="0 0 46 52" style={{ position: "absolute", left: x - 10, top: y - 8, transform: `scale(${1 - 0.16 * down})`, transformOrigin: "10px 8px", filter: "drop-shadow(0 10px 14px rgba(0,0,0,.55))", zIndex: 9 }}>
+    <path d="M5 4 L5 38 L14 30 L20 44 L27 41 L21 27.500 L33 27 Z" fill="#fff" stroke="#0a0a0c" strokeWidth={2.600} strokeLinejoin="round" />
+  </svg>
+);
+
+// The checkout of the store as it opens over the page: what is in the cart, the field for the name, and the button.
+const CHECKOUT = `
+.qs-store{visibility:hidden!important;background:none!important}
+.qs-overlay,.qs-overlay *{visibility:visible!important}
+.qs-overlay{position:fixed!important;inset:0!important;padding:0!important;background:none!important;backdrop-filter:none!important;align-items:stretch!important;animation:none!important}
+.qs-modal{max-width:none!important;max-height:none!important;width:100%!important;border-radius:16px!important;animation:none!important;padding:20px 22px!important;box-sizing:border-box!important;overflow:hidden!important}
+.qs-modal h3{font-size:25px!important;letter-spacing:-.02em}
+.qs-modal h3+p,.qs-buyer-notice,.qs-summary-name small,.qs-subtotal{display:none!important}
+.qs-summary{margin-top:14px!important;padding:13px 16px!important}
+.qs-summary-line{font-size:21px!important;letter-spacing:-.01em}
+.qs-summary .qs-total{font-size:23px!important;margin-top:11px!important;padding-top:11px;border-top:1px solid var(--qs-border)}
+.qs-summary .qs-discount{font-size:20px!important;margin-top:10px!important}
+.qs-input{font-size:21px!important;height:50px!important;margin-top:13px!important;font-weight:600}
+.qs-promo .qs-btn-ghost{font-size:18px!important;margin-top:13px!important;height:50px!important;padding:0 20px!important}
+.qs-modal-actions{margin-top:15px!important}
+.qs-modal-actions .qs-btn{font-size:21px!important;height:54px!important;flex:1;border-radius:14px!important}
+.qs-modal-actions .qs-btn-ghost{display:none!important}
+`;
+export const Checkout: React.FC<{ w: number; h: number; name?: string; caret?: boolean; code?: string; promo?: Record<string, unknown> | null; cart?: Record<string, number>; press?: number; css?: string; hot?: boolean; codes?: boolean }> = ({ w, h, name = "", code = "", promo = null, cart = { prod_mvp: 1 }, press = 0, css = "", codes = false, hot }) => {
+  const zoom = w / 400;
+  return (
+    <div data-read-in=".qs-summary-name,.qs-summary-price,.qs-discount" style={{ width: 400, height: h / zoom, zoom, background: "#0b1316" }}>
+      <Shop w={400} h={h / zoom} theme="aurora" state={{ checkout: true, nickname: name, cart, code, promo: promo ? { signature: serializeCart(cart), code, ...promo } : null }} css={`${CHECKOUT}${codes ? "" : ".qs-promo{display:none!important}"}${hot ? ".qs-modal>.qs-input{border-color:var(--qs-accent-2)!important}" : ""}.qs-modal-actions .qs-btn{transform:scale(${(1 - 0.05 * press).toFixed(4)})!important;filter:brightness(${(1 + 0.25 * press).toFixed(3)})!important}${css}`} />
     </div>
   );
 };

@@ -8,7 +8,6 @@ import type_ from "../gl/type.json";
 
 // What every short is built from in 3D: panels that carry real pages of quickshop, solid words, light, and items made of pixels.
 // One unit is 100 px of the frame at the distance the camera stands at home, so a place on the frame has a place in the room.
-export const HOME = 17;
 export const v3 = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
 export const px = (x: number, y: number, z = 0) => v3((x - 540) / 100, (960 - y) / 100, z);
 const once = <T>(make: () => T) => {
@@ -84,7 +83,7 @@ export const polished = (more: THREE.MeshPhysicalMaterialParameters, own = 0, ri
   };
   return Object.assign(m, { own: u.uOwn, rim: u.uRim, tint: u.uTint });
 };
-export const steel = () => polished({ color: "#17131f", metalness: 1, roughness: 0.3, envMapIntensity: 1.15 }, 0.02, 0.35);
+const steel = () => polished({ color: "#17131f", metalness: 1, roughness: 0.3, envMapIntensity: 1.15 }, 0.02, 0.35);
 
 const roundRect = (w: number, h: number, r: number) => {
   const s = new THREE.Shape();
@@ -98,7 +97,7 @@ const faceOf = (w: number, h: number, r: number) => {
   g.setAttribute("uv", new THREE.Float32BufferAttribute(Array.from({ length: p.count }, (_, i) => [p.getX(i) / w + 0.5, p.getY(i) / h + 0.5]).flat(), 2));
   return g;
 };
-export const bodyOf = (w: number, h: number, d: number, r: number, bevel = Math.min(0.02, d * 0.3)) =>
+const bodyOf = (w: number, h: number, d: number, r: number, bevel = Math.min(0.02, d * 0.3)) =>
   new THREE.ExtrudeGeometry(roundRect(w - 2 * bevel, h - 2 * bevel, Math.max(0.001, r - bevel)), { depth: d - 2 * bevel, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 12 }).translate(0, 0, -d / 2 + bevel);
 
 // Tells the engine how large a thing is, so it can see how fast it moves.
@@ -154,7 +153,7 @@ export const shine = (p: Panel, t: number, hits: readonly number[], long = 20, p
 // Words as solid letters, one unit from the foot of a capital to its top, standing on their foot around their middle.
 const CAP = 0.71;
 const font = once(() => new FontLoader().parse(type_ as never));
-export const wordsOf = (text: string, { depth = 0.2, bevel = 0.02, tight = -0.05, segments = 12 }: { depth?: number; bevel?: number; tight?: number; segments?: number } = {}) => {
+const wordsOf = (text: string, { depth = 0.2, bevel = 0.02, tight = -0.05, segments = 12 }: { depth?: number; bevel?: number; tight?: number; segments?: number } = {}) => {
   const size = 1 / CAP;
   let x = 0;
   const parts: THREE.BufferGeometry[] = [];
@@ -231,17 +230,11 @@ export const solid = (text: string, high: number, { wash = ["#c084fc", "#f3e8ff"
   return mark(Object.assign(new THREE.Mesh(g, look), { look, width, run }), width, k);
 };
 
-// A face without a body: the page itself, standing in the room.
-export const decal = (w: number, h: number, map: THREE.Texture): THREE.Mesh & { look: Look } => {
-  const look = polished({ map, transparent: true, depthWrite: false, envMapIntensity: 0, clearcoat: 0, roughness: 1, side: THREE.DoubleSide }, 1);
-  return mark(Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(w / 100, h / 100), look), { look }), w / 100, h / 100);
-};
-
 // A picture taken apart into blocks, one for every pixel, each of which can be put where it is wanted. The whole is one unit high.
 type Block = { at: THREE.Vector3; colour: THREE.Color; i: number; j: number };
-export type Cells = THREE.InstancedMesh & { homes: Block[]; put: (of: (n: number, home: THREE.Vector3) => Stand | null) => void; look: Look; size: number };
+type Cells = THREE.InstancedMesh & { homes: Block[]; put: (of: (n: number, home: THREE.Vector3) => Stand | null) => void; look: Look; size: number };
 type BlockLook = { thick?: number; own?: number; gap?: number };
-export const blocksOf = (homes: Block[], size: number, wide: number, { thick = 1, own = 0.8, gap = 0 }: BlockLook = {}): Cells => {
+const blocksOf = (homes: Block[], size: number, wide: number, { thick = 1, own = 0.8, gap = 0 }: BlockLook = {}): Cells => {
   const look = polished({ roughness: 0.42, clearcoat: 0.25, envMapIntensity: 0.5 }, own, 0.1);
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(size * (1 - gap), size * (1 - gap), size * thick), look, homes.length);
   mesh.frustumCulled = false;
@@ -265,7 +258,7 @@ const inkOf = ({ data, cols }: Pixels, i: number, j: number) => {
   const o = (j * cols + i) * 4;
   return data[o + 3] < 128 ? null : new THREE.Color().setRGB(data[o] / 255, data[o + 1] / 255, data[o + 2] / 255, THREE.SRGBColorSpace);
 };
-export const cellsOf = (from: Pixels, more?: BlockLook): Cells => {
+const cellsOf = (from: Pixels, more?: BlockLook): Cells => {
   const { cols, rows } = from;
   const homes: Block[] = [];
   for (let j = 0; j < rows; j++)
@@ -275,8 +268,8 @@ export const cellsOf = (from: Pixels, more?: BlockLook): Cells => {
     }
   return blocksOf(homes, 1 / rows, cols / rows, more);
 };
-// The pixels of a picture whose points are `cell` px large, or of a small drawing.
-export const pixelsOf = (image: HTMLImageElement, x: number, y: number, w: number, h: number, cell: number) => {
+// The pixels of a picture whose points are `cell` px large.
+const pixelsOf = (image: HTMLImageElement, x: number, y: number, w: number, h: number, cell: number) => {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
   const c = canvas.getContext("2d", { willReadFrequently: true })!;
@@ -286,22 +279,8 @@ export const pixelsOf = (image: HTMLImageElement, x: number, y: number, w: numbe
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) data.set(c.getImageData(Math.floor(x + (i + 0.5) * cell), Math.floor(y + (j + 0.5) * cell), 1, 1).data, (j * cols + i) * 4);
   return { data, cols, rows };
 };
-export const drawnPixels = (cols: number, rows: number, draw: (c: CanvasRenderingContext2D) => void) => {
-  const canvas = document.createElement("canvas");
-  [canvas.width, canvas.height] = [cols, rows];
-  const c = canvas.getContext("2d", { willReadFrequently: true })!;
-  draw(c);
-  return { data: c.getImageData(0, 0, cols, rows).data, cols, rows };
-};
 
-// Holds a thing in front of the lens as part of the page: its middle in px of the frame, at that depth, at the size it is drawn in.
-export const pin = (o: THREE.Object3D, camera: THREE.PerspectiveCamera, lens: { x: number; y: number }, { x, y, depth = 8, k = 1, rx = 0, ry = 0, rz = 0 }: { x: number; y: number; depth?: number; k?: number; rx?: number; ry?: number; rz?: number }) => {
-  o.position.set(((x - 540 - lens.x) * depth) / 1700, (-(y - 960 - lens.y) * depth) / 1700, -depth).applyMatrix4(camera.matrixWorld);
-  o.quaternion.copy(camera.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((rx * Math.PI) / 180, (ry * Math.PI) / 180, (rz * Math.PI) / 180, "YXZ")));
-  o.scale.setScalar((k * 100 * depth) / 1700);
-};
-
-// Light without a body: a soft pool of it behind things, and a thread that carries a pulse.
+// Light without a body: a soft pool of it behind things.
 const additive = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } as const;
 export type Glow = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> & { power: { value: number } };
 export const glow = (w: number, h: number, colour = VIOLET, power = 0.5, sharp = 2): Glow => {
@@ -312,22 +291,7 @@ export const glow = (w: number, h: number, colour = VIOLET, power = 0.5, sharp =
   );
   return Object.assign(m, { power: u.power });
 };
-// `drawn` 0 to 1 is how much of it is there; the pulse sits at `at` (0 to 1, outside of that there is none).
-export type Wire = THREE.Mesh & { drawn: { value: number }; at: { value: number }; power: { value: number }; rest: { value: number }; curve: THREE.Curve<THREE.Vector3> };
-export const wire = (curve: THREE.Curve<THREE.Vector3>, { r = 0.022, colour = VIOLET, long = 0.12 }: { r?: number; colour?: string; long?: number } = {}): Wire => {
-  const u = { drawn: { value: 1 }, at: { value: -1 }, power: { value: 1 }, rest: { value: 0.8 }, tint: { value: new THREE.Color(colour) }, tail: { value: long } };
-  const m = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 240, r, 10),
-    new THREE.ShaderMaterial({
-      uniforms: u,
-      transparent: true,
-      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: "uniform float drawn; uniform float at; uniform float power; uniform float rest; uniform float tail; uniform vec3 tint; varying vec2 vUv; void main(){ if (vUv.x > drawn) discard; float d = vUv.x - at; float p = d > 0.0 ? exp(-d * d * 60000.0) : exp(d / tail * 3.0); if (at < 0.0 || at > 1.0) p = 0.0; vec3 c = tint * rest + (mix(tint, vec3(1.0), 0.75 * p) * 3.4 * p) * power; gl_FragColor = vec4(c, clamp((rest + p) * 4.0, 0.0, 1.0)); }",
-    }),
-  );
-  return Object.assign(m, { drawn: u.drawn, at: u.at, power: u.power, rest: u.rest, curve });
-};
 
 // The art of an item as a thing: every pixel of the picture is a block, the way a dropped item looks in the game.
-export type Art = { x: number; y: number; w: number; h: number; cell: number };
+type Art = { x: number; y: number; w: number; h: number; cell: number };
 export const itemOf = (image: HTMLImageElement, { x, y, w, h, cell }: Art, thick = 1) => cellsOf(pixelsOf(image, x, y, w, h, cell), { thick, own: 0.72 });

@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useDelayRender } from "remotion";
 import { fontsThere } from "../core/fonts";
-import { develop, type Lensing, type Shot } from "../gl/engine";
+import { develop, FOV, type Lensing, type Shot } from "../gl/engine";
 import { pictureOf } from "../gl/pictures";
 import { useMoment } from "../kit/blur";
 import { go } from "../kit/ease";
@@ -10,6 +10,7 @@ import { panel, type Panel, type PanelPlan } from "./set";
 import { dimmed, passed, there, usePlace, useT, useWays, type Place, type Way } from "./ways";
 
 // A room in 3D whose panels show live pages: every face is laid out by the browser like on the site, drawn into a picture, and that picture lies on a body in the room.
+// The bodies a face lies on, so a check can tell where its words are on the frame.
 export type FacePlan = { w: number; h: number; r?: number; d?: number; dense?: number; glass?: number; still?: boolean };
 type Sheet = { canvas: HTMLCanvasElement; map: THREE.CanvasTexture; drawn: boolean };
 export type Build<F extends string, P extends string> = (kit: {
@@ -20,7 +21,7 @@ export type Build<F extends string, P extends string> = (kit: {
   card: (name: F, more?: Partial<PanelPlan>) => Panel;
   picture: (name: P) => HTMLImageElement;
 }) => { pose: (t: number) => Lensing; marks?: () => THREE.Vector3[]; floor?: number; gloss?: number; middle?: THREE.Vector3; swell?: Shot["swell"]; lamp?: THREE.DirectionalLight };
-export type Room<F extends string> = { plan: Record<F, FacePlan>; sheets: Record<F, Sheet>; there: () => boolean; load: () => Promise<void>; shot: () => Shot; stage: (place: Place, ways: { in?: Way; out?: Way }) => void };
+type Room<F extends string> = { plan: Record<F, FacePlan>; sheets: Record<F, Sheet>; there: () => boolean; load: () => Promise<void>; shot: () => Shot; bodies: Map<string, Panel[]>; stage: (place: Place, ways: { in?: Way; out?: Way }) => void };
 
 export const roomOf = <F extends string, P extends string = never>(plan: Record<F, FacePlan>, build: Build<F, P>, { pictures, wait }: { pictures?: Record<P, string>; wait?: () => Promise<void> } = {}): (() => Room<F>) => {
   let it: Room<F> | null = null;
@@ -40,11 +41,13 @@ export const roomOf = <F extends string, P extends string = never>(plan: Record<
     ) as Record<F, Sheet>;
     const images = new Map<string, HTMLImageElement>();
     let shot: Shot | null = null;
+    const bodies = new Map<string, Panel[]>();
     let on = false;
     let on_: { place: Place; ways: { in?: Way; out?: Way } } | null = null;
     return {
       plan,
       sheets,
+      bodies,
       there: () => on,
       stage: (place, ways) => void (on_ = { place, ways }),
       load: async () => {
@@ -61,7 +64,11 @@ export const roomOf = <F extends string, P extends string = never>(plan: Record<
           scene,
           camera,
           map: (name) => sheets[name].map,
-          card: (name, more = {}) => panel({ w: plan[name].w, h: plan[name].h, r: plan[name].r, d: plan[name].d, glass: plan[name].glass, map: sheets[name].map, ...more }),
+          card: (name, more = {}) => {
+            const made = panel({ w: plan[name].w, h: plan[name].h, r: plan[name].r, d: plan[name].d, glass: plan[name].glass, map: sheets[name].map, ...more });
+            bodies.set(name, [...(bodies.get(name) ?? []), made]);
+            return made;
+          },
           picture: (name) => images.get(name)!,
         });
         // Without marks of its own, the corners of everything that is on tell the engine how fast things move.
@@ -76,7 +83,7 @@ export const roomOf = <F extends string, P extends string = never>(plan: Record<
         const { pose } = made;
         const last = (t: number): Lensing => {
           const lens = pose(t);
-          const { x, y, zoom, rush } = passed(camera, lens, t, on_!.place, on_!.ways);
+          const { x, y, zoom, rush } = passed(lens, t, on_!.place, on_!.ways);
           camera.zoom = zoom;
           return { ...lens, x, y, rush };
         };
@@ -98,14 +105,68 @@ type Props<F extends string> = {
   clear?: boolean;
   open?: number;
 };
-export const UNDER = [470, 640] as const;
+const UNDER = [606, 712] as const;
 // A soft edge: slow at both ends, so that light which reaches it does not end in a line.
 const edge = (way: number, a: number, b: number) => `linear-gradient(${way}deg, ${[0, 0.03, 0.14, 0.34, 0.62, 0.84, 0.96, 1].map((o, i) => `rgba(0,0,0,${o}) ${(a + ((b - a) * i) / 7).toFixed(1)}px`).join(", ")})`;
 export const Space = <F extends string>(props: Props<F>) => {
   const t = useT();
   const ways = useWays();
-  const { probe } = useMoment();
-  return probe || !there(t, ways) ? null : <Live {...props} />;
+  const { probe, reading } = useMoment();
+  return probe || !there(t, ways) ? null : reading ? <Read {...props} /> : <Live {...props} />;
+};
+
+// For the check of the words: the pages lie on the page as they are, and each one carries where its body stands on the frame instead of a picture of it.
+const Read = <F extends string>({ room, faces }: Props<F>) => {
+  const t = useT();
+  const place = usePlace();
+  const ways = useWays();
+  const { W, H } = place;
+  const it = useMemo(() => room(), [room]);
+  const root = useRef<HTMLDivElement>(null);
+  const { delayRender, continueRender, cancelRender } = useDelayRender();
+  useLayoutEffect(() => {
+    const handle = delayRender("Words in 3D");
+    (async () => {
+      if (!it.there()) await it.load();
+      it.stage(place, ways);
+      const shot = it.shot();
+      const { camera, scene } = shot;
+      const lens = shot.pose(t);
+      camera.fov = FOV(H);
+      camera.aspect = W / H;
+      camera.updateMatrixWorld();
+      camera.updateProjectionMatrix();
+      scene.updateMatrixWorld();
+      for (const e of Array.from(root.current?.children ?? []) as HTMLElement[]) {
+        const list = (it.bodies.get(e.dataset.face!) ?? []).filter((b) => {
+          for (let o: THREE.Object3D | null = b; o; o = o.parent) if (!o.visible) return false;
+          return b.scale.x > 0.01;
+        });
+        const body = list[0];
+        e.dataset.at = body
+          ? JSON.stringify({
+              light: body.front.own.value * dimmed(t, ways.out),
+              corners: [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, y]) => {
+                const p = new THREE.Vector3((x * body.w) / 2, (y * body.h) / 2, 0.07).applyMatrix4(body.matrixWorld).project(camera);
+                return [W / 2 + (p.x * W) / 2 + (lens.x ?? 0), H / 2 - (p.y * H) / 2 + (lens.y ?? 0), p.z < 1 ? 1 : 0];
+              }),
+            })
+          : "";
+      }
+    })()
+      .then(() => continueRender(handle))
+      .catch(cancelRender);
+    return () => continueRender(handle);
+  });
+  return (
+    <div ref={root}>
+      {(Object.keys(it.plan) as F[]).map((name) => (
+        <div key={name} data-face={name} style={{ position: "absolute", left: 0, top: 0, width: it.plan[name].w, height: it.plan[name].h, overflow: "hidden" }}>
+          {faces[name]}
+        </div>
+      ))}
+    </div>
+  );
 };
 
 const Live = <F extends string>({ room, faces, z = 10, under = UNDER, clear, open: free = 0 }: Props<F>) => {
@@ -117,7 +178,7 @@ const Live = <F extends string>({ room, faces, z = 10, under = UNDER, clear, ope
   const it = useMemo(() => room(), [room]);
   // While the lens flies through the picture there are no words to keep clear of.
   const out = ways.out;
-  const open = clear ? 1 : Math.max(free, out && ["through", "wave", "fall"].includes(out.kind) ? go(t, out.at - 7, 5, (x) => x) : 0, ways.in && ["through", "back"].includes(ways.in.kind) ? 1 - go(t, ways.in.at + 2, 7, (x) => x) : 0);
+  const open = clear ? 1 : Math.max(free, out && ["through", "fall"].includes(out.kind) ? go(t, out.at - 7, 5, (x) => x) : 0, ways.in && ["through", "back"].includes(ways.in.kind) ? 1 - go(t, ways.in.at + 2, 7, (x) => x) : 0);
   const mask = open >= 1 ? undefined : tall ? edge(180, under[0] - 900 * open, under[1] - 900 * open) : edge(90, 830 - 1150 * open, 1010 - 1150 * open);
   const paper = useRef<HTMLCanvasElement>(null);
   const film = useRef<HTMLCanvasElement>(null);

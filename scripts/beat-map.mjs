@@ -121,34 +121,34 @@ const sections = [
   [64, "breakdown"], [96, "second verse"], [128, "claps build"], [160, "full build"], [188, "fill"], [196, "drop 2"], [256, "drop 2, new lead"], [320, "last chorus"], [352, "last chord and tail"],
 ].map(([beat, name]) => ({ beat, time: +at(beat).toFixed(3), name }));
 
-// What each video plays: one run of the song, [from, to) in track beats, from the start of one bar to the start of another. A short is eight bars from a part with drums.
+// What each video plays: one run of the song, [from, to) in track beats, from the start of one bar to the start of another. Films that are posted after each other start far apart.
 const edits = {
-  main: [[188, 304]],
-  "short-01-flagship": [[0, 32]],
-  "short-02-by-hand": [[212, 244]],
-  "short-03-switch": [[156, 188]],
-  "short-04-payouts": [[96, 128]],
-  "short-05-start-free": [[32, 64]],
-  "short-06-four-steps": [[128, 160]],
-  "short-07-order-waits": [[196, 228]],
-  "short-08-username": [[240, 272]],
-  "short-09-themes": [[304, 336]],
-  "short-10-network": [[272, 304]],
-  "short-11-payments": [[288, 320]],
-  "short-12-supporters": [[180, 212]],
-  "short-13-weekend-sale": [[256, 288]],
-  "short-14-reward": [[-64, -32]],
-  "short-15-refund": [[-40, -8]],
-  "short-16-thirty-days": [[320, 352]],
+  main: [[188, 348]],
+  "short-01-flagship": [[0, 80]],
+  "short-02-by-hand": [[196, 280]],
+  "short-03-switch": [[96, 192]],
+  "short-04-payouts": [[-32, 52]],
+  "short-05-start-free": [[256, 340]],
+  "short-06-four-steps": [[128, 220]],
+  "short-07-order-waits": [[160, 236]],
+  "short-08-username": [[32, 108]],
+  "short-09-themes": [[208, 284]],
+  "short-10-network": [[224, 312]],
+  "short-11-payments": [[112, 192]],
+  "short-12-supporters": [[272, 352]],
+  "short-13-weekend-sale": [[16, 112]],
+  "short-14-reward": [[140, 232]],
+  "short-15-refund": [[-64, 32]],
+  "short-16-thirty-days": [[264, 352]],
 };
-// Parts without drums, where no short may start or end.
-const CALM = [[-112, -64], [-8, 0], [64, 96], [352, 400]];
 for (const [name, runs] of Object.entries(edits)) {
   if (runs.length !== 1) throw new Error(`${name} plays ${runs.length} pieces of the song, it has to be one`);
   const [[from, to]] = runs;
   if (from % 4 || to % 4) throw new Error(`${name} does not start and end on a bar`);
-  if (name !== "main" && CALM.some(([a, b]) => from < b && to > a)) throw new Error(`${name} plays a part without drums`);
 }
+// The order they are posted in. Neighbours start at least eight bars apart.
+const ORDER = ["main", ...["01", "02", "06", "04", "05", "03", "07", "08", "10", "15", "16", "09", "11", "12", "13", "14"].map((n) => Object.keys(edits).find((k) => k.startsWith(`short-${n}`)))];
+for (const [i, name] of ORDER.slice(1).entries()) if (Math.abs(edits[name][0][0] - edits[ORDER[i]][0][0]) < 32) throw new Error(`${ORDER[i]} and ${name} start too close to each other`);
 const shorts = Object.entries(edits).filter(([n]) => n !== "main");
 let worst = [0, ""];
 for (const [i, [a, x1]] of shorts.entries())

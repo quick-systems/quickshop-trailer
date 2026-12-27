@@ -1,15 +1,20 @@
 # quickshop trailer
 
 The launch ads of [quickshop](https://github.com/quick-systems/quickshop), in
-code, made with [Remotion](https://remotion.dev): a main trailer of 50 seconds in
-16:9 and 9:16, and a library of sixteen vertical shorts of 14 seconds.
+code, made with [Remotion](https://remotion.dev): a main trailer of 69 seconds in
+16:9 and 9:16, and a library of sixteen vertical shorts of 33 to 41 seconds.
 
-The trailer tells the whole story: a rank goes into the store, Steve buys it for
-$9.99, it shows up in game, and the money is in the owner's Stripe account. Every
-short shows one feature in three beats: a hook, the feature at work, and why it
-matters. Each has a hero, an opening and a camera of its own, and all of them share
-one look and one end card. [POSTING.md](POSTING.md) has the order to post them in,
-with captions.
+quickshop is a web store for Minecraft servers, and every film says so in its first
+second. The trailer follows one purchase: the store, the four steps that open it,
+Steve who buys MVP for $9.99, the rank in the game, and the $9.49 that goes to the
+owner's Stripe account before Stripe's own fee. Every short has the same order: a
+hook over the real store, one feature from cause to result, how to connect the
+server and Stripe, and the end card with the price and the address.
+[POSTING.md](POSTING.md) has the order to post them in, with captions.
+
+The films are made to be understood without sound, the first time. Every text stands
+still for at least a second and 0.3 s for each word on the screen, and
+`npm run read` checks it.
 
 The storefront in the films is the real quickshop component, imported from the
 product repository and driven frame by frame; the forms and cards around it are
@@ -58,8 +63,8 @@ film has more than one, or if the piece is not as long as the film.
 
 | Film | Length | Format |
 |---|---|---|
-| `main-16x9`, `main-9x16` | 49.7 s | 16:9, 9:16 |
-| `short-01-flagship` to `short-16-thirty-days` | 13.7 s | 9:16 |
+| `main-16x9`, `main-9x16` | 68.6 s | 16:9, 9:16 |
+| `short-01-flagship` to `short-16-thirty-days` | 32.6 to 41.1 s | 9:16 |
 
 ## Other commands
 
@@ -67,6 +72,8 @@ film has more than one, or if the piece is not as long as the film.
 npm run dev      # Remotion Studio. It plays the sound of the last render
 npm run lint     # eslint and tsc
 npm run prep     # take the styles, themes and pictures from quickshop and quickshop-themes again
+npm run read -- short-01-flagship     # every text with its words, the time it needs and the time it has
+npm run sheet -- short-01-flagship out/sheets/01   # two frames a second on contact sheets
 npm run stills -- short-01-flagship out/stills "0,90,180"   # single frames
 node scripts/motion.mjs out/final/short-01-flagship.mp4    # share of still frames, still runs, empty frames
 node scripts/beat-map.mjs                    # cut the song for the films again
@@ -77,10 +84,10 @@ node scripts/outlines.mjs                    # write the letter outlines for sol
 ## Layout
 
 ```
-src/film/brand/    the design system: ground, headline, end card, panels, players, rooms, ways from one picture to the next
+src/film/brand/    the design system: headline, end card, the stage that plays a scene, the store, the receipt, the setup, ways from one picture to the next
 src/film/shorts/   one file for each short
-src/film/main/     the main trailer, in beats of the song, and the rooms only it has
-src/film/gl/       the renderer that adds up moments of light, and the block island
+src/film/main/     the main trailer: scenes of the shorts in the order of one purchase
+src/film/gl/       the renderer that adds up moments of light
 src/film/kit/      timing, easing and motion blur
 src/film/parts/    the demo store and its pictures
 src/film/core/     the storefront of quickshop, fonts and pictures

@@ -37,6 +37,7 @@ export type StoreProps = {
   name?: string;
   logo?: string;
   hide?: ("motd" | "buyers")[];
+  buyers?: { nickname: string; total: string }[];
   products?: (list: Product[]) => Product[];
   // Groups the products are sorted into, one per game mode of the server.
   categories?: { id: string; name: string; icon: string | null }[];
@@ -49,7 +50,7 @@ const NONE: NonNullable<StoreProps["hide"]> = [];
 // The film calls two of the demo buyers by names that belong to nobody well known.
 const FILM_NAMES: Record<string, string> = { Notch: "Kai", Jeb_: "Zuri" };
 
-export const Storefront: React.FC<StoreProps> = memo(({ theme, palette, locale = "en", language, name, logo, hide = NONE, products, categories, widgets }) => {
+export const Storefront: React.FC<StoreProps> = memo(({ theme, palette, locale = "en", language, name, logo, hide = NONE, products, categories, widgets, buyers }) => {
   const look = lookOf(theme, palette);
   const sample = useMemo(() => showcaseSample(locale), [locale]);
   return (
@@ -59,7 +60,7 @@ export const Storefront: React.FC<StoreProps> = memo(({ theme, palette, locale =
         shop: { ...sample.shop, locale: language ?? sample.shop.locale, name: name ?? sample.shop.name, logo: asset(logo ?? sample.shop.logo) },
         products: products ? products(sample.products) : sample.products,
         categories: categories ?? sample.categories,
-        topBuyers: hide.includes("buyers") ? [] : sample.topBuyers.map((b: { nickname: string }) => ({ ...b, nickname: FILM_NAMES[b.nickname] ?? b.nickname })),
+        topBuyers: buyers ?? (hide.includes("buyers") ? [] : sample.topBuyers.map((b: { nickname: string }) => ({ ...b, nickname: FILM_NAMES[b.nickname] ?? b.nickname }))),
         players: sample.players,
         motd: sample.motd && !hide.includes("motd") ? <StorefrontMotd key="motd" motd={sample.motd} /> : null,
         preview: true,

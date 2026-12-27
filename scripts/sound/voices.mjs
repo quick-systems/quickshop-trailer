@@ -1,7 +1,7 @@
 // The film's sounds, all synthesised here. Tonal ones sit on F sharp, the root of the track, with its second and fifth, so they fit major and minor bars alike.
 // Each voice gets a generator of its own (r) and returns { L, R, hall, room, lead }: hall and room are how much goes into each reverb,
 // lead is the time in seconds from the start of the sound to the moment that belongs on the cue.
-import { clamp, drive, env, filter, gain, layer, noise, osc, peak, reverse, saw, shape } from "./dsp.mjs";
+import { clamp, drive, env, filter, gain, layer, noise, osc, peak, reverse, shape } from "./dsp.mjs";
 
 const NOTE = { "F#1": 46.25, "C#2": 69.3, "F#2": 92.5, "C#3": 138.59, "F#3": 185, "G#3": 207.65, "C#4": 277.18, "F#4": 369.99, "G#4": 415.3, "C#5": 554.37, "F#5": 739.99, "G#5": 830.61, "C#6": 1108.73, "F#6": 1479.98, "C#7": 2217.46 };
 const mono = (x, more = {}) => ({ L: x, R: x, hall: 0, room: 0, lead: 0, ...more });
@@ -40,21 +40,6 @@ export const VOICES = {
   thud: (r) => {
     const x = layer([low(0.6, 170 * vary(r, 0.12), [NOTE["F#1"], NOTE["C#2"] * 0.75, 58][Math.floor(r() * 3)], 0.022, 0.1 * vary(r, 0.15)), 0, 0.8], [filter(knock(r, 165 * vary(r, 0.14), 0.04 * vary(r, 0.2)), "low", 1200), 0, 0.6], [crack(r, 1900 * vary(r, 0.3), 0.009), 0, 1.1], [air(0.3, r, 2200 * vary(r, 0.3), 260, 0.03, 0.05), 0, 0.6]);
     return mono(x, { room: 0.34, hall: 0.07, lead: 0.002 });
-  },
-  // Weight without a crack, for things that settle.
-  sub: (r) => mono(low(1.5, 95 * vary(r, 0.05), NOTE["F#1"], 0.09, 0.36), { hall: 0.1, lead: 0.004 }),
-  // Tension: noise that opens, a tone that climbs an octave, a tremolo that hurries. Stops dead on its cue.
-  riser: (r, { sec }) => {
-    const p = (t) => clamp(t / sec);
-    const loud = (t) => p(t) ** 2.4 * clamp((sec - t) / 0.012);
-    const beatAt = (t) => 0.62 + 0.38 * Math.sin(2 * Math.PI * (5 * t + (9 * t * t) / sec));
-    const side = (d) =>
-      layer(
-        [shape(filter(noise(sec, r), "band", (t) => 350 * 22 ** p(t), 0.9), (t) => loud(t) * beatAt(t)), 0, 0.7],
-        [filter(layer(...["F#3", "C#4"].flatMap((n) => [0.994, 1.006].map((k) => [saw(sec, (t) => NOTE[n] * 2 ** (p(t) ** 1.6) * (k + d), (t) => loud(t), r())]))), "low", (t) => 300 + 5200 * p(t) ** 2, 0.9), 0, 0.16],
-        [osc(sec, (t) => NOTE["F#1"] * (1 + p(t)), (t) => 0.5 * loud(t)), 0, 0.6],
-      );
-    return { L: side(-0.0015), R: side(0.0015), hall: 0.2, room: 0, lead: sec };
   },
   // A reverb tail played backwards: it breathes in and is gone at the cue.
   swell: (r, { sec }) => {
@@ -132,16 +117,6 @@ export const VOICES = {
     const [L, R] = [a, b].map((x, c) => layer([x, 0, 1], ...dust.map(([y, at, g, p]) => [y[c], at, g * (c ? p : 1 - p) * 2])));
     return { L, R, hall: 0.42, room: 0.1, lead: 0.0015 };
   },
-  // The beacon: a wide open fifth that swells and thins out, with air around it.
-  beam: (r, { sec }) => {
-    const loud = (t) => clamp(t / 0.05) * Math.exp((-3.2 * t) / sec) * clamp((sec - t) / 0.2);
-    const side = (d) =>
-      layer(
-        [filter(layer(...["F#2", "F#3", "C#4", "F#4"].flatMap((n) => [1 - d, 1 + d * 1.7].map((k) => [saw(sec, () => NOTE[n] * k, loud, r())]))), "low", (t) => 420 + 2600 * Math.exp((-4 * t) / sec), 0.8), 0, 0.2],
-        [shape(filter(noise(sec, r), "band", (t) => 1500 + 3500 * Math.exp((-3 * t) / sec), 0.7), loud), 0, 0.35],
-      );
-    return { L: side(0.0028), R: side(-0.0034), hall: 0.35, room: 0, lead: 0 };
-  },
   // The name: root and fifth over soft weight.
   logo: (r) => {
     const [a, b] = chord(r, [["F#4", 0, 0.8, 2.2], ["C#5", 0.012, 0.7, 2.2], ["F#5", 0.024, 0.6, 2.4], ["G#5", 0.036, 0.35, 2], ["C#6", 0.05, 0.3, 1.8]], 0.7);
@@ -151,7 +126,7 @@ export const VOICES = {
 };
 
 // Peak of each sound in the mix, before the gain of its cue.
-export const LEVEL = { impact: 0.8, thud: 0.5, sub: 0.45, riser: 0.55, swell: 0.3, whoosh: 0.42, sweep: 0.12, click: 0.42, key: 0.17, enter: 0.32, tick: 0.13, toggle: 0.3, pop: 0.26, chime: 0.34, rankup: 0.4, beam: 0.3, logo: 0.36 };
+export const LEVEL = { impact: 0.8, thud: 0.5, swell: 0.3, whoosh: 0.42, sweep: 0.12, click: 0.42, key: 0.17, enter: 0.32, tick: 0.13, toggle: 0.3, pop: 0.26, chime: 0.34, rankup: 0.4, logo: 0.36 };
 export const voice = (name, r, options) => {
   const v = VOICES[name](r, options);
   const k = LEVEL[name] / Math.max(peak(v.L), peak(v.R));

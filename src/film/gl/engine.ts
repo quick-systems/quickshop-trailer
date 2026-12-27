@@ -137,7 +137,7 @@ const build = (W: number, H: number) => {
 };
 type Engine = ReturnType<typeof build>;
 let engine: Engine | null = null;
-export const engineOf = (W: number, H: number): Engine => {
+const engineOf = (W: number, H: number): Engine => {
   if (!engine || engine.W !== W || engine.H !== H) {
     engine?.renderer.dispose();
     engine = build(W, H);

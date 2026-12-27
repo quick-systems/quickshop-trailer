@@ -19,7 +19,7 @@ export const dice = (seed) => {
   };
 };
 
-export const make = (sec, fn) => Float32Array.from({ length: Math.max(1, Math.round(sec * RATE)) }, (_, i) => fn(i / RATE, i));
+const make = (sec, fn) => Float32Array.from({ length: Math.max(1, Math.round(sec * RATE)) }, (_, i) => fn(i / RATE, i));
 export const noise = (sec, r) => make(sec, () => r() * 2 - 1);
 export const env = (t, attack, decay) => (t < attack ? t / attack : Math.exp(-(t - attack) / decay));
 
@@ -29,16 +29,6 @@ export const osc = (sec, hz, amp, phase = 0) => {
   return make(sec, (t) => {
     p += hz(t) / RATE;
     return Math.sin(TAU * p) * amp(t);
-  });
-};
-export const saw = (sec, hz, amp, phase = 0) => {
-  let p = phase;
-  return make(sec, (t) => {
-    const step = hz(t) / RATE;
-    p = (p + step) % 1;
-    // PolyBLEP keeps the edge from aliasing.
-    const edge = p < step ? 2 * (p / step) - (p / step) ** 2 - 1 : p > 1 - step ? ((p - 1) / step) ** 2 + 2 * ((p - 1) / step) + 1 : 0;
-    return (2 * p - 1 - edge) * amp(t);
   });
 };
 

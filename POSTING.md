@@ -1,37 +1,40 @@
 # Posting plan
 
-The trailer first, then sixteen shorts of 13.7 seconds, one every 2 to 3 days, on
-TikTok, Instagram Reels and YouTube Shorts. At that pace they last about six
+The trailer first, then sixteen shorts of 33 to 41 seconds, one every 2 to 3 days,
+on TikTok, Instagram Reels and YouTube Shorts. At that pace they last about six
 weeks.
 
 - **Post 1 is `main-9x16`.** Pin it to the top of the profile and leave it there.
 - `main-16x9` is the same trailer for YouTube and for the website. It is not part
   of the row below.
-- Put the link https://quickshop.kotelek.dev in the bio before the first post.
+- Put the link https://quickshop.kotelek.dev in the bio before the first post: the
+  end card of every vertical film points to it.
 - Frame 0 of every film is made to be its cover: pick it in the app.
+- Every caption starts by saying what quickshop is. Keep that sentence first.
 
-No two neighbours share a topic, an opening of the song or a way into the end
-card, so keep the order.
+The films that explain the store come first: what it does, how to set it up, where
+the money goes and what it costs. The extras follow. No two neighbours start at the
+same place in the song, so keep the order.
 
 | # | File | Length | Topic |
 |---|---|---|---|
-| 1 | `main-9x16` | 49.7 s | the whole story |
-| 2 | `short-02-by-hand` | 13.7 s | delivery |
-| 3 | `short-09-themes` | 13.7 s | design |
-| 4 | `short-05-start-free` | 13.7 s | pricing |
-| 5 | `short-07-order-waits` | 13.7 s | restarts |
-| 6 | `short-12-supporters` | 13.7 s | community |
-| 7 | `short-08-username` | 13.7 s | checkout |
-| 8 | `short-13-weekend-sale` | 13.7 s | promotion |
-| 9 | `short-04-payouts` | 13.7 s | money |
-| 10 | `short-10-network` | 13.7 s | networks |
-| 11 | `short-14-reward` | 13.7 s | giveaways |
-| 12 | `short-16-thirty-days` | 13.7 s | temporary ranks |
-| 13 | `short-03-switch` | 13.7 s | moving over |
-| 14 | `short-01-flagship` | 13.7 s | the short version |
-| 15 | `short-11-payments` | 13.7 s | payments |
-| 16 | `short-06-four-steps` | 13.7 s | setup |
-| 17 | `short-15-refund` | 13.7 s | support |
+| 1 | `main-9x16` | 68.6 s | the whole story |
+| 2 | `short-01-flagship` | 34.3 s | the short version |
+| 3 | `short-02-by-hand` | 36.0 s | delivery |
+| 4 | `short-06-four-steps` | 39.4 s | setup |
+| 5 | `short-04-payouts` | 36.0 s | money |
+| 6 | `short-05-start-free` | 36.0 s | pricing |
+| 7 | `short-03-switch` | 41.1 s | moving over |
+| 8 | `short-07-order-waits` | 32.6 s | restarts |
+| 9 | `short-08-username` | 32.6 s | checkout |
+| 10 | `short-10-network` | 37.7 s | networks |
+| 11 | `short-15-refund` | 41.1 s | support |
+| 12 | `short-16-thirty-days` | 37.7 s | temporary ranks |
+| 13 | `short-09-themes` | 32.6 s | design |
+| 14 | `short-11-payments` | 34.3 s | payments |
+| 15 | `short-12-supporters` | 34.3 s | community |
+| 16 | `short-13-weekend-sale` | 41.1 s | sales |
+| 17 | `short-14-reward` | 39.4 s | promo codes |
 
 The mixes contain "Loyal" by ODESZA. It is not licensed for ads, and a business
 account can be muted for it. If you have no licence, post a render made with
@@ -39,227 +42,239 @@ account can be muted for it. If you have no licence, post a render made with
 
 ## 1. main-9x16
 
-**File:** `out/final/main-9x16.mp4`, 49.7 s (pin this post)
+**File:** `out/final/main-9x16.mp4`, 68.6 s (pin this post)
 
-**First line:** Your Minecraft server could sell ranks tonight.
+**First line:** Sell ranks on your Minecraft server.
 
-**Caption:** A player buys a rank in your store. It shows up in game a few
-seconds later, and the money goes to your own Stripe account. The trailer shows
-all of it, from the first product to the first payout.
+**Caption:** quickshop is a web store for Minecraft servers. Set it up in four
+steps, and then follow one order: Steve buys MVP for $9.99, the rank arrives in
+game, and $9.49 goes to your own Stripe account before Stripe's own fee.
 
-**Call to action:** Open your store for $0, link in bio.
+**Call to action:** Open your store on the Free plan, link in bio.
 
 #minecraftserver #minecraft #serverowner #webstore
 
-## 2. short-02-by-hand
+## 2. short-01-flagship
 
-**File:** `out/final/short-02-by-hand.mp4`, 13.7 s
+**File:** `out/final/short-01-flagship.mp4`, 34.3 s
 
-**First line:** "I paid for MVP. Where is my rank?"
+**First line:** From the store to the game, in one order.
 
-**Caption:** It is 2:14 am and nobody is there to run the command. quickshop
-runs it for you, on every order, also at 3 am.
-
-**Call to action:** Start free, link in bio.
-
-#minecraftserver #minecraft #serverowner #minecraftadmin
-
-## 3. short-09-themes
-
-**File:** `out/final/short-09-themes.mp4`, 13.7 s
-
-**First line:** One store, 23 looks.
-
-**Caption:** Pick a theme today and another one next week. Your products stay
-where they are and your store wears the new look right away. Some themes need
-the Pro plan.
-
-**Call to action:** Which one would your server get? Tell us in the comments.
-
-#minecraftserver #webdesign #minecraft #serverowner
-
-## 4. short-05-start-free
-
-**File:** `out/final/short-05-start-free.mp4`, 13.7 s
-
-**First line:** A webstore for your server costs $0 a month.
-
-**Caption:** Free holds one server and 25 products, and takes 5% per sale. Pro
-is $12 and 1.5%. Network is $29 and 0%. Stripe fees are separate.
-
-**Call to action:** Open your store for $0, link in bio.
-
-#minecraftserver #serverowner #minecraft #pricing
-
-## 5. short-07-order-waits
-
-**File:** `out/final/short-07-order-waits.mp4`, 13.7 s
-
-**First line:** Your server restarts while someone pays. What happens to the order?
-
-**Caption:** It waits. When the server is back, everything that came in is
-delivered, and nobody has to do anything.
-
-**Call to action:** Save this for your next restart.
-
-#minecraftserver #minecraft #serverowner #paper
-
-## 6. short-12-supporters
-
-**File:** `out/final/short-12-supporters.mp4`, 13.7 s
-
-**First line:** The whole server reads who just bought a rank.
-
-**Caption:** The message goes to the chat, and your store page keeps the list of
-the top buyers. Give the people who pay for your server their spotlight.
-
-**Call to action:** Who would be number one on your server? Tag them.
-
-#minecraftserver #community #minecraft #serverowner
-
-## 7. short-08-username
-
-**File:** `out/final/short-08-username.mp4`, 13.7 s
-
-**First line:** Your players should not need an account to buy a rank.
-
-**Caption:** They type their Minecraft username, pay, and the item goes straight
-to them in game.
-
-**Call to action:** Send this to someone who runs a server.
-
-#minecraftserver #minecraft #checkout #serverowner
-
-## 8. short-13-weekend-sale
-
-**File:** `out/final/short-13-weekend-sale.mp4`, 13.7 s
-
-**First line:** Run a weekend sale without touching a price.
-
-**Caption:** Set the discount, the start and the end once. Prices drop on time
-and go back on time, even while you are away. Scheduled sales are part of the
-Pro plan.
-
-**Call to action:** Plan your next sale now, link in bio.
-
-#minecraftserver #weekendsale #minecraft #serverowner
-
-## 9. short-04-payouts
-
-**File:** `out/final/short-04-payouts.mp4`, 13.7 s
-
-**First line:** Who holds the money your players pay you?
-
-**Caption:** Not us. Payments go to your own Stripe account, and Stripe pays
-them out to your bank on the schedule you set. There are no payout requests.
-Stripe fees and the fee of your plan apply.
-
-**Call to action:** Connect your Stripe, link in bio.
-
-#minecraftserver #stripe #serverowner #minecraft
-
-## 10. short-10-network
-
-**File:** `out/final/short-10-network.mp4`, 13.7 s
-
-**First line:** Lobby, SkyBlock, BedWars. One store.
-
-**Caption:** Every order finds the server it was bought for, and your players
-buy for all of them in one place. More than one server needs the Pro plan.
-
-**Call to action:** Tag someone who runs a network.
-
-#minecraftnetwork #skyblock #bedwars #minecraftserver
-
-## 11. short-14-reward
-
-**File:** `out/final/short-14-reward.mp4`, 13.7 s
-
-**First line:** Your next event needs a prize.
-
-**Caption:** Make a promo code with a number of uses and a last day, or a
-voucher that gives one rank for free.
-
-**Call to action:** Run your next giveaway with it, link in bio.
-
-#minecraftserver #giveaway #minecraft #serverowner
-
-## 12. short-16-thirty-days
-
-**File:** `out/final/short-16-thirty-days.mp4`, 13.7 s
-
-**First line:** Sell a rank for 30 days and never remember to take it back.
-
-**Caption:** One LuckPerms command gives the rank and ends it by itself. After
-that the player can buy it again.
-
-**Call to action:** Copy the command from the video.
-
-#minecraftserver #luckperms #minecraft #serverowner
-
-## 13. short-03-switch
-
-**File:** `out/final/short-03-switch.mp4`, 13.7 s
-
-**First line:** Already selling on Tebex or CraftingStore?
-
-**Caption:** Bring your packages with you. They arrive hidden, so you add your
-commands first and then press Show. The import is free.
-
-**Call to action:** Try the import, link in bio.
-
-#minecraftserver #serverowner #webstore #minecraft
-
-## 14. short-01-flagship
-
-**File:** `out/final/short-01-flagship.mp4`, 13.7 s
-
-**First line:** From "Add to cart" to the game in a few seconds.
-
-**Caption:** A player buys a rank, it arrives in game by itself, and the money
-goes to your Stripe account.
+**Caption:** quickshop is a web store for Minecraft servers. A player types a
+username and pays, the plugin gives the rank in game, and the money goes to your
+own Stripe account. The Free plan takes 5% per sale, plus Stripe's fees.
 
 **Call to action:** Build your store today, link in bio.
 
 #minecraftserver #minecraft #serverowner #webstore
 
-## 15. short-11-payments
+## 3. short-02-by-hand
 
-**File:** `out/final/short-11-payments.mp4`, 13.7 s
+**File:** `out/final/short-02-by-hand.mp4`, 36.0 s
+
+**First line:** "I paid for MVP. Where is my rank?"
+
+**Caption:** quickshop is a web store for Minecraft servers. Someone buys a rank
+at 02:14 and nobody is there to run the command. The plugin runs it, also when
+the player is offline.
+
+**Call to action:** Stop doing it by hand, link in bio.
+
+#minecraftserver #minecraft #serverowner #minecraftadmin
+
+## 4. short-06-four-steps
+
+**File:** `out/final/short-06-four-steps.mp4`, 39.4 s
+
+**First line:** Four steps between you and your first sale.
+
+**Caption:** quickshop is a web store for Minecraft servers. Create the store.
+Add the plugin and paste your key. Connect Stripe. Add a rank with its command.
+Java servers: Spigot, Paper, Folia and Velocity.
+
+**Call to action:** Save this and do the first step now, link in bio.
+
+#minecraftserver #serverowner #minecraft #webstore
+
+## 5. short-04-payouts
+
+**File:** `out/final/short-04-payouts.mp4`, 36.0 s
+
+**First line:** A player pays $9.99. How much do you get?
+
+**Caption:** quickshop is a web store for Minecraft servers. On the Free plan
+quickshop takes 5%, so $9.49 goes to your own Stripe account before Stripe's own
+fee. You are the seller: disputes and taxes are yours.
+
+**Call to action:** Connect your Stripe, link in bio.
+
+#minecraftserver #stripe #serverowner #minecraft
+
+## 6. short-05-start-free
+
+**File:** `out/final/short-05-start-free.mp4`, 36.0 s
+
+**First line:** What does a store for your server cost?
+
+**Caption:** quickshop is a web store for Minecraft servers. Free is $0 a month
+and 5% per sale, for one server and 25 products. Pro is $12 a month and 1.5%.
+Network is $29 a month and 0%. Stripe's fees come on top.
+
+**Call to action:** Start with the Free plan, link in bio.
+
+#minecraftserver #serverowner #minecraft #webstore
+
+## 7. short-03-switch
+
+**File:** `out/final/short-03-switch.mp4`, 41.1 s
+
+**First line:** Already selling on Tebex or CraftingStore?
+
+**Caption:** quickshop is a web store for Minecraft servers. Import your
+products with their names, prices, texts and pictures. They arrive hidden and
+without commands, so add the command first and then press Show. Payments go to
+your own Stripe, and you handle disputes and taxes.
+
+**Call to action:** Try the import, link in bio.
+
+#minecraftserver #serverowner #webstore #minecraft
+
+## 8. short-07-order-waits
+
+**File:** `out/final/short-07-order-waits.mp4`, 32.6 s
+
+**First line:** Someone pays while your server restarts. What happens to the order?
+
+**Caption:** quickshop is a web store for Minecraft servers. An order that comes
+in while the server is off waits. When the server is back, the plugin delivers
+it once.
+
+**Call to action:** Save this for your next restart.
+
+#minecraftserver #minecraft #serverowner #paper
+
+## 9. short-08-username
+
+**File:** `out/final/short-08-username.mp4`, 32.6 s
+
+**First line:** Your players do not need an account to buy a rank.
+
+**Caption:** quickshop is a web store for Minecraft servers. Players type their
+Java Edition username and pay, and the rank goes to that name in game.
+
+**Call to action:** Send this to someone who runs a server.
+
+#minecraftserver #minecraft #serverowner #minecraftjava
+
+## 10. short-10-network
+
+**File:** `out/final/short-10-network.mp4`, 37.7 s
+
+**First line:** Lobby, SkyBlock, BedWars. One store.
+
+**Caption:** quickshop is a web store for Minecraft servers, and for whole
+networks. An order for SkyBlock runs only on SkyBlock. The plugin goes on every
+server, and more than one server needs the Pro or Network plan.
+
+**Call to action:** Tag someone who runs a network.
+
+#minecraftnetwork #skyblock #bedwars #minecraftserver
+
+## 11. short-15-refund
+
+**File:** `out/final/short-15-refund.mp4`, 41.1 s
+
+**First line:** A player bought the wrong rank. Now what?
+
+**Caption:** quickshop is a web store for Minecraft servers. Refund the order
+from your dashboard: the player gets the full price back and quickshop returns
+its own fee to you. Stripe keeps its processing fee, and the rank stays until
+you remove it.
+
+**Call to action:** Follow for more on running a server store.
+
+#minecraftserver #serverowner #minecraft #stripe
+
+## 12. short-16-thirty-days
+
+**File:** `out/final/short-16-thirty-days.mp4`, 37.7 s
+
+**First line:** Sell VIP for 30 days and never remember to take it back.
+
+**Caption:** quickshop is a web store for Minecraft servers. Set one LuckPerms
+command on the product. It gives the rank to every buyer and ends it after 30
+days.
+
+**Call to action:** Copy the command from the video.
+
+#minecraftserver #luckperms #minecraft #serverowner
+
+## 13. short-09-themes
+
+**File:** `out/final/short-09-themes.mp4`, 32.6 s
+
+**First line:** One store, 23 looks.
+
+**Caption:** quickshop is a web store for Minecraft servers. Change the theme
+any time: your products and your address stay where they are. 18 themes are
+free, the premium ones need the Pro plan.
+
+**Call to action:** Which one would your server get? Tell us in the comments.
+
+#minecraftserver #webdesign #minecraft #serverowner
+
+## 14. short-11-payments
+
+**File:** `out/final/short-11-payments.mp4`, 34.3 s
 
 **First line:** Not every player has a credit card.
 
-**Caption:** Apple Pay, Google Pay, BLIK and iDEAL can sit in the same checkout,
-and your store speaks 19 languages and takes 13 currencies. Which methods show
-up depends on your Stripe account, your currency and the buyer's country.
+**Caption:** quickshop is a web store for Minecraft servers. Players can pay by
+card, Google Pay or Apple Pay, and with local methods such as BLIK and iDEAL.
+Which ones show up depends on your Stripe account, your currency and the country
+of the buyer.
 
 **Call to action:** How do your players pay? Tell us in the comments.
 
 #minecraftserver #applepay #blik #ideal #serverowner
 
-## 16. short-06-four-steps
+## 15. short-12-supporters
 
-**File:** `out/final/short-06-four-steps.mp4`, 13.7 s
+**File:** `out/final/short-12-supporters.mp4`, 34.3 s
 
-**First line:** Four steps between you and your first sale.
+**First line:** Who supports your server the most?
 
-**Caption:** Create a shop, pick a theme, add products, connect Stripe and the
-plugin. Then the first order lands.
+**Caption:** quickshop is a web store for Minecraft servers. Your store page
+keeps a list of the top buyers, and every order counts.
 
-**Call to action:** Your store could be live tonight, link in bio.
+**Call to action:** Who would be number one on your server? Tag them.
 
-#minecraftserver #serverowner #minecraft #webstore
+#minecraftserver #community #minecraft #serverowner
 
-## 17. short-15-refund
+## 16. short-13-weekend-sale
 
-**File:** `out/final/short-15-refund.mp4`, 13.7 s
+**File:** `out/final/short-13-weekend-sale.mp4`, 41.1 s
 
-**First line:** A player bought the wrong thing. Now what?
+**First line:** Run a weekend sale without touching a price twice.
 
-**Caption:** Refund the order from your dashboard. The full price goes back to
-the player, and quickshop returns its own fee to you. What Stripe does with its
-fees is up to Stripe.
+**Caption:** quickshop is a web store for Minecraft servers. Set the discount,
+the start and the end once. The price drops on time and goes back on time.
+Scheduled sales need the Pro or Network plan.
 
-**Call to action:** Follow for more on running a server store.
+**Call to action:** Plan your next sale, link in bio.
 
-#minecraftserver #serverowner #minecraft #stripe
+#minecraftserver #weekendsale #minecraft #serverowner
+
+## 17. short-14-reward
+
+**File:** `out/final/short-14-reward.mp4`, 39.4 s
+
+**First line:** Give your players 20% off with one code.
+
+**Caption:** quickshop is a web store for Minecraft servers. Make a promo code
+with a limit and a last day. A player types it in the cart, and $9.99 becomes
+$7.99.
+
+**Call to action:** What would your code be? Tell us in the comments.
+
+#minecraftserver #promocode #minecraft #serverowner

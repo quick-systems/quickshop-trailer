@@ -1,7 +1,7 @@
 import { Audio } from "@remotion/media";
 import { staticFile } from "remotion";
 
-export type Voice = "impact" | "thud" | "sub" | "riser" | "swell" | "whoosh" | "sweep" | "click" | "key" | "enter" | "tick" | "toggle" | "pop" | "chime" | "rankup" | "beam" | "logo";
+type Voice = "impact" | "thud" | "swell" | "whoosh" | "sweep" | "click" | "key" | "enter" | "tick" | "toggle" | "pop" | "chime" | "rankup" | "logo";
 export type Cue = {
   // The frame of the event. Moves have an end as well.
   at: number;
