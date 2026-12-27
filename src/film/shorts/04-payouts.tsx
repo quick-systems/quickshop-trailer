@@ -1,18 +1,17 @@
 import * as THREE from "three";
 import { FontAwesomeIcon } from "@/../node_modules/@fortawesome/react-fontawesome";
 import { faBuildingColumns } from "@/../node_modules/@fortawesome/free-solid-svg-icons";
-import { f, Headline, type Short } from "../brand/kit";
-import { glow, hold, mixOrbit, shine, stand, v3, wire } from "../brand/set";
+import { f, shortOf, type Scene } from "../brand/kit";
+import { flight, glow, mixOrbit, px, shine, stand, sway, v3, wire } from "../brand/set";
 import { roomOf, Space } from "../brand/space";
-import { Panel, Stripe } from "../brand/ui";
+import { GREEN, Panel, Stripe, Swap } from "../brand/ui";
 import { aim, type Orbit } from "../gl/orbit";
-import { clamp01, decay, go, mix, pop, SURGE, SWING } from "../kit/ease";
+import { clamp01, decay, go, mix, pop, SURGE } from "../kit/ease";
 
 // The camera rides behind one payment along a line of light, past every place the money goes: Stripe's checkout, the owner's Stripe account, the owner's bank.
 // Fees are taken at the account, so from there on it is a payout and carries no number.
 const T = { pay: f(2), own: f(5.5), turn: f(7), bank: f(10.5), wide: f(11.25), near: f(13.5) };
-const END_AT = f(15.5);
-const STOP = { w: 800, h: 216, r: 40 };
+const STOP = { w: 840, h: 236, r: 44 };
 const STOPS = [v3(1.5, 0.5, -13), v3(-1.2, 0.3, -31), v3(1, 0.6, -49)];
 const SUM = { w: 540, h: 250, r: 54, d: 0.34, dense: 2.4, still: true };
 const HIGH = 3.5;
@@ -80,9 +79,6 @@ const room = roomOf({ pay: STOP, own: STOP, bank: STOP, sum: SUM, payout: SUM },
       const wide = go(t, T.wide, 18, SURGE);
       const o = mixOrbit(mixOrbit(ride, { ...last, yaw: last.yaw + 0.5 * Math.max(0, t - T.wide), x: last.x + 1.6 * Math.max(0, t - T.wide) }, wide), { ...close, yaw: close.yaw - 0.3 * Math.max(0, t - T.near), y: close.y + 1.2 * Math.max(0, t - T.near) }, go(t, T.near, 17, SURGE));
       aim(camera, o);
-      // At the end the payout comes to the lens, to the place of the button.
-      const come = go(t, END_AT - 11, 10, SWING);
-      if (come > 0) hold(sum, camera, o, { x: 540, y: 1078, depth: 11, k: 1.12, ry: 180 }, come);
       const e = camera.position.distanceTo(sum.position);
       return { focus: e, aperture: mix(0.15, 0.1, wide), x: o.x, y: o.y, bloom: 0.08 + 0.12 * Math.max(...hits) };
     },
@@ -107,7 +103,7 @@ const Sum: React.FC<{ size: number; children: string }> = ({ size, children }) =
   </Panel>
 );
 
-export const Payouts: React.FC = () => (
+const Payouts: React.FC = () => (
   <Space
     room={room}
     faces={{
@@ -120,22 +116,10 @@ export const Payouts: React.FC = () => (
   />
 );
 
-const View: Short["View"] = ({ end }) => (
-  <>
-    <Payouts />
-    <Headline rows={["Your money goes", "straight to you."]} at={-11} out={T.own - 6} />
-    <Headline rows={["quickshop never", "holds it."]} at={T.own + 1} out={end - 8} />
-  </>
-);
-
-export const payouts: Short = {
-  id: "short-04-payouts",
-  beats: 15.5,
-  note: "Stripe fees and your plan's fee apply.",
+export const payouts: Scene = {
+  Act: Payouts,
   hits: [T.pay, T.own, T.turn + 6, T.bank, T.near],
-  out: { kind: "morph", rect: { x: 540, y: 1078, w: 605, h: 280, r: 60 } },
-  View,
-  cues: () => [
+  cues: [
     { at: 0, to: T.pay, sound: "whoosh", event: "the payment sets off", gain: -4 },
     { at: T.pay, sound: "chime", event: "Stripe Checkout", gain: -4 },
     { at: T.pay + 5, to: T.own, sound: "whoosh", event: "on to the owner's account", gain: -3 },
@@ -146,3 +130,104 @@ export const payouts: Short = {
     { at: T.near, to: T.near + 14, sound: "whoosh", event: "the camera comes around", gain: -7 },
   ],
 };
+
+// A week of payouts on a wheel. It turns by one with almost every other beat, and the one in front drops into the bank by itself.
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Monday"] as const;
+const DROPS = [f(1.25), f(3), f(4.75), f(6.5), f(8.25), f(10)];
+const keys = ["d0", "d1", "d2", "d3", "d4", "d5"] as const;
+const CHIP = { w: 560, h: 262, r: 54, d: 0.34, dense: 2, still: true };
+const week = roomOf({ ...(Object.fromEntries(keys.map((k) => [k, CHIP])) as Record<(typeof keys)[number], typeof CHIP>), bank: { w: 868, h: 330, r: 52 } }, ({ scene, camera, card }) => {
+  scene.fog = new THREE.Fog("#050507", 17, 34);
+  const chips = keys.map((k) => card(k));
+  const bank = card("bank");
+  const back = glow(26, 22, "#7c2fe0", 0.4, 2.1);
+  const pool = glow(16, 9, "#a855f7", 0.3, 2.1);
+  scene.add(back, pool, ...chips, bank);
+  const [wheel, slab] = [px(506, 818), px(506, 1314)];
+  const R = 5.4;
+  const legs = sway([0, f(3), f(6), f(9)], { dist: 16.8, yaw: 15, side: -1 });
+  return {
+    floor: slab.y - 1.75,
+    gloss: 0.3,
+    pose: (t) => {
+      const o = flight(t, legs);
+      aim(camera, o);
+      const turned = DROPS.slice(0, -1).reduce((n, at) => n + go(t, at + 1, 14, SURGE), go(t, -8, 14) - 1);
+      const hit = Math.max(...DROPS.map((at) => decay(t, at, 16)));
+      chips.forEach((c, i) => {
+        const a = ((i - turned) * 52 * Math.PI) / 180;
+        const fall = go(t, DROPS[i] - 6, 7, (x) => x * x);
+        c.visible = fall < 1 && Math.abs(i - turned) < 3.2;
+        // The one in front tips forward, comes over the edge of the bank and is gone in it.
+        stand(c, { x: wheel.x + R * Math.sin(a), y: wheel.y + 0.12 * Math.sin(t * 0.1 + i) + mix(0, slab.y + 0.5 - wheel.y, fall), z: R * (Math.cos(a) - 1) + 1.1 * Math.sin(Math.PI * fall) - 0.9 * fall, ry: (a * 180) / Math.PI, rx: -62 * fall, s: 1 - 0.42 * fall });
+        c.front.own.value = 0.95 * (0.35 + 0.65 * clamp01(Math.cos(a)));
+        shine(c, t, [(DROPS[i - 1] ?? -20) + 12]);
+      });
+      stand(bank, { ...slab, y: slab.y - 0.14 * hit, z: 0.25 * hit });
+      bank.front.own.value = 0.94 + 0.4 * hit;
+      shine(bank, t, DROPS);
+      back.position.set(4 * Math.sin(t * 0.09), 1, -7);
+      back.power.value = 0.4 + 0.2 * hit;
+      pool.position.set(slab.x, slab.y + 1.3, -0.4);
+      pool.power.value = 0.18 + 1.1 * hit;
+      return { focus: o.dist, aperture: 0.09, x: o.x, y: o.y, bloom: 0.09 };
+    },
+  };
+});
+
+const Week: React.FC = () => (
+  <Space
+    room={week}
+    faces={{
+      ...(Object.fromEntries(
+        DAYS.map((day, i) => [
+          keys[i],
+          <Panel key={i} r={54} bg="linear-gradient(160deg, #8b3fe0, #4f1799)" style={{ boxShadow: "inset 0 0 0 3px rgba(216,180,254,.5), inset 0 4px 0 rgba(255,255,255,.3)" }}>
+            <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+              <span style={{ fontSize: 112, fontWeight: 640, letterSpacing: "-0.055em", lineHeight: 1.05 }}>Payout</span>
+              <span style={{ fontSize: 54, fontWeight: 520, letterSpacing: "-0.03em", color: "#ead9ff" }}>{day}</span>
+            </div>
+          </Panel>,
+        ]),
+      ) as Record<(typeof keys)[number], React.ReactNode>),
+      bank: (
+        <Panel r={52} hot={0.9}>
+          <div style={{ position: "absolute", left: 48, right: 48, top: 48, display: "flex", alignItems: "center", gap: 34 }}>
+            <span style={{ width: 128, height: 128, borderRadius: 30, flex: "none", display: "grid", placeItems: "center", background: "rgba(168,85,247,.15)", boxShadow: "inset 0 0 0 2px rgba(192,132,252,.36)", color: "#d8c2ff", fontSize: 56 }}><FontAwesomeIcon icon={faBuildingColumns} /></span>
+            <span style={{ fontSize: 80, fontWeight: 620, letterSpacing: "-0.05em" }}>Your bank</span>
+          </div>
+          <Swap of={["on the schedule you set", ...DAYS.map((d) => `${d}: paid out`)]} at={DROPS} w={770} h={72} style={{ position: "absolute", left: 50, bottom: 40, fontSize: 56, fontWeight: 560, letterSpacing: "-0.04em", color: GREEN }} />
+        </Panel>
+      ),
+    }}
+  />
+);
+
+export const short04 = shortOf({
+  id: "short-04-payouts",
+  note: "Stripe fees and your plan's fee apply.",
+  out: { kind: "morph", rect: { x: 480, y: 1346, w: 868, h: 352, r: 52 } },
+  parts: [
+    {
+      id: "way",
+      ...payouts,
+      at: 0,
+      says: [
+        { rows: ["Your money goes", "straight to you."], out: 5 },
+        { rows: ["quickshop never", "holds it."], at: 5.6 },
+      ],
+    },
+    {
+      id: "week",
+      Act: Week,
+      at: 16,
+      way: { kind: "whip", dir: -1 },
+      says: [{ rows: ["No payout", "requests. Ever."] }],
+      hits: DROPS,
+      cues: DROPS.flatMap((at, i) => [
+        { at: at - 6, to: at + 1, sound: "whoosh" as const, event: "a payout drops", gain: -8 },
+        { at, sound: i % 2 ? ("pop" as const) : ("chime" as const), event: `${DAYS[i]} is paid out`, gain: -4 },
+      ]),
+    },
+  ],
+});

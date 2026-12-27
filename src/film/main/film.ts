@@ -1,22 +1,23 @@
 import { f, longOf, type Part } from "../brand/kit";
-import { Flagship, flagship } from "../shorts/01-flagship";
-import { Switch, switching } from "../shorts/03-switch";
-import { Payouts, payouts } from "../shorts/04-payouts";
-import { StartFree, startFree } from "../shorts/05-start-free";
-import { OrderWaits, orderWaits } from "../shorts/07-order-waits";
-import { Username, username } from "../shorts/08-username";
-import { ThemeWall, themesWall } from "../shorts/09-themes";
+import { flagship } from "../shorts/01-flagship";
+import { switching } from "../shorts/03-switch";
+import { payouts } from "../shorts/04-payouts";
+import { startFree } from "../shorts/05-start-free";
+import { orderWaits } from "../shorts/07-order-waits";
+import { checkingOut } from "../shorts/08-username";
+import { themesWall } from "../shorts/09-themes";
+import { languages } from "../shorts/11-payments";
 import { ADD, AddRank } from "./AddRank";
 import { Page, PAGE } from "./Page";
 
-// The whole story: what it is for, the store, the three steps, what happens when the server is off, the money, the looks, the way over from another store, the price.
-// The music drops as the store opens, and once more as the server comes back.
+// The whole story: what it is for, the store, the three steps, what happens when the server is off, the money, the looks, the languages, the way over from another store, the price.
+// The music drops as the store opens, and once more as the camera falls back to the wall of themes.
 const parts: Part[] = [
-  { id: "hook", Act: Flagship, at: 0, says: [{ rows: ["Sell ranks on your", "Minecraft server."], out: 5 }], hits: flagship.hits, cues: flagship.cues(0) },
+  { id: "hook", ...flagship, at: 0, says: [{ rows: ["Sell ranks on your", "Minecraft server."], out: 7 }] },
   {
     id: "store",
     Act: Page,
-    at: 6,
+    at: 8,
     way: { kind: "through", spot: { x: 506, y: 960 }, solid: true },
     says: [
       { rows: ["Meet", "quickshop."], out: 3 },
@@ -33,7 +34,7 @@ const parts: Part[] = [
   {
     id: "add",
     Act: AddRank,
-    at: 15,
+    at: 18,
     way: { kind: "whip", dir: 1 },
     says: [{ rows: ["1. Add", "your rank."] }],
     hits: [ADD.price, ADD.art, ADD.press, ADD.done],
@@ -47,44 +48,39 @@ const parts: Part[] = [
       { at: ADD.done, sound: "chime", event: "it is in the store", gain: -3, duck: 1.5 },
     ],
   },
-  { id: "buy", Act: Username, at: 25, from: 0.25, way: { kind: "turn", dir: 1 }, says: [{ rows: ["2. A player", "buys it."] }], hits: username.hits, cues: username.cues(0) },
-  { id: "arrive", Act: Flagship, at: 35, from: 8, way: { kind: "crane", dir: 1 }, says: [{ rows: ["3. It arrives", "in game."] }], hits: flagship.hits, cues: flagship.cues(0) },
+  { id: "buy", ...checkingOut, at: 28, from: 1, way: { kind: "turn", dir: 1, solid: true }, says: [{ rows: ["2. A player", "buys it."] }] },
+  { id: "arrive", ...flagship, at: 38, from: 8, way: { kind: "crane", dir: 1 }, says: [{ rows: ["3. It arrives", "in game."] }] },
   {
     id: "offline",
-    Act: OrderWaits,
-    at: 43,
+    ...orderWaits,
+    at: 46,
     way: { kind: "back", spot: { x: 506, y: 1000 } },
     says: [
-      { rows: ["Server offline?", "The order waits."], at: 0.4, out: 6.4 },
-      { rows: ["Back online.", "Delivered."], at: 7.2 },
+      { rows: ["Server offline?", "The order waits."], at: 0.4, out: 4.6 },
+      { rows: ["Back online.", "Delivered."], at: 5.2 },
     ],
-    hits: orderWaits.hits,
-    cues: orderWaits.cues(0),
   },
-  { id: "money", Act: Payouts, at: 54, from: 1, way: { kind: "whip", dir: -1 }, says: [{ rows: ["The money goes", "to your Stripe."] }], hits: payouts.hits, cues: payouts.cues(0) },
-  { id: "themes", Act: ThemeWall, at: 65, from: 0.25, way: { kind: "turn", dir: -1 }, says: [{ rows: ["Make it look like", "your server."] }], hits: themesWall.hits, cues: themesWall.cues(0) },
+  { id: "money", ...payouts, at: 56, from: 2, way: { kind: "whip", dir: -1 }, says: [{ rows: ["The money goes", "to your Stripe."] }] },
+  { id: "themes", ...themesWall, at: 65, from: 3.25, way: { kind: "turn", dir: -1 }, says: [{ rows: ["Make it look like", "your server."] }] },
+  { id: "languages", ...languages, at: 75, way: { kind: "through", spot: { x: 506, y: 1180 }, solid: true }, says: [{ rows: ["19 languages.", "13 currencies."] }] },
   {
     id: "import",
-    Act: Switch,
-    at: 76,
+    ...switching,
+    at: 83,
     from: 1,
     way: { kind: "crane", dir: -1 },
     says: [{ rows: ["Already on Tebex?", "Import your packages."], wide: ["Already on Tebex?", "*Import your", "*packages."], size: 90 }],
-    hits: switching.hits,
-    cues: switching.cues(0),
   },
   {
     id: "price",
-    Act: StartFree,
-    at: 87,
+    ...startFree,
+    at: 93,
     way: { kind: "whip", dir: 1 },
     says: [
       { rows: ["Open your store", "for $0."], out: 2.2 },
       { rows: ["Pay less", "as you grow."], at: 4.5 },
     ],
     note: { text: "Platform fee per sale. Stripe fees are separate.", at: 5, y: 1452 },
-    hits: startFree.hits,
-    cues: startFree.cues(0),
   },
 ];
-export const main = longOf({ id: "main", parts, end: 102, last: f(5), out: { kind: "fall" }, note: "Some themes need Pro." });
+export const main = longOf({ id: "main", parts, end: 108, last: f(116) - f(108), out: { kind: "fall" }, note: "Some themes need Pro." });

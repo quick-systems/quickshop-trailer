@@ -7,58 +7,47 @@ import { voice } from "./voices.mjs";
 const FPS = 30;
 // The song is not part of the repository.
 export const SONG = "public/ODESZA - Loyal.mp3";
-// The beat grid and what each film plays of the song: pieces of [from, to) in track beats. Beat 0 is the first drop.
+// The beat grid and what each film plays of the song: one run of it, [from, to) in track beats. Beat 0 is the first drop.
 const map = JSON.parse(readFileSync("src/film/beats.json", "utf8"));
 const BEAT = 60 / map.bpm;
 const DROP = map.drop;
 const MUSIC = 0.62;
-const FADE = 0.09;
+// How far the music steps back for a sound at the most, in dB.
+const DUCK = 2;
 // The master gain each film ends up with when the song is in the mix. Without the song the effects get the same one, so they are as loud as in the full film.
 const GAIN = {
-  "main-16x9": -4.2,
-  "main-9x16": -4.2,
-  "short-01-flagship": -2.9,
-  "short-02-by-hand": -4.4,
-  "short-03-switch": -4.3,
-  "short-04-payouts": -5.2,
-  "short-05-start-free": -3.9,
-  "short-06-four-steps": -4.8,
-  "short-07-order-waits": -1.9,
-  "short-08-username": -3.5,
-  "short-09-themes": -4.5,
-  "short-10-network": 1.7,
-  "short-11-payments": -2.8,
-  "short-12-supporters": -4.2,
-  "short-13-weekend-sale": -4,
-  "short-14-reward": -4.5,
-  "short-15-refund": -4.1,
-  "short-16-thirty-days": -3.5,
+  "main-16x9": -4.5,
+  "main-9x16": -4.5,
+  "short-01-flagship": -4,
+  "short-02-by-hand": -4.6,
+  "short-03-switch": -5.1,
+  "short-04-payouts": -4.3,
+  "short-05-start-free": -4,
+  "short-06-four-steps": -5,
+  "short-07-order-waits": -4.4,
+  "short-08-username": -4.4,
+  "short-09-themes": -4.1,
+  "short-10-network": -4.4,
+  "short-11-payments": -4.3,
+  "short-12-supporters": -4.6,
+  "short-13-weekend-sale": -4.3,
+  "short-14-reward": -2.9,
+  "short-15-refund": -3.9,
+  "short-16-thirty-days": -3.6,
 };
 
 export const samplesIn = (frames) => Math.round((frames * RATE) / FPS);
 
+// One run of the song without a cut. The end of a long film fades with its last phrase, a short one with its last beats.
 const music = (id, total) => {
-  const song = decode(SONG);
-  const pieces = map.edits[id.startsWith("main") ? "main" : id];
-  let at = 0;
-  const parts = pieces.map(([a, b], i) => {
-    const from = Math.round(at * BEAT * RATE);
-    at += b - a;
-    return { from, to: i === pieces.length - 1 ? total : Math.round(at * BEAT * RATE), source: Math.round((DROP + a * BEAT) * RATE) - from };
-  });
-  const fade = Math.round(FADE * RATE);
-  return song.map((side) => {
-    const o = new Float32Array(total);
-    parts.forEach((p, i) => {
-      const last = i === parts.length - 1;
-      for (let n = i ? p.from - fade : 0; n < (last ? total : p.to); n++) {
-        const rise = i ? clamp((n - p.from + fade) / fade) : clamp(n / (0.012 * RATE));
-        const fall = last ? clamp((total - n) / (0.9 * RATE)) : clamp((p.to - n) / fade);
-        o[n] += (side[p.source + n] ?? 0) * MUSIC * Math.sin((rise * Math.PI) / 2) * Math.sin((fall * Math.PI) / 2);
-      }
-    });
-    return o;
-  });
+  const long = id.startsWith("main");
+  const pieces = map.edits[long ? "main" : id];
+  if (pieces?.length !== 1) throw new Error(`${id} has ${pieces?.length ?? 0} pieces of music, it has to be one`);
+  const [[a, b]] = pieces;
+  if (Math.abs((b - a) * BEAT * RATE - total) > RATE / FPS) throw new Error(`${id} is ${(total / RATE).toFixed(2)} s long, its music ${((b - a) * BEAT).toFixed(2)} s`);
+  const source = Math.round((DROP + a * BEAT) * RATE);
+  const fade = (long ? 1.5 : 0.9) * RATE;
+  return decode(SONG).map((side) => Float32Array.from({ length: total }, (_, n) => (side[source + n] ?? 0) * MUSIC * Math.sin((clamp(n / (0.012 * RATE)) * Math.PI) / 2) * Math.sin((clamp((total - n) / fade) * Math.PI) / 2)));
 };
 
 export const effects = (cues, count) => {
@@ -109,7 +98,7 @@ const duckOf = (cues, total) => {
     const hold = rises ? 0 : 0.07;
     for (let n = Math.max(0, Math.floor(a * RATE)); n < total; n++) {
       const t = n / RATE;
-      const v = duck * (t < full ? (t - a) / (full - a) : Math.exp(-Math.max(0, t - full - hold) / 0.2));
+      const v = Math.min(DUCK, duck) * (t < full ? (t - a) / (full - a) : Math.exp(-Math.max(0, t - full - hold) / 0.2));
       if (t > full && v < 0.02) break;
       down[n] = Math.max(down[n], v);
     }

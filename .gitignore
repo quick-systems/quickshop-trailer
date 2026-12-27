@@ -3,7 +3,6 @@ dist
 .DS_Store
 .env
 .env.*
-.playwright-cli
 
 # The music is licensed by its owners and is not published with this code
 public/ODESZA - Loyal.mp3

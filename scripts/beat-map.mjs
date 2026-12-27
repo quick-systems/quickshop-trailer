@@ -121,26 +121,34 @@ const sections = [
   [64, "breakdown"], [96, "second verse"], [128, "claps build"], [160, "full build"], [188, "fill"], [196, "drop 2"], [256, "drop 2, new lead"], [320, "last chorus"], [352, "last chord and tail"],
 ].map(([beat, name]) => ({ beat, time: +at(beat).toFixed(3), name }));
 
-// What each video plays: [from, to) in track beats, one or more pieces. 28 beats are 12 s. Every short has its own part of the song.
+// What each video plays: one run of the song, [from, to) in track beats, from the start of one bar to the start of another. A short is eight bars from a part with drums.
 const edits = {
-  main: [[-6, 37], [189, 256]],
-  "short-01-flagship": [[-9, 12]],
-  "short-02-by-hand": [[190, 211]],
-  "short-03-switch": [[268, 289]],
-  "short-04-payouts": [[156.5, 177]],
-  "short-05-start-free": [[24.5, 45]],
-  "short-06-four-steps": [[128.75, 152.5]],
-  "short-07-order-waits": [[-71, -50]],
-  "short-08-username": [[-44, -23]],
-  "short-09-themes": [[215.75, 237]],
-  "short-10-network": [[-99, -78]],
-  "short-11-payments": [[76.5, 97]],
-  "short-12-supporters": [[103.5, 125]],
-  "short-13-weekend-sale": [[53.5, 74]],
-  "short-14-reward": [[240.5, 261]],
-  "short-15-refund": [[312.5, 333]],
-  "short-16-thirty-days": [[335.5, 357]],
+  main: [[188, 304]],
+  "short-01-flagship": [[0, 32]],
+  "short-02-by-hand": [[212, 244]],
+  "short-03-switch": [[156, 188]],
+  "short-04-payouts": [[96, 128]],
+  "short-05-start-free": [[32, 64]],
+  "short-06-four-steps": [[128, 160]],
+  "short-07-order-waits": [[196, 228]],
+  "short-08-username": [[240, 272]],
+  "short-09-themes": [[304, 336]],
+  "short-10-network": [[272, 304]],
+  "short-11-payments": [[288, 320]],
+  "short-12-supporters": [[180, 212]],
+  "short-13-weekend-sale": [[256, 288]],
+  "short-14-reward": [[-64, -32]],
+  "short-15-refund": [[-40, -8]],
+  "short-16-thirty-days": [[320, 352]],
 };
+// Parts without drums, where no short may start or end.
+const CALM = [[-112, -64], [-8, 0], [64, 96], [352, 400]];
+for (const [name, runs] of Object.entries(edits)) {
+  if (runs.length !== 1) throw new Error(`${name} plays ${runs.length} pieces of the song, it has to be one`);
+  const [[from, to]] = runs;
+  if (from % 4 || to % 4) throw new Error(`${name} does not start and end on a bar`);
+  if (name !== "main" && CALM.some(([a, b]) => from < b && to > a)) throw new Error(`${name} plays a part without drums`);
+}
 const shorts = Object.entries(edits).filter(([n]) => n !== "main");
 let worst = [0, ""];
 for (const [i, [a, x1]] of shorts.entries())

@@ -1,7 +1,8 @@
-// Usage: node scripts/render.mjs [CompositionId ...] [--no-music] [--sound-only]
+// Usage: node scripts/render.mjs [CompositionId ...] [--no-music] [--sound-only] [--preview]
 // Renders into out/final, with the sound at -14 LUFS and a true peak below -1 dB. No ids: every film.
 // --no-music writes <id>-sfx-only.mp4 instead: the same picture with the effects alone, without needing the song.
 // --sound-only keeps the picture of the last render.
+// --preview renders at half the size into out/preview.
 import { bundle } from "@remotion/bundler";
 import { getCompositions, renderFrames } from "@remotion/renderer";
 import { execFileSync, spawn } from "child_process";
@@ -19,8 +20,10 @@ if (song && !existsSync(SONG)) {
   console.error(`The music is not part of this repository. Render with --no-music, or put your own copy at "${SONG}".`);
   process.exit(1);
 }
-const OUT = "out/final";
-const WORK = "out/work";
+const preview = args.includes("--preview");
+const scale = preview ? 0.5 : 1;
+const OUT = preview ? "out/preview" : "out/final";
+const WORK = preview ? "out/preview/work" : "out/work";
 const CUES = "out/cues";
 for (const dir of [OUT, WORK, CUES, "public/sound"]) mkdirSync(dir, { recursive: true });
 
@@ -28,7 +31,8 @@ const BT709 = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace"
 // Every frame is the mean of its moments, added up with 16 bits so dark gradients do not band.
 // The moments go from the browser through one decoder and one encoder without touching the disk.
 const picture = async (serveUrl, composition, moments, file) => {
-  const { width, height, fps } = composition;
+  const { fps } = composition;
+  const [width, height] = [composition.width * scale, composition.height * scale];
   const size = width * height * 3;
   const times = moments.flatMap((list, f) => list.map((d) => f + d));
   const decoder = spawn("ffmpeg", ["-v", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-i", "-", "-vf", "format=rgb24", "-fps_mode", "passthrough", "-f", "rawvideo", "-"], { stdio: ["pipe", "pipe", "inherit"] });
@@ -64,9 +68,9 @@ const picture = async (serveUrl, composition, moments, file) => {
         if (at < size) continue;
         at = 0;
         if (++taken < moments[frame].length) continue;
-        const scale = 257 / taken;
+        const share = 257 / taken;
         const out = new Uint16Array(size);
-        for (let k = 0; k < size; k++) out[k] = sum[k] * scale + 0.5;
+        for (let k = 0; k < size; k++) out[k] = sum[k] * share + 0.5;
         sum.fill(0);
         taken = 0;
         frame++;
@@ -86,6 +90,7 @@ const picture = async (serveUrl, composition, moments, file) => {
     inputProps,
     imageFormat: "jpeg",
     jpegQuality: 97,
+    scale,
     outputDir: null,
     muted: true,
     // PAGES=2 for a computer that is short of memory: every page holds the whole 3D world.

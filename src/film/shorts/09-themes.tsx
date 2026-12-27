@@ -1,28 +1,28 @@
 import * as THREE from "three";
 import { staticFile } from "remotion";
-import { f, Headline, type Short } from "../brand/kit";
-import { glow, mark, mixOrbit, v3 } from "../brand/set";
+import { f, shortOf, useT, type Scene } from "../brand/kit";
+import { flight, glow, mark, mixOrbit, px, shine, stand, sway, v3 } from "../brand/set";
 import { roomOf, Space } from "../brand/space";
+import { HAIR, Panel, Swap } from "../brand/ui";
 import { aim, type Orbit } from "../gl/orbit";
-import { decay, go, mix, SETTLE, SURGE, SWING } from "../kit/ease";
+import { clamp01, decay, go, mix, SETTLE, SURGE } from "../kit/ease";
 import themes from "../generated/themes.json";
 
-// One store fills the frame and changes its look on the beat, an edge of light running over it every time. Then the camera falls back and it is one window among all of them, in rows that run past each other.
+// One store fills the frame and changes its look on the beat, an edge of light running over it every time. Then the camera falls back and it is one window among all of them, in three rows that walk past each other, slowly enough to know every one of them.
 const THEMES = Object.keys(themes);
 const WORN = ["aurora", "nebula", "neon", "blocky", "cyber", "realm"] as const;
 const LOOKS = WORN.map((_, i) => (i ? f(0.25 + i) : -99));
-// The wall: the camera falls back, is thrown to one window, to another one, and back out.
-const T = { out: f(6.3), one: f(9.75), two: f(11.75), all: f(13.75), end: f(16.25) };
+// The wall: the camera falls back, windows light up on the beat, and it comes around twice.
+const T = { out: f(6.25), lit: [f(7.5), f(8.5), f(9.5), f(10.5), f(12), f(13), f(14)], near: f(10.5), last: f(13) };
 // A window shows the top of a store: as wide as the picture, and this much of its height.
 const HIGH = 1.16;
 const PART = HIGH / (16 / 9);
 const GAP = 0.09;
-const COLS = 11;
-const ROWS = 5;
-const MID = 2;
-// The two windows the camera goes to: their place in the second and in the fourth row.
-const ONE = -4;
-const TWO = 1;
+const COLS = 9;
+const ROWS = 3;
+const MID = 1;
+// The windows that light up one after the other: row and column.
+const LIT = [[0, 0], [2, 0], [1, 1], [0, -1], [2, 1], [1, -1], [0, 1]] as const;
 
 const large = (name: string) => `${name}-tall`;
 const small = (name: string) => `${name}-tall-small`;
@@ -65,7 +65,7 @@ const room = roomOf<never, string>(
     // Every theme hangs in one of the rows; the one that filled the frame is in the middle.
     const last = WORN[WORN.length - 1];
     const rest = THEMES.filter((n) => n !== last);
-    const order = Array.from({ length: ROWS }, (_, row) => rest.filter((__, i) => (i * 3) % ROWS === row));
+    const order = Array.from({ length: ROWS }, (_, row) => rest.filter((__, i) => i % ROWS === row));
     order[MID] = [...order[MID].slice(0, 2), last, ...order[MID].slice(2)];
     // Bright pages are held back a little, so that the wall stays as dark as the room.
     const calm = (name: string) => {
@@ -93,14 +93,16 @@ const room = roomOf<never, string>(
     halo.position.z = -5;
     scene.add(halo);
     const near: Orbit = { at: v3(0, 0, 0), dist: 15.6, yaw: 0, pitch: 0, x: -10, y: 300 };
-    const wide: Orbit = { at: v3(0, 0, 0), dist: 50, yaw: -26, pitch: 15, roll: 5, x: 0, y: 300 };
-    const across: Orbit = { at: v3(0, 0, 0), dist: 46, yaw: 24, pitch: -10, roll: -4, x: 0, y: 300 };
-    const windowAt = (t: number, row: number, col: number) => v3(...spot(t, row, col));
-    // Rows run left, right, left, and never end: what leaves on one side comes back on the other.
+    const legs = [
+      { at: T.out, to: { at: v3(0, 0, 0), dist: 37, yaw: -19, pitch: 8, roll: 2, x: 0, y: 290 }, by: { yaw: 0.32, dist: -0.0012 } },
+      { at: T.near - 4, to: { at: v3(0, -1.5, 0), dist: 32, yaw: 17, pitch: -4, roll: -1.5, x: 0, y: 270 }, by: { yaw: -0.36, dist: -0.0012 }, long: 26 },
+      { at: T.last - 4, to: { at: v3(0, 0, 0), dist: 36, yaw: -15, pitch: 6, roll: 1.5, x: 0, y: 290 }, by: { yaw: 0.4, dist: -0.002 }, long: 26 },
+    ];
+    // Rows walk left, right, left, and never end: what leaves on one side comes back on the other.
     const step = W * (1 + GAP);
-    const run = (t: number) => 0.19 * step * 0.32 * Math.max(0, t - T.out - 3) + 1.5 * step * go(t, T.out + 3, 26);
+    const run = (t: number) => 0.15 * Math.max(0, t - T.out);
     const spot = (t: number, row: number, col: number): [number, number, number] => {
-      const x = col * step + (row % 2 ? 1 : -1) * run(t) + (row % 2 ? W * 0.5 : 0);
+      const x = col * step + (row % 2 ? 1 : -1) * run(t) ;
       const span = COLS * step;
       return [((((x + span / 2) % span) + span) % span) - span / 2, (MID - row) * W * (HIGH + GAP), 0];
     };
@@ -112,58 +114,161 @@ const room = roomOf<never, string>(
         const side = now % 2 ? 1 : -1;
         // While the store changes its look the camera is thrown a little to the other side every time.
         const first: Orbit = { ...near, yaw: side * mix(-1, 1, go(t, now > 0 ? LOOKS[now] - 1 : -14, 16, SURGE)) * 11 + side * 0.18 * (t - Math.max(0, LOOKS[now])), pitch: 4 * Math.sin(t * 0.05), dist: near.dist * (1 - 0.0014 * t) * (1 + 0.05 * kick) * (1 + 0.2 * (1 - go(t, -6, 24, (x) => 1 - (1 - x) ** 1.8))) };
-        const since = Math.max(0, t - T.out);
-        const close = (row: number, col: number, at: number, yaw: number): Orbit => ({ at: windowAt(t, row, col), dist: 19 * Math.exp(-0.004 * (t - at)), yaw: yaw + (yaw > 0 ? -0.4 : 0.4) * (t - at), pitch: 3, roll: 0, x: -34, y: 110 });
-        let o = mixOrbit(first, { ...wide, yaw: wide.yaw + 0.35 * since, dist: wide.dist * Math.exp(-0.0018 * since) }, back);
-        o = mixOrbit(o, close(1, ONE, T.one, -16), go(t, T.one - 5, 13, SWING));
-        o = mixOrbit(o, close(3, TWO, T.two, 16), go(t, T.two - 5, 13, SWING));
-        o = mixOrbit(o, { ...across, yaw: across.yaw - 0.4 * (t - T.all), dist: across.dist * Math.exp(-0.002 * (t - T.all)) }, go(t, T.all - 5, 15, SWING));
+        const o = mixOrbit(first, flight(t, legs), back);
         aim(camera, o);
         const u = hero.mesh.material.uniforms;
         u.a.value = looks.get(large(WORN[Math.max(0, now - 1)]));
         u.b.value = looks.get(large(WORN[now]));
         u.wipe.value = now > 0 ? go(t, LOOKS[now] - 1, 10, SETTLE) : 1;
-        const near1 = go(t, T.one - 3, 8) * (1 - go(t, T.two - 5, 8));
-        const near2 = go(t, T.two - 3, 8) * (1 - go(t, T.all - 5, 8));
         for (const { mesh, row, col, calm } of all) {
           mesh.position.set(...spot(t, row, col));
           const self = mesh === hero.mesh;
-          const chosen = row === 1 && col === ONE ? near1 : row === 3 && col === TWO ? near2 : 0;
+          const n = LIT.findIndex(([r, c]) => r === row && c === col);
+          const chosen = n < 0 || t < T.lit[n] - 3 ? 0 : go(t, T.lit[n] - 3, 6) * mix(0.35, 1, decay(t, T.lit[n] + 6, 22));
           mesh.visible = self || back > 0.001;
-          const rest = mix(0.2, 0.94, back) * calm * mix(1, 0.6, Math.min(1, mesh.position.length() / 40)) * (1 - 0.45 * Math.max(near1, near2));
-          mesh.material.uniforms.light.value = self ? mix(1, 0.6, Math.max(near1, near2)) : mix(rest, 1, chosen);
-          mesh.material.uniforms.hot.value = self ? 0.55 * back * (1 - go(t, T.one - 5, 8)) : 0.8 * chosen;
+          mesh.position.z = 1.6 * chosen;
+          mesh.material.uniforms.light.value = self ? mix(1, 0.86, back) : mix(mix(0.2, 0.8, back) * calm, 1, chosen);
+          mesh.material.uniforms.hot.value = self ? 0.55 * back * (1 - go(t, T.lit[0] - 5, 8)) : 0.9 * chosen;
         }
         const reach = o.dist;
         halo.power.value = 0.3 + 0.2 * kick;
-        return { focus: reach, aperture: mix(0.02, 0.14, back), x: o.x, y: o.y, bloom: 0.05 };
+        return { focus: reach, aperture: 0.02, x: o.x, y: o.y, bloom: 0.05 };
       },
     };
   },
   { pictures: files },
 );
 
-export const ThemeWall: React.FC = () => <Space room={room} faces={{} as Record<never, never>} under={[540, 710]} />;
+const ThemeWall: React.FC = () => <Space room={room} faces={{} as Record<never, never>} under={[540, 710]} />;
 
-const View: Short["View"] = ({ end }) => (
-  <>
-    <ThemeWall />
-    <Headline rows={["23 themes.", "Make it yours."]} at={-11} out={end - 8} />
-  </>
-);
-
-export const themesWall: Short = {
-  id: "short-09-themes",
-  beats: 16.25,
-  note: "Some themes need Pro.",
-  hits: [...LOOKS.slice(1), T.out + 12, T.one, T.two, T.all],
-  out: { kind: "whip", dir: 1, late: 1 },
-  View,
-  cues: () => [
+export const themesWall: Scene = {
+  Act: ThemeWall,
+  hits: [...LOOKS.slice(1), T.out + 12, ...T.lit],
+  cues: [
     ...LOOKS.slice(1).map((at, i) => ({ at, to: at + 12, sound: "sweep" as const, event: `the store wears ${WORN[i + 1]}`, gain: -3 })),
     { at: T.out - 3, to: T.out + 20, sound: "whoosh", event: "the camera falls back to all the themes", gain: 0 },
     { at: T.out + 13, sound: "sub", event: "the wall stands", gain: -5 },
-    ...[T.one, T.two, T.all].map((at) => ({ at: at - 5, to: at + 8, sound: "whoosh" as const, event: "the camera is thrown on", gain: -4 })),
-    ...[T.one, T.two].map((at) => ({ at, sound: "toggle" as const, event: "one theme lights up", gain: -4 })),
+    ...T.lit.map((at, i) => ({ at, sound: "toggle" as const, event: "one theme lights up", gain: -5, pan: 0.3 * LIT[i][1] })),
+    ...[T.near, T.last].map((at) => ({ at: at - 4, to: at + 16, sound: "whoosh" as const, event: "the camera comes around", gain: -6 })),
   ],
 };
+
+// One week of one store. It is cut into slats, like a blind, and every day they turn over to another look.
+const DAYS = [
+  { day: "Mon", wears: "realm" },
+  { day: "Tue", wears: "cyber" },
+  { day: "Wed", wears: "daylight" },
+  { day: "Thu", wears: "nebula" },
+  { day: "Fri", wears: "blocky" },
+  { day: "Sat", wears: "aurora" },
+  { day: "Sun", wears: "neon" },
+] as const;
+const DAWN = [-99, f(1.5), f(3), f(4.5), f(6), f(7.5), f(9)];
+const SLATS = 7;
+const STORE = { w: 8.68, h: 6.1 };
+const week = roomOf(
+  { days: { w: 868, h: 236, r: 46, dense: 2 } },
+  ({ scene, camera, card, picture }) => {
+    const looks = DAYS.map(({ wears }) => {
+      const map = new THREE.Texture(picture(wears));
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 16;
+      map.minFilter = THREE.LinearMipmapLinearFilter;
+      map.needsUpdate = true;
+      return map;
+    });
+    const image = picture("aurora");
+    const part = (STORE.h / STORE.w) * (image.width / image.height);
+    const wide = STORE.w / SLATS;
+    const slats = Array.from({ length: SLATS }, (_, i) => {
+      const plane = new THREE.PlaneGeometry(wide - 0.03, STORE.h);
+      const uv = plane.attributes.uv;
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, (i + uv.getX(k)) / SLATS, 1 - (1 - uv.getY(k)) * part);
+      const face = new THREE.MeshBasicMaterial({ map: looks[0], side: THREE.DoubleSide });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(wide - 0.03, STORE.h, 0.1), new THREE.MeshBasicMaterial({ color: "#1c1230" }));
+      body.position.z = -0.06;
+      const slat = mark(new THREE.Group(), wide, STORE.h);
+      slat.add(new THREE.Mesh(plane, face), body);
+      return Object.assign(slat, { face });
+    });
+    const days = card("days");
+    const back = glow(28, 24, "#7c2fe0", 0.4, 2.1);
+    const edge = glow(12, 9, "#a855f7", 0, 1.9);
+    scene.add(back, edge, ...slats, days);
+    const mid = px(506, 984);
+    const legs = sway([0, DAWN[2], DAWN[4], DAWN[6]], { dist: 16.7, yaw: 17, pitch: 5, side: -1 });
+    return {
+      pose: (t) => {
+        const o = flight(t, legs);
+        aim(camera, o);
+        const now = DAWN.filter((k) => t >= k - 6).length - 1;
+        const hit = decay(t, DAWN[now], 16);
+        slats.forEach((slat, i) => {
+          const p = now ? go(t, DAWN[now] - 6 + 1.4 * i, 13, SURGE) : 1;
+          const old = p < 0.5;
+          // The old face turns away to its edge, and from there the new one comes around.
+          stand(slat, { x: mid.x + (i - (SLATS - 1) / 2) * wide, y: mid.y, z: 0.9 * Math.sin(Math.PI * p), ry: old ? 180 * p : 180 * p - 180 });
+          slat.face.map = looks[old ? now - 1 : now];
+          slat.face.color.setScalar((DAYS[old ? now - 1 : now].wears === "daylight" ? 0.8 : 1) * (0.42 + 0.58 * Math.abs(Math.cos(Math.PI * p))));
+        });
+        stand(days, { ...px(506, 1418), z: 0.5 + 0.2 * hit });
+        shine(days, t, DAWN.slice(1));
+        edge.position.set(mid.x, mid.y, -1);
+        edge.power.value = 0.3 + 1.1 * Math.max(0, Math.sin(Math.PI * clamp01((t - DAWN[Math.max(1, now)] + 6) / 20)));
+        back.position.set(4 * Math.sin(t * 0.09), 0, -5);
+        back.power.value = 0.36 + 0.25 * hit;
+        return { focus: o.dist, aperture: 0.05, x: o.x, y: o.y, bloom: 0.06 };
+      },
+    };
+  },
+  { pictures: Object.fromEntries(DAYS.map(({ wears }) => [wears, staticFile(`themes/${wears}-tall.jpg`)])) as Record<(typeof DAYS)[number]["wears"], string> },
+);
+const titled = (name: string) => name[0].toUpperCase() + name.slice(1);
+const Week: React.FC = () => {
+  const t = useT();
+  const at = DAWN.slice(1);
+  // The light under the days walks on with every dawn.
+  const walked = at.reduce((n, k) => n + go(t, k - 4, 9, SURGE), 0);
+  return (
+    <Space
+      room={week}
+      faces={{
+        days: (
+          <Panel r={46} hot={0.5 + 0.5 * Math.max(...at.map((k) => decay(t, k, 16)))}>
+            <div style={{ position: "absolute", left: 46, right: 46, top: 28, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <Swap of={DAYS.map(({ wears }) => titled(wears))} at={at} w={480} h={88} style={{ fontSize: 76, fontWeight: 620, letterSpacing: "-0.05em" }} />
+              <span style={{ fontSize: 44, fontWeight: 500, letterSpacing: "-0.025em", color: "rgba(255,255,255,.62)" }}>your theme</span>
+            </div>
+            <div style={{ position: "absolute", left: 28, right: 28, bottom: 26, height: 74, borderRadius: 24, background: "#050507", boxShadow: `inset 0 0 0 2px ${HAIR}` }}>
+              <div style={{ position: "absolute", left: 4 + walked * 115.4, top: 4, width: 112, bottom: 4, borderRadius: 21, background: "#7c3aed" }} />
+              {DAYS.map(({ day }, i) => (
+                <span key={day} style={{ position: "absolute", left: 4 + i * 115.4, width: 112, top: 0, lineHeight: "74px", textAlign: "center", fontSize: 40, fontWeight: 580, letterSpacing: "-0.03em", color: Math.abs(walked - i) < 0.5 ? "#fff" : "rgba(255,255,255,.55)" }}>{day}</span>
+              ))}
+            </div>
+          </Panel>
+        ),
+      }}
+    />
+  );
+};
+
+export const short09 = shortOf({
+  id: "short-09-themes",
+  note: "Some themes need Pro.",
+  out: { kind: "whip", dir: 1, late: 1 },
+  parts: [
+    { id: "wall", ...themesWall, at: 0, says: [{ rows: ["23 themes.", "Make it yours."] }] },
+    {
+      id: "week",
+      Act: Week,
+      at: 16,
+      way: { kind: "back", spot: { x: 506, y: 1180 } },
+      says: [{ rows: ["Change it", "any day."] }],
+      hits: DAWN.slice(1),
+      cues: DAWN.slice(1).flatMap((at, i) => [
+        { at: at - 6, to: at + 10, sound: "sweep" as const, event: "the slats turn over", gain: -4 },
+        { at, sound: "toggle" as const, event: `it is ${DAYS[i + 1].day}, and the store wears ${DAYS[i + 1].wears}`, gain: -3 },
+      ]),
+    },
+  ],
+});

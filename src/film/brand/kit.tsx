@@ -9,7 +9,9 @@ import { AHEAD, Ahead, cardAt, goneBy, LAND, LEAVE, RUSH, usePlace, useT, Ways, 
 // What is the same in every film: the dark ground with its light from above, the name at the top left, the headline, and the card at the end.
 export const f = (b: number) => Math.round(beat(b));
 export { useT };
-export const END = 42;
+// A short is eight bars of the song: seven of them tell the story and the last one is the card.
+const STORY = 28;
+export const END = f(STORY + 4) - f(STORY);
 
 // Geist in the weights between the named ones.
 const FLEX = "Geist Flex";
@@ -115,12 +117,12 @@ export const Headline: React.FC<{ rows: readonly string[]; wide?: readonly strin
 };
 
 // A quiet line of grey under the picture, for what has to be said without a headline.
-export const Quiet: React.FC<{ at?: number; out?: number; y?: number; low?: number; children: React.ReactNode }> = ({ at = -99, out = 1e6, y = 1416, low = 720, children }) => {
+export const Quiet: React.FC<{ at?: number; out?: number; y?: number; low?: number; size?: number; children: React.ReactNode }> = ({ at = -99, out = 1e6, y = 1416, low = 720, size = 34, children }) => {
   const t = useT();
   const { tall } = usePlace();
   if (t < at || t > out + 7) return null;
   const [p, q] = [go(t, at, 11), go(t, out, 5, RELEASE)];
-  return <div data-word="" style={{ position: "absolute", left: tall ? 75 : 113, top: tall ? y : low, zIndex: 9000, fontFamily: flex, fontSize: 34, fontWeight: 450, letterSpacing: "-0.012em", lineHeight: 1.3, color: "rgba(255,255,255,.6)", opacity: p * (1 - q), transform: `translateY(${(24 * (1 - p)).toFixed(2)}px)` }}>{children}</div>;
+  return <div data-word="" style={{ position: "absolute", left: tall ? 75 : 113, top: tall ? y : low, zIndex: 9000, fontFamily: flex, fontSize: size, fontWeight: 450, letterSpacing: "-0.012em", lineHeight: 1.3, color: `rgba(255,255,255,${size > 40 ? 0.78 : 0.6})`, opacity: p * (1 - q), transform: `translateY(${(24 * (1 - p)).toFixed(2)}px)` }}>{children}</div>;
 };
 
 const VIOLET = "linear-gradient(180deg, #8b3fe0, #6420b8)";
@@ -159,6 +161,8 @@ export const EndCard: React.FC<{ way: Way; note?: string; hits?: readonly number
   const sweep = go(t, at + 9, 24, (x) => x);
   const lit = decay(t, at + 3, 26);
   const label = kind === "morph" ? go(t, at + 2, 7, ATTACK) : 1;
+  // The card it was lights up in the colour of the button before it moves.
+  const taken = kind === "morph" ? go(t, at - 3, 3, (x) => x) : 1;
   const card = (
     <div style={{ position: "absolute", inset: 0, zIndex: 9450, transformOrigin: `50% ${tall ? 947 : 540}px`, ...group }}>
       <div data-word="" style={row(S.head[0], 0, { ...big, color: "#fff" })}>Your store could be</div>
@@ -166,7 +170,7 @@ export const EndCard: React.FC<{ way: Way; note?: string; hits?: readonly number
         <span data-word="" style={{ ...big, ...lilac, display: "inline-block", paddingBottom: "0.16em" }}>live tonight.</span>
       </div>
       <div data-word="" style={row(S.sub, 2, { fontSize: 41, fontWeight: 450, letterSpacing: "-0.012em", lineHeight: 1.3, color: "rgba(255,255,255,.6)" })}>Free to open. No card needed.</div>
-      <div style={{ position: "absolute", left: box.x - box.w / 2, top: box.y - box.h / 2, width: box.w, height: box.h, ...(flies ? come(3) : { opacity: clamp01(press * 3), transform: `scale(${(0.3 + 0.7 * press).toFixed(4)})` }) }}>
+      <div style={{ position: "absolute", left: box.x - box.w / 2, top: box.y - box.h / 2, width: box.w, height: box.h, ...(flies ? come(3) : { opacity: clamp01(press * 3) * taken, transform: `scale(${(0.3 + 0.7 * press).toFixed(4)})` }) }}>
         <div data-loose="" style={{ position: "absolute", inset: -190, borderRadius: 300, background: "radial-gradient(closest-side, rgba(168,85,247,.6), rgba(126,34,206,.25) 50%, transparent)", opacity: 0.4 + 0.12 * Math.sin((t - at) * 0.13) + 0.5 * lit }} />
         <div style={{ position: "absolute", inset: 0, borderRadius: box.r, overflow: "hidden", background: VIOLET, boxShadow: "inset 0 2px 0 rgba(255,255,255,.3), inset 0 0 0 1.5px rgba(216,180,254,.28), 0 26px 80px -14px rgba(147,51,234,.85)" }}>
           <div style={{ position: "absolute", inset: 0, background: `linear-gradient(105deg, transparent ${sweep * 150 - 45}%, rgba(255,255,255,.34) ${sweep * 150 - 25}%, transparent ${sweep * 150 - 5}%)` }} />
@@ -207,8 +211,6 @@ export const Arrow: React.FC<{ size: number; colour?: string }> = ({ size, colou
   </svg>
 );
 
-// A short is one scene on that ground. `beats` is its length without the card at the end, `hits` are the frames its light answers to, `out` is the way into that card.
-export type Short = { id: string; beats: number; note?: string; hits: readonly number[]; out: Omit<Way, "at">; View: React.FC<{ end: number }>; cues: (end: number) => Cue[] };
 const SOUNDS: Record<Way["kind"], string> = { fall: "the last picture falls into the button", through: "the camera flies through the last picture", back: "the camera falls back", whip: "the camera is thrown to the side", crane: "the camera goes on over the last picture", turn: "the last picture turns over", morph: "the last picture becomes the button", wave: "a ring of light runs over the frame" };
 export const endCues = ({ kind, at, dir = 1 }: Way): Cue[] => [
   { at: at - 6, to: at + 9, sound: "whoosh", event: SOUNDS[kind], gain: -3, pan: kind === "whip" ? 0.4 * dir : 0 },
@@ -216,29 +218,8 @@ export const endCues = ({ kind, at, dir = 1 }: Way): Cue[] => [
   { at: at + 3, sound: "logo", event: "the name in the middle", gain: -3, duck: 1.5 },
 ];
 export type Film = { id: string; frames: number; View: React.FC; cues: Cue[] };
-export const shortOf = ({ id, beats, note, hits, out, View, cues }: Short): Film => {
-  const end = f(beats);
-  const way: Way = { ...out, at: end };
-  const phase = (Number(/\d+/.exec(id)?.[0] ?? 0) * 1.7) % 6.28;
-  const all = [...hits, end + 1];
-  return {
-    id,
-    frames: end + END,
-    View: () => (
-      <>
-        <Backdrop hits={all} phase={phase} />
-        <Ways.Provider value={{ out: way }}>
-          <View end={end} />
-        </Ways.Provider>
-        <Brand way={way} />
-        <EndCard way={way} note={note} hits={all} phase={phase} />
-      </>
-    ),
-    cues: [...cues(end), ...endCues(way)],
-  };
-};
 
-// A long film: rooms that follow each other on the same ground, each one from a moment of its own time. The way into a room is the way out of the one before it.
+// A film is rooms that follow each other on the same ground, each one from a moment of its own time. The way into a room is the way out of the one before it.
 export type Part = {
   id: string;
   Act: React.FC;
@@ -248,11 +229,15 @@ export type Part = {
   way?: Omit<Way, "at">;
   // Words in beats after its start.
   says: readonly { rows: readonly string[]; wide?: readonly string[]; size?: number; at?: number; out?: number }[];
-  note?: { text: React.ReactNode; at: number; y?: number; low?: number };
+  note?: { text: React.ReactNode; at: number; y?: number; low?: number; size?: number };
   hits?: readonly number[];
   cues?: Cue[];
 };
-export const longOf = ({ id, parts, end, last, out, note }: { id: string; parts: readonly Part[]; end: number; last: number; out: Omit<Way, "at">; note?: string }): Film => {
+// A room with the frames its light answers to and what is heard in it, all in its own time.
+export type Scene = Required<Pick<Part, "Act" | "hits" | "cues">>;
+type Plan = { id: string; parts: readonly Part[]; out: Omit<Way, "at">; note?: string; phase?: number };
+export const shortOf = (plan: Plan): Film => longOf({ ...plan, end: STORY, last: END, phase: (Number(/\d+/.exec(plan.id)?.[0] ?? 0) * 1.7) % 6.28 });
+export const longOf = ({ id, parts, end, last, out, note, phase }: Plan & { end: number; last: number }): Film => {
   const stop = f(end);
   const spans = parts.map((part, i) => {
     const start = f(part.at);
@@ -268,9 +253,12 @@ export const longOf = ({ id, parts, end, last, out, note }: { id: string; parts:
     const t = useT();
     return (
       <>
-        <Backdrop hits={hits} />
-        {spans.map(({ part: { id: name, Act, says, note: small }, start, until, from, ways }) =>
-          t < start - 12 || t > until + 16 ? null : (
+        <Backdrop hits={hits} phase={phase} />
+        {spans.map(({ part: { id: name, Act, says, note: small }, start, until, from, ways }) => {
+          if (t < start - 12 || t > until + 16) return null;
+          // A flight through the picture starts earlier than the other ways, and the words are gone before it.
+          const clear = ways.out?.kind === "through" ? 14 : 9;
+          return (
             <div key={name}>
               <Freeze frame={from + t - start + AHEAD}>
                 <Ahead.Provider value={AHEAD}>
@@ -280,14 +268,14 @@ export const longOf = ({ id, parts, end, last, out, note }: { id: string; parts:
                 </Ahead.Provider>
               </Freeze>
               {says.map((say, i) => (
-                <Headline key={i} rows={say.rows} wide={say.wide} size={say.size} at={start === 0 && !i ? -11 : start + (say.at === undefined ? 1 : f(say.at))} out={say.out === undefined ? until - 9 : start + f(say.out)} />
+                <Headline key={i} rows={say.rows} wide={say.wide} size={say.size} at={start === 0 && !i ? -11 : start + (say.at === undefined ? 1 : f(say.at))} out={say.out === undefined ? until - clear : start + f(say.out)} />
               ))}
-              {small ? <Quiet at={start + f(small.at)} out={until - 9} y={small.y} low={small.low}>{small.text}</Quiet> : null}
+              {small ? <Quiet at={start + f(small.at)} out={until - clear} y={small.y} low={small.low} size={small.size}>{small.text}</Quiet> : null}
             </div>
-          ),
-        )}
+          );
+        })}
         <Brand way={way} long={last} />
-        <EndCard way={way} note={note} hits={hits} long={last} />
+        <EndCard way={way} note={note} hits={hits} phase={phase} long={last} />
       </>
     );
   };

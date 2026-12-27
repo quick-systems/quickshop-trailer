@@ -1,11 +1,11 @@
-// Motion check. Usage: node scripts/motion.mjs [--end=42] [--list] file.mp4 [...]
+// Motion check. Usage: node scripts/motion.mjs [--end=51] [--list] file.mp4 [...]
 // Each frame at 108 x 192 in grey against the one before: a mean difference below 0.6 of 255 counts as still. The card at the end is left out.
 import { execFileSync } from "child_process";
 import path from "path";
 
 const LIMIT = 0.6;
 const args = process.argv.slice(2);
-const END = Number(args.find((a) => a.startsWith("--end="))?.slice(6) ?? 42);
+const END = Number(args.find((a) => a.startsWith("--end="))?.slice(6) ?? 51);
 export const changes = (file) => {
   const [w, h] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height", "-of", "csv=p=0", file], { encoding: "utf8" }).trim().split(",").map(Number);
   const [W, H] = w > h ? [192, 108] : [108, 192];

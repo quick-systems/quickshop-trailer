@@ -45,6 +45,13 @@ export const flight = (t: number, legs: readonly Leg[]): Orbit => {
   }, on(legs[0]));
 };
 
+// A camera that goes from one side to the other at each of these frames and never comes to rest in between.
+export const sway = (turns: readonly number[], { dist = 17, yaw = 18, pitch = 5, side = 1, middle = v3(0, 0, 0), x = 0, y = 0 }: { dist?: number; yaw?: number; pitch?: number; side?: 1 | -1; middle?: THREE.Vector3; x?: number; y?: number } = {}): Leg[] =>
+  turns.map((t, i) => {
+    const way = i % 2 ? -side : side;
+    return { at: i ? t - 3 : -20, to: { at: middle, dist: dist - 0.15 * i, yaw: way * yaw, pitch: way > 0 ? pitch : -0.5 * pitch, x, y }, by: { yaw: (-way * yaw) / 17, dist: -0.0018, pitch: -way * 0.06 }, long: 18 };
+  });
+
 // What metal and glass reflect: the same black room in every short, lit by long violet lamps and one white one overhead.
 export const room = once(() => {
   const scene = new THREE.Scene();
@@ -136,8 +143,6 @@ export const panel = ({ w, h, r = 36, d = 0.14, map, back, glass }: PanelPlan): 
   return mark(Object.assign(g, { front, body, back: c, w: W, h: H, light }), W, H);
 };
 
-// The same panel once more. It shares its body and its look, so hundreds of them cost little.
-export const copyOf = (p: Panel): Panel => Object.assign(p.clone(), { front: p.front, body: p.body, back: p.back, w: p.w, h: p.h, light: p.light });
 // Sends that light over a panel at each of these frames.
 export const shine = (p: Panel, t: number, hits: readonly number[], long = 20, power = 1) => {
   const at = hits.reduce((v, h) => (t >= h ? h : v), -1e6);
@@ -270,18 +275,6 @@ export const cellsOf = (from: Pixels, more?: BlockLook): Cells => {
     }
   return blocksOf(homes, 1 / rows, cols / rows, more);
 };
-// The head of a player: a cube of eight blocks a side with its face, its sides and its hair.
-export const headOf = ([front, back, right, left, top]: Pixels[], more?: BlockLook): Cells => {
-  const homes: Block[] = [];
-  const E = 7;
-  for (let k = 0; k <= E; k++)
-    for (let j = 0; j <= E; j++)
-      for (let i = 0; i <= E; i++) {
-        const colour = k === E ? inkOf(front, i, j) : j === 0 ? inkOf(top, i, k) : i === 0 ? inkOf(left, k, j) : i === E ? inkOf(right, E - k, j) : k === 0 ? inkOf(back, E - i, j) : null;
-        if (colour) homes.push({ at: v3((i - 3.5) / 8, (3.5 - j) / 8, (k - 3.5) / 8), colour, i: i + 8 * k, j });
-      }
-  return blocksOf(homes, 1 / 8, 1, more);
-};
 // The pixels of a picture whose points are `cell` px large, or of a small drawing.
 export const pixelsOf = (image: HTMLImageElement, x: number, y: number, w: number, h: number, cell: number) => {
   const canvas = document.createElement("canvas");
@@ -308,15 +301,6 @@ export const pin = (o: THREE.Object3D, camera: THREE.PerspectiveCamera, lens: { 
   o.scale.setScalar((k * 100 * depth) / 1700);
 };
 
-// Brings a thing from where it stands to such a place in front of the lens, `p` of the way.
-export const hold = (o: THREE.Object3D, camera: THREE.PerspectiveCamera, lens: { x: number; y: number }, to: Parameters<typeof pin>[3], p: number) => {
-  const [at, turn, size] = [o.position.clone(), o.quaternion.clone(), o.scale.x];
-  pin(o, camera, lens, to);
-  o.position.lerpVectors(at, o.position.clone(), p);
-  o.quaternion.slerpQuaternions(turn, o.quaternion.clone(), p);
-  o.scale.setScalar(size + (o.scale.x - size) * p);
-};
-
 // Light without a body: a soft pool of it behind things, and a thread that carries a pulse.
 const additive = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } as const;
 export type Glow = THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> & { power: { value: number } };
@@ -338,7 +322,7 @@ export const wire = (curve: THREE.Curve<THREE.Vector3>, { r = 0.022, colour = VI
       uniforms: u,
       transparent: true,
       vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: "uniform float drawn; uniform float at; uniform float power; uniform float rest; uniform float tail; uniform vec3 tint; varying vec2 vUv; void main(){ if (vUv.x > drawn) discard; float d = vUv.x - at; float p = d > 0.0 ? exp(-d * d * 60000.0) : exp(d / tail * 3.0); if (at < 0.0 || at > 1.0) p = 0.0; vec3 c = tint * rest + (mix(tint, vec3(1.0), 0.75 * p) * 3.4 * p) * power; gl_FragColor = vec4(c, 1.0); }",
+      fragmentShader: "uniform float drawn; uniform float at; uniform float power; uniform float rest; uniform float tail; uniform vec3 tint; varying vec2 vUv; void main(){ if (vUv.x > drawn) discard; float d = vUv.x - at; float p = d > 0.0 ? exp(-d * d * 60000.0) : exp(d / tail * 3.0); if (at < 0.0 || at > 1.0) p = 0.0; vec3 c = tint * rest + (mix(tint, vec3(1.0), 0.75 * p) * 3.4 * p) * power; gl_FragColor = vec4(c, clamp((rest + p) * 4.0, 0.0, 1.0)); }",
     }),
   );
   return Object.assign(m, { drawn: u.drawn, at: u.at, power: u.power, rest: u.rest, curve });

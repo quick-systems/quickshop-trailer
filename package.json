@@ -13,7 +13,6 @@
     "@remotion/cli": "4.0.551",
     "@remotion/google-fonts": "4.0.551",
     "@remotion/media": "4.0.551",
-    "@remotion/motion-blur": "4.0.551",
     "@remotion/renderer": "4.0.551",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -26,7 +25,6 @@
     "@types/three": "0.188.0",
     "@types/web": "0.0.166",
     "eslint": "9.19.0",
-    "playwright": "^1.62.0",
     "prettier": "3.8.1",
     "typescript": "5.9.3"
   },

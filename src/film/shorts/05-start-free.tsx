@@ -1,14 +1,15 @@
 import * as THREE from "three";
-import { f, flex, Headline, Quiet, useT, type Short } from "../brand/kit";
-import { glow, HOME, px, shine, solid, stand, v3, wire } from "../brand/set";
+import { Img, staticFile } from "remotion";
+import { f, flex, shortOf, useT, type Scene } from "../brand/kit";
+import { flight, glow, HOME, px, shine, solid, stand, sway, v3, wire } from "../brand/set";
 import { roomOf, Space } from "../brand/space";
-import { Panel, Swap } from "../brand/ui";
+import { GREEN, HAIR, ItemArt, Panel, Swap, type ItemId } from "../brand/ui";
 import type { Lensing } from "../gl/engine";
 import { aim } from "../gl/orbit";
 import { clamp01, decay, go, mix, pop, SETTLE, SURGE, SWING } from "../kit/ease";
 
 // The price stands there in glass, the camera goes through its nought, and behind it the fee gets smaller from plan to plan, down to another nought, and through that one as well.
-const T = { dive: f(2.33), through: f(4), free: f(4.5), pro: f(7.5), network: f(10.5), empty: f(12.5), end: f(15.5) };
+const T = { dive: f(2.33), through: f(4), free: f(4.5), pro: f(7.5), network: f(10.5), empty: f(12.5) };
 const PLANS = [
   { name: "Free", fee: "5%", at: T.free },
   { name: "Pro", fee: "1.5%", at: T.pro },
@@ -16,11 +17,11 @@ const PLANS = [
 ] as const;
 const planAt = (t: number) => (t >= T.network - 3 ? 2 : t >= T.pro - 3 ? 1 : 0);
 
-const ZERO = { high: 480, x: 496, y: 1030 };
-const FEE = { high: [400, 296, 400], foot: 1292 };
+const ZERO = { high: 530, x: 500, y: 1050 };
+const FEE = { high: [400, 300, 400], foot: 1318 };
 const WHEEL = 2.7;
 const FAR = -34;
-const room = roomOf({ plan: { w: 868, h: 236, r: 40 } }, ({ scene, camera, card }) => {
+const room = roomOf({ plan: { w: 868, h: 262, r: 44 } }, ({ scene, camera, card }) => {
   const nil = solid("$0", ZERO.high, { depth: 0.5, wash: ["#cfa4fd", "#ffffff"] });
   const behind = glow(19, 14, "#7c2fe0", 0.42, 2);
   behind.position.copy(px(ZERO.x, ZERO.y, -3.4));
@@ -53,8 +54,10 @@ const room = roomOf({ plan: { w: 868, h: 236, r: 40 } }, ({ scene, camera, card 
       const n = planAt(t);
       const since = Math.max(0, t - PLANS[n].at);
       const walk = -0.04 - 0.24 * Math.cos(((t - T.free) * Math.PI) / f(3)) * go(t, T.dive + 8, 14, SETTLE);
-      const creep = 0.02 * since - 0.7 * decay(t, PLANS[n].at, 16) + (t < T.dive ? 0.02 * t : 0);
-      const eye = v3(hole.x * side + walk * clamp01(p * 3 - 2), hole.y * side + 0.012 * since * clamp01(p * 3 - 2), z - creep);
+      // The way to a plan slows down, so that the last one does not grow over the line below it.
+      const crept = 1 - Math.exp(-since / 35);
+      const creep = 0.7 * crept - 0.7 * decay(t, PLANS[n].at, 16) + (t < T.dive ? 0.02 * t : 0);
+      const eye = v3(hole.x * side + walk * clamp01(p * 3 - 2), hole.y * side + 0.2 * crept * clamp01(p * 3 - 2), z - creep);
       aim(camera, { at: eye.clone().add(v3(0, 0, -10)), dist: 10, yaw: 4 * Math.sin(t * 0.06) * (1 - clamp01(p * 8)) - walk * 5 * clamp01(p * 3 - 2), pitch: 0, roll: -13 * near, x: 0, y: 0 });
       made.floor = past ? ground : px(0, ZERO.y + ZERO.high * 0.52).y;
       middle.z = past ? FAR : 0;
@@ -70,7 +73,7 @@ const room = roomOf({ plan: { w: 868, h: 236, r: 40 } }, ({ scene, camera, card 
       const there = go(t, T.dive + 9, 8, (x) => x);
       const grown = go(t, T.dive + 9, 13, SETTLE);
       plan.front.own.value = 0.94 * there;
-      stand(plan, { ...at(506, 742, 1.4 - 0.2 * flick), ry: -9 + 14 * go(t, T.free, 140, (x) => x), rx: -5 + 9 * flick, s: 0.88 * mix(0.15, 1, grown) });
+      stand(plan, { ...at(506, 756, 1.4 - 0.2 * flick), ry: -9 + 14 * go(t, T.free, 140, (x) => x), rx: -5 + 9 * flick, s: 0.88 * mix(0.15, 1, grown) });
       back.position.set(...(Object.values(at(500 + 330 * Math.sin(t * 0.075), 1080, -5)) as [number, number, number]));
       back.power.value = 0.34 * there + 0.4 * flick + 0.3 * go(t, T.network, 14);
       shine(plan, t, [T.free + 6, T.pro + 6, T.network + 6, T.empty]);
@@ -103,7 +106,7 @@ const NEXT = PLANS.slice(1).map((p) => p.at);
 const Plan: React.FC = () => {
   const i = planAt(useT());
   return (
-    <Panel r={40} hot={i === 2 ? 1 : 0.4}>
+    <Panel r={44} hot={i === 2 ? 1 : 0.4}>
       <div style={{ position: "absolute", inset: 0, padding: "0 46px 0 48px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div>
           <Swap at={NEXT} of={PLANS.map((p) => p.name)} w={300} h={82} style={{ fontSize: 70, fontWeight: 620, letterSpacing: "-0.045em" }} />
@@ -118,28 +121,16 @@ const Plan: React.FC = () => {
   );
 };
 
-export const StartFree: React.FC = () => {
+const StartFree: React.FC = () => {
   const t = useT();
   const down = go(t, T.through - 3, 9, (x) => x);
   return <Space room={room} faces={{ plan: <Plan /> }} open={go(t, T.dive + 5, 6) * (1 - down)} under={t < T.through - 3 ? [-400, -200] : [mix(-400, 470, down), mix(-200, 640, down)]} />;
 };
 
-const View: Short["View"] = ({ end }) => (
-  <>
-    <StartFree />
-    <Headline rows={["Open your store", "for $0."]} out={T.dive - 2} />
-    <Headline rows={["Pay less", "as you grow."]} at={T.free - 1} out={end - 13} />
-    <Quiet at={T.free + 6} out={end - 12} y={1452}>Platform fee per sale. Stripe fees are separate.</Quiet>
-  </>
-);
-
-export const startFree: Short = {
-  id: "short-05-start-free",
-  beats: 15.5,
+export const startFree: Scene = {
+  Act: StartFree,
   hits: [T.through, T.pro, T.network, T.empty],
-  out: { kind: "through", spot: { x: 330, y: 1130 } },
-  View,
-  cues: () => [
+  cues: [
     { at: 0, to: 32, sound: "sweep", event: "light runs through the glass", gain: -5 },
     { at: T.dive - 4, to: T.through + 2, sound: "whoosh", event: "the camera goes through the nought", gain: 0 },
     { at: T.through + 2, sound: "impact", event: "the first plan stands", gain: -3, duck: 1.5 },
@@ -150,3 +141,120 @@ export const startFree: Short = {
     { at: T.empty, to: T.empty + 22, sound: "sweep", event: "light runs over the plan", gain: -7 },
   ],
 };
+
+// What the free plan holds: one server, and under it a shelf that fills up with twenty-five products, corner by corner.
+const [COLS, ROWS] = [5, 5];
+const S = { fill: f(1), step: f(0.6), full: f(6.5), flip: f(8), again: f(10) };
+const landsAt = (i: number) => S.fill + Math.round(((i % COLS) + Math.floor(i / COLS)) * S.step);
+const GOODS: readonly ItemId[] = ["vip-rank", "epic-key", "mvp-rank", "vote-key", "legend-rank", "particle-trail"];
+// The same six pictures as gems and keys of other colours, all of them colours of the game.
+const HUES = [0, 95, 45, 235, 130];
+const cells = Array.from({ length: COLS * ROWS }, (_, i) => `t${i}` as const);
+const TILE = { w: 162, h: 138, r: 30, d: 0.3, dense: 1.6, still: true };
+const shelf = roomOf<"server" | (typeof cells)[number]>({ server: { w: 868, h: 200, r: 44 }, ...(Object.fromEntries(cells.map((k) => [k, TILE])) as Record<(typeof cells)[number], typeof TILE>) }, ({ scene, camera, card }) => {
+  const server = card("server");
+  const tiles = cells.map((k) => card(k));
+  const back = glow(26, 24, "#7c2fe0", 0.4, 2.1);
+  const lamp = glow(12, 9, "#a855f7", 0.2, 2.1);
+  scene.add(back, lamp, server, ...tiles);
+  const legs = sway([0, f(3), S.full, S.again], { dist: 16.7, yaw: 17, pitch: 7 });
+  return {
+    pose: (t) => {
+      const o = flight(t, legs);
+      aim(camera, o);
+      const full = decay(t, S.full, 20);
+      stand(server, { ...px(506, 712), z: 0.3 * full });
+      server.front.own.value = 0.94 + 0.35 * full;
+      shine(server, t, [0, S.full, S.again]);
+      tiles.forEach((tile, i) => {
+        const [col, row] = [i % COLS, Math.floor(i / COLS)];
+        const at = landsAt(i);
+        const come = go(t, at - 7, 10);
+        const late = 1.6 * (col + row);
+        const flip = Math.sin(Math.PI * go(t, S.flip - 4 + late, 18, (x) => 1 - (1 - x) ** 1.6));
+        const wave = decay(t, S.again + late, 12);
+        tile.visible = come > 0;
+        stand(tile, { x: px(506 + (col - 2) * 176.5, 0).x, y: px(0, 894 + row * 151).y, z: 11 * (1 - come) + 1.7 * flip + 0.5 * wave, rx: 70 * (1 - come) - 34 * flip, ry: -30 * (1 - come) });
+        tile.front.own.value = 0.9 + 0.8 * decay(t, at, 12) + 0.5 * wave + 0.35 * flip;
+      });
+      back.position.set(4 * Math.sin(t * 0.09), -0.5, -5);
+      back.power.value = 0.36 + 0.4 * full + 0.2 * decay(t, S.flip, 20);
+      const p = clamp01((t - S.fill) / (S.step * 8));
+      lamp.position.set(px(mix(150, 860, p), 0).x, px(0, mix(894, 1498, p)).y, -1);
+      lamp.power.value = 0.3 + 0.5 * full;
+      return { focus: o.dist, aperture: 0.06, x: o.x, y: o.y, bloom: 0.08 };
+    },
+  };
+});
+
+const Shelf: React.FC = () => {
+  const t = useT();
+  const n = cells.filter((_, i) => t >= landsAt(i) - 1).length;
+  return (
+    <Space
+      room={shelf}
+      faces={{
+        server: (
+          <Panel r={44} hot={0.5 + 0.5 * decay(t, S.full, 24)}>
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 32, padding: "0 46px 0 36px" }}>
+              <Img src={staticFile("mc/isle_grass_side.png")} style={{ width: 128, height: 128, borderRadius: 16, imageRendering: "pixelated" }} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 68, fontWeight: 620, letterSpacing: "-0.05em", lineHeight: 1.1 }}>1 server</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 42, fontWeight: 520, letterSpacing: "-0.025em", color: GREEN }}>
+                  <span style={{ width: 18, height: 18, borderRadius: 9, background: GREEN }} />
+                  Online
+                </div>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontSize: 112, fontWeight: 640, letterSpacing: "-0.06em", lineHeight: 0.95, fontVariantNumeric: "tabular-nums", color: "#d8b4fe" }}>{n}</div>
+                <div style={{ fontSize: 40, fontWeight: 480, letterSpacing: "-0.02em", color: "rgba(255,255,255,.62)" }}>products</div>
+              </div>
+            </div>
+          </Panel>
+        ),
+        ...(Object.fromEntries(
+          cells.map((k, i) => [
+            k,
+            <Panel key={k} r={30} style={{ boxShadow: `inset 0 0 0 2px ${HAIR}` }}>
+              <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", filter: `hue-rotate(${HUES[Math.floor(i / GOODS.length)]}deg)` }}>
+                <ItemArt id={GOODS[i % GOODS.length]} h={96} />
+              </div>
+            </Panel>,
+          ]),
+        ) as Record<(typeof cells)[number], React.ReactNode>),
+      }}
+    />
+  );
+};
+
+export const short05 = shortOf({
+  id: "short-05-start-free",
+  note: "Free takes 5% per sale. Stripe fees are separate.",
+  out: { kind: "back" },
+  parts: [
+    {
+      id: "price",
+      ...startFree,
+      at: 0,
+      says: [
+        { rows: ["Open your store", "for $0."], out: 2.2 },
+        { rows: ["Pay less", "as you grow."], at: 4.4 },
+      ],
+      note: { text: "Platform fee per sale. Stripe fees are separate.", at: 5, y: 1458 },
+    },
+    {
+      id: "shelf",
+      Act: Shelf,
+      at: 16,
+      way: { kind: "through", spot: { x: 330, y: 1180 } },
+      says: [{ rows: ["Free: one server,", "25 products."] }],
+      hits: [S.fill, S.fill + 4 * S.step, S.full, S.flip, S.again],
+      cues: [
+        ...Array.from({ length: 9 }, (_, i) => ({ at: S.fill + Math.round(i * S.step), sound: "pop" as const, event: "more products land", gain: -8 + 0.4 * i, pan: i % 2 ? 0.2 : -0.2 })),
+        { at: S.full, sound: "chime", event: "twenty-five", gain: -3, duck: 1.5 },
+        { at: S.flip - 4, to: S.flip + 14, sound: "whoosh", event: "a wave runs through the shelf", gain: -4 },
+        { at: S.again, to: S.again + 16, sound: "sweep", event: "light runs over the shelf", gain: -6 },
+      ],
+    },
+  ],
+});
