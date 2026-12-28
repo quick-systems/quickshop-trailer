@@ -13,7 +13,7 @@ const themes = names.length ? names : Object.keys(JSON.parse(readFileSync("src/f
 mkdirSync("public/themes", { recursive: true });
 const serveUrl = process.env.BUNDLE ?? (await bundle({ entryPoint: path.resolve("src/index.ts"), webpackOverride: webpackFilm }));
 const browser = await openBrowser("chrome", CHROME);
-const LARGE = ["blocky", "neon", "sakura", "kingdom", "cyber", "aurora", "forge", "realm"];
+const LARGE = ["blocky", "neon", "sakura", "kingdom", "cyber", "aurora", "forge"];
 for (const theme of themes) {
   const inputProps = { theme };
   const composition = await selectComposition({ serveUrl, id: "Plate", inputProps, puppeteerInstance: browser });
