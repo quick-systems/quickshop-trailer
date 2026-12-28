@@ -1,7 +1,7 @@
 // Builds everything the film takes from the product repositories, read-only:
 //   src/film/generated/site.css      the site's own stylesheets, compiled by the site's own Tailwind
 //   src/film/generated/themes.json   every published theme (definition and css)
-//   public/site/*                    the site's demo pictures, logo and player heads
+//   public/site/*                    the site's logo, and the pictures of the demo products, which are drawn here
 // Viewport breakpoints become container queries, so a component lays itself out for the frame it is placed in.
 import { execFileSync } from "child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "fs";
@@ -43,25 +43,31 @@ writeFileSync(path.join(out, "themes.json"), JSON.stringify(themes));
 
 const pub = path.join(root, "public/site");
 mkdirSync(path.join(pub, "items"), { recursive: true });
-mkdirSync(path.join(pub, "heads"), { recursive: true });
 copyFileSync(path.join(site, "public/logo.png"), path.join(pub, "logo.png"));
-for (const f of readdirSync(path.join(site, "public/demo/items"))) copyFileSync(path.join(site, "public/demo/items", f), path.join(pub, "items", f));
-for (const name of ["Alex"]) {
-  const file = path.join(pub, "heads", `${name}.png`);
-  if (existsSync(file)) continue;
-  const res = await fetch(`https://mc-heads.net/avatar/${name}/128`);
-  if (res.ok) writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-}
 
-// The other people of the demo store have faces drawn here: eight by eight pixels, one letter each.
-const FACES = {
-  Steve: { colours: { h: "3b2616", H: "4a311d", s: "b98a6b", S: "a87a5c", w: "ffffff", e: "4c3d92", m: "8a5a42", b: "5b3a26" }, rows: ["hhHhhhHh", "hHhhhHhh", "hsssssSh", "ssssssss", "swessews", "SssmmssS", "ssbSSbss", "ssbbbbss"] },
-  Herobrine: { colours: { h: "2a1b10", H: "382516", s: "a97c60", S: "986c52", w: "ffffff", e: "ffffff", m: "7c4f3a", b: "4d3020" }, rows: ["hhHhhhHh", "hHhhhHhh", "hsssssSh", "ssssssss", "swessews", "SssmmssS", "ssbSSbss", "ssbbbbss"] },
-  Kai: { colours: { h: "d8a24a", H: "c08a36", s: "e9b98f", S: "d9a478", w: "ffffff", e: "2f6fb0", m: "a8644a" }, rows: ["hhHhhHhh", "hHhhhhHh", "hhhHhhhh", "hsssshhh", "swesseWs", "sssSSsss", "ssmmmmss", "sSssssSs"] },
-  Zuri: { colours: { h: "3a1f1a", H: "52302a", s: "8a5638", S: "774a30", w: "ffffff", e: "3f8f4f", m: "5c2f24" }, rows: ["hHhhhhHh", "hhhHHhhh", "hhsssshh", "hssssssh", "hwesseWh", "hssSSssh", "Hssmmssh", "hhssssHh"] },
+// The pictures of the demo products are drawn here: sixteen by sixteen pixels, one letter each, a dot for nothing.
+const ITEMS = {
+  "vip-rank": {
+    inks: { o: "0a3d22", G: "3fe08a", g: "1fb866", d: "0f8447", w: "ffffff" },
+    rows: ["", "..oooooooooooo", "..oGGGGGggggdo", "..oGwGGGgggwdo", "..oGwwGGggwwdo", "..oGGwwGgwwddo", "..oGGGwwwwgddo", "..oGGGGwwggddo", "...oGGGGgggdo", "...oGGGGggddo", "....oGGGgddo", ".....oGGgdo", "......oGdo", ".......oo"],
+  },
+  "mvp-rank": {
+    inks: { o: "2b0b5c", L: "d9bcff", w: "ffffff", l: "b27bff", v: "8b3fe8", d: "6a24c4", D: "4b159a" },
+    rows: ["", "", "...oooooooooo", "..oLLwwllvvddo", ".oLLwwllllvvddo", "oLLLwllllllvdddo", "oooooooooooooooo", ".oLLlllvvvvddDo", "..oLLlllvvvdDo", "...oLLllvvdDo", "....oLllvdDo", ".....oLlvDo", "......oLDo", ".......oo"],
+  },
+  "legend-rank": {
+    inks: { o: "5c2500", y: "ffe07a", Y: "ffb71f", d: "d17f00", r: "f0432a" },
+    rows: ["", "", "o......oo......o", "yo....oyYo....oY", "yyo..oyyYYo..oYY", "yYyooyyyYYYooYYY", "yYYyyyyyYYYYYYYd", "yYrrYyyYYYYrrYdd", "yYrrYYrrrrYrrYdd", "yYYYYYrrrrYYYYdd", "oyyyyYYYYYYddddo", "oooooooooooooooo", "oYyyyyYYYYYddddo", "oooooooooooooooo"],
+  },
+  "particle-trail": {
+    inks: { o: "6e1206", R: "f0432a", O: "ff8a2a", Y: "ffd042", W: "fff6d6" },
+    rows: ["", ".......oo", "......oRo", "......oRRo", ".....oRRRo..o", "..o..oROORo.Ro", "..Ro.oROORRoRo", "..RRooROOORRRo", "..oRRROOYOORRo", "..oRROOYYYORRo", "..oRROYYYYOORo", "..oRROYWWYYORo", "...oROYWWWYRo", "....oRYWWYRo", ".....oooooo"],
+  },
 };
-for (const [name, { colours, rows }] of Object.entries(FACES)) {
-  const pixels = Buffer.from([...rows.join("")].flatMap((c) => [...Buffer.from(colours[c] ?? colours[c.toLowerCase()], "hex")]));
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "8x8", "-i", "-", "-vf", "scale=128:128:flags=neighbor", "-frames:v", "1", path.join(pub, "heads", `${name}.png`)], { input: pixels });
+for (const [name, { inks, rows }] of Object.entries(ITEMS)) {
+  const dots = Array.from({ length: 16 }, (_, y) => (rows[y] ?? "").padEnd(16, ".")).join("");
+  if (dots.length !== 256) throw new Error(`${name} has a row that is too long`);
+  const pixels = Buffer.from([...dots].flatMap((c) => (c === "." ? [0, 0, 0, 0] : [...Buffer.from(inks[c], "hex"), 255])));
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", "16x16", "-i", "-", "-vf", "pad=26:26:5:5:color=0x00000000,scale=208:208:flags=neighbor", "-frames:v", "1", path.join(pub, "items", `${name}.png`)], { input: pixels });
 }
 console.log(`site.css ${(readFileSync(path.join(out, "site.css")).length / 1024).toFixed(0)} KB, ${Object.keys(themes).length} themes`);

@@ -117,6 +117,19 @@ export const VOICES = {
     const [L, R] = [a, b].map((x, c) => layer([x, 0, 1], ...dust.map(([y, at, g, p]) => [y[c], at, g * (c ? p : 1 - p) * 2])));
     return { L, R, hall: 0.42, room: 0.1, lead: 0.0015 };
   },
+  // Blocks that come loose: many small knocks, close together at first.
+  crumble: (r, { sec }) => {
+    const n = Math.round(sec * 26);
+    const side = (c) => layer(...Array.from({ length: n }, (_, i) => [layer([crack(r, 900 * vary(r, 0.5), 0.008), 0, 0.8], [osc(0.09, (t) => 150 * vary(r, 0.35) * (1 + 0.6 * Math.exp(-t / 0.01)), (t) => env(t, 0.001, 0.02)), 0, 0.8]), sec * (i / n) ** 1.15 * vary(r, 0.05), (0.4 + 0.6 * r()) * (1 - 0.5 * (i / n)) * (r() < 0.5 === !!c ? 1 : 0.5)]));
+    return { L: side(0), R: side(1), hall: 0.12, room: 0.3, lead: 0 };
+  },
+  // Something breaks off.
+  snap: (r) => mono(layer([crack(r, 2100, 0.006), 0, 1], [crack(r, 4300, 0.003), 0.018, 0.7], [osc(0.12, () => 240, (t) => env(t, 0.0008, 0.018)), 0, 0.7]), { room: 0.3, hall: 0.08, lead: 0.001 }),
+  // Power that goes away: a tone that falls out of the room.
+  down: (r) => {
+    const x = layer([drive(osc(0.95, (t) => 46 + 330 * Math.exp(-t / 0.2), (t) => env(t, 0.004, 0.3) * clamp((0.95 - t) / 0.2)), 2.2), 0, 0.8], [crack(r, 1500, 0.01), 0, 0.8]);
+    return mono(x, { room: 0.25, hall: 0.2, lead: 0.002 });
+  },
   // The name: root and fifth over soft weight.
   logo: (r) => {
     const [a, b] = chord(r, [["F#4", 0, 0.8, 2.2], ["C#5", 0.012, 0.7, 2.2], ["F#5", 0.024, 0.6, 2.4], ["G#5", 0.036, 0.35, 2], ["C#6", 0.05, 0.3, 1.8]], 0.7);
@@ -126,7 +139,7 @@ export const VOICES = {
 };
 
 // Peak of each sound in the mix, before the gain of its cue.
-export const LEVEL = { impact: 0.8, thud: 0.5, swell: 0.3, whoosh: 0.42, sweep: 0.12, click: 0.42, key: 0.17, enter: 0.32, tick: 0.13, toggle: 0.3, pop: 0.26, chime: 0.34, rankup: 0.4, logo: 0.36 };
+export const LEVEL = { impact: 0.8, thud: 0.5, swell: 0.3, whoosh: 0.42, sweep: 0.12, click: 0.42, key: 0.17, enter: 0.32, tick: 0.13, toggle: 0.3, pop: 0.26, chime: 0.34, rankup: 0.4, logo: 0.36, crumble: 0.36, snap: 0.4, down: 0.42 };
 export const voice = (name, r, options) => {
   const v = VOICES[name](r, options);
   const k = LEVEL[name] / Math.max(peak(v.L), peak(v.R));

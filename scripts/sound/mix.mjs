@@ -14,9 +14,11 @@ const GAIN = -3.8;
 
 export const samplesIn = (frames) => Math.round((frames * RATE) / FPS);
 
-// One run of a piece of music without a cut, from beat `from` on, brought to the tempo of the films. The end of a long film fades with its last phrase, a short one with its last beats.
-const music = (id, total) => {
-  const [name, from] = playsOf(id);
+// One run of a piece of music without a cut, with its drop on beat `wow` of the film, brought to the tempo of the films. The end of a long film fades with its last phrase, a short one with its last beats.
+const music = (id, total, wow) => {
+  const [name, drop] = playsOf(id);
+  // Whole beats, so the drums stay on the grid of the picture.
+  const from = drop - Math.round(wow);
   const { file, bpm, first, beats } = TRACKS[name];
   const long = id.startsWith("main");
   const source = Math.round(((first * bpm) / BPM + (from * 60) / BPM) * RATE);
@@ -44,9 +46,9 @@ export const effects = (cues, count) => {
     const pan = cue.pan ?? 0;
     const angle = ((clamp(pan, -1, 1) + 1) * Math.PI) / 4;
     const start = Math.round((cue.at / FPS - (sec === undefined ? v.lead : 0)) * RATE);
-    for (let n = Math.max(0, -start); n < v.L.length && start + n < total; n++) {
-      const L = v.L[n] * g * Math.SQRT2 * Math.cos(angle);
-      const R = v.R[n] * g * Math.SQRT2 * Math.sin(angle);
+    for (let n = Math.max(0, -start); n < Math.max(v.L.length, v.R.length) && start + n < total; n++) {
+      const L = (v.L[n] ?? 0) * g * Math.SQRT2 * Math.cos(angle);
+      const R = (v.R[n] ?? 0) * g * Math.SQRT2 * Math.sin(angle);
       const k = start + n;
       dry[0][k] += L;
       dry[1][k] += R;
@@ -55,7 +57,7 @@ export const effects = (cues, count) => {
       small[0][k] += L * v.room;
       small[1][k] += R * v.room;
     }
-    sheet.push({ frame: cue.at, end: cue.to ?? "", time: (cue.at / FPS).toFixed(3), sound: cue.sound, event: cue.event, gain: (20 * Math.log10(g)).toFixed(1), pan: pan.toFixed(2), duck: cue.duck ?? 0 });
+    sheet.push({ frame: cue.at, end: cue.to ?? "", time: (cue.at / FPS).toFixed(3), sound: cue.sound, event: cue.event, gain: (20 * Math.log10(g)).toFixed(1), pan: pan.toFixed(2) });
   });
   const wet = [0, 1].map((c) => {
     const h = convolve(hall[c], room(2.1, 5200, 3 + c, 0.018));
@@ -69,7 +71,10 @@ export const effects = (cues, count) => {
 
 const duckOf = (cues, total) => {
   const down = new Float32Array(total);
-  for (const { at, to, sound, duck } of cues) {
+  // The music steps back for the hits and for the breath before one.
+  const by = { impact: 2, swell: 1.5, rankup: 1, chime: 1 };
+  for (const { at, to, sound } of cues) {
+    const duck = by[sound];
     if (!duck) continue;
     const rises = sound === "swell";
     const a = (rises ? at : at - 0.4) / FPS;
@@ -95,7 +100,7 @@ const CEILING = db(-2.4);
 const master = (from, to, volume) => execFileSync("ffmpeg", ["-v", "error", "-y", "-i", from, "-af", `volume=${volume}dB,aresample=192000,alimiter=limit=${CEILING}:level=false:attack=3:release=80,aresample=48000`, "-c:a", "pcm_f32le", to]);
 
 // Writes public/sound/<id>.wav and <id>-sfx.wav, or the effects alone when `song` is false.
-export const mixdown = ({ id, cues, count, song: withSong = true }) => {
+export const mixdown = ({ id, cues, count, wow, song: withSong = true }) => {
   const total = samplesIn(count);
   const fx = effects(cues, count);
   const alone = `public/sound/${id}-sfx.wav`;
@@ -107,7 +112,7 @@ export const mixdown = ({ id, cues, count, song: withSong = true }) => {
     return { sheet: fx.sheet, alone: { file: alone, ...loudness(alone) } };
   }
   const down = duckOf(cues, total);
-  const song = music(id, total).map((x) => x.map((v, n) => v * db(-down[n])));
+  const song = music(id, total, wow).map((x) => x.map((v, n) => v * db(-down[n])));
   const full = `public/sound/${id}.wav`;
   wav(raw, ...[0, 1].map((c) => song[c].map((v, n) => v + fx.out[c][n])));
   let volume = -14 - loudness(raw).lufs;

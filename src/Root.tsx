@@ -3,13 +3,14 @@ import "./film/film.css";
 import "./film/core/fonts";
 import { Composition, Still } from "remotion";
 import { FILMS } from "./film/films";
-import { FilmView } from "./film/FilmView";
+import { framesOf } from "./film/kit/film";
+import { Show, sheetOf } from "./film/Show";
 import { Plate } from "./film/parts/Plate";
 
 export const RemotionRoot: React.FC = () => (
   <>
     {FILMS.map((film) => (
-      <Composition key={film.id} id={film.id} component={FilmView} durationInFrames={film.frames} fps={30} width={film.wide ? 1920 : 1080} height={film.wide ? 1080 : 1920} defaultProps={{ film: film.id, music: true }} />
+      <Composition key={film.id} id={film.id} component={Show} durationInFrames={framesOf(film)} fps={30} width={film.wide ? 1920 : 1080} height={film.wide ? 1080 : 1920} defaultProps={{ film: film.id, music: true, sheet: sheetOf(film) }} />
     ))}
     <Still id="Plate" component={Plate} width={1080} height={1920} defaultProps={{ theme: "aurora" }} />
   </>

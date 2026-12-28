@@ -34,7 +34,6 @@ const lookOf = (id: string, palette?: string, front = false): Look => {
 
 // The theme every store of a film wears, and the colours that belong to it.
 export const Theme = createContext("aurora");
-export const coloursOf = (id: string) => (themes as unknown as Record<string, { tokens: { colors: Record<"bg" | "card" | "accent" | "accent2", string> } }>)[id].tokens.colors;
 
 export type StoreProps = {
   theme: string;
@@ -45,7 +44,7 @@ export type StoreProps = {
   language?: string;
   name?: string;
   logo?: string;
-  hide?: ("motd" | "buyers")[];
+  hide?: "motd"[];
   buyers?: { nickname: string; total: string }[];
   products?: (list: Product[]) => Product[];
   // Groups the products are sorted into, one per game mode of the server.
@@ -56,8 +55,8 @@ export type StoreProps = {
 export type Product = { id: string; name: string; price: number; priceLabel: string; compareAtLabel: string | null; description: string; [key: string]: unknown };
 
 const NONE: NonNullable<StoreProps["hide"]> = [];
-// The film calls two of the demo buyers by names that belong to nobody well known.
-const FILM_NAMES: Record<string, string> = { Notch: "Kai", Jeb_: "Zuri" };
+// The products the films show: ranks and a trail, nothing that changes how the game is played.
+const SHOWN = ["prod_vip", "prod_mvp", "prod_legend", "prod_trail"];
 
 export const Storefront: React.FC<StoreProps> = memo(({ theme, palette, front, locale = "en", language, name, logo, hide = NONE, products, categories, widgets, buyers }) => {
   const look = lookOf(theme, palette, front);
@@ -67,9 +66,9 @@ export const Storefront: React.FC<StoreProps> = memo(({ theme, palette, front, l
       {renderStorefront({
         look: widgets ? { ...look, sections: placeWidgetSections(look.sections, { goal: Boolean(widgets.goal), recent: Boolean(widgets.recent) }) } : look,
         shop: { ...sample.shop, locale: language ?? sample.shop.locale, name: name ?? sample.shop.name, logo: asset(logo ?? sample.shop.logo) },
-        products: products ? products(sample.products) : sample.products,
+        products: (products ?? ((list) => list))(sample.products.filter((p: Product) => SHOWN.includes(p.id))),
         categories: categories ?? sample.categories,
-        topBuyers: buyers ?? (hide.includes("buyers") ? [] : sample.topBuyers.map((b: { nickname: string }) => ({ ...b, nickname: FILM_NAMES[b.nickname] ?? b.nickname }))),
+        topBuyers: buyers ?? [],
         players: sample.players,
         motd: sample.motd && !hide.includes("motd") ? <StorefrontMotd key="motd" motd={sample.motd} /> : null,
         preview: true,

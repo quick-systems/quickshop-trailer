@@ -7,6 +7,5 @@ export const asset = (url: string): string => {
   if (image) return asset(decodeURIComponent(image[1]));
   if (url === "/logo.png") return staticFile("site/logo.png");
   if (url.startsWith("/demo/items/")) return staticFile(`site/items/${url.slice(12)}`);
-  if (url.startsWith("/heads/")) return staticFile(`site/heads/${url.slice(7)}.png`);
   return url;
 };

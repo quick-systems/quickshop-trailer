@@ -11,7 +11,7 @@ export type Shot = {
   // Puts everything in its place at a moment, in frames.
   pose: (t: number) => Lensing;
   // Points of the scene whose speed on the frame decides how many samples a frame needs.
-  marks: () => THREE.Vector3[];
+  marks: () => (THREE.Vector3 | null)[];
   // A dark floor that gives the scene back, at this height, and how much of it.
   floor?: number;
   gloss?: number;
@@ -75,7 +75,7 @@ const build = (W: number, H: number) => {
   // Colours stay as they are up to a bright white and roll off above it. A little noise keeps dark gradients from banding.
   const print = quad(
     `uniform sampler2D map; uniform sampler2D glow; uniform float bloom; uniform float seed; varying vec2 vUv;
-    vec3 roll(vec3 c){ vec3 o = max(c - 0.72, 0.0) / 0.28; return min(c, 0.72) + 0.28 * (1.0 - exp(-o)); }
+    vec3 roll(vec3 c){ vec3 o = max(c - 0.8, 0.0) / 0.2; return min(c, 0.8) + 0.2 * (1.0 - exp(-o)); }
     vec3 enc(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
     float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     void main(){
@@ -159,14 +159,19 @@ const speed = (shot: Shot, t: number, span: number, W: number, H: number) => {
     shot.camera.updateProjectionMatrix();
     shot.scene.updateMatrixWorld();
     return shot.marks().map((m) => {
+      if (!m) return null;
       const front = m.clone().applyMatrix4(shot.camera.matrixWorldInverse).z < -0.05;
       const p = m.clone().project(shot.camera);
       return { x: (p.x * W) / 2 + x, y: (-p.y * H) / 2 + y, front };
     });
   };
   const [a, b] = [at(t), at(t + span)];
-  const on = (p: { x: number; y: number; front: boolean }) => p.front && Math.abs(p.x) < W * 0.62 && Math.abs(p.y) < H * 0.62;
-  return a.reduce((v, p, i) => (on(p) || on(b[i]) ? Math.max(v, Math.hypot(p.x - b[i].x, p.y - b[i].y)) : v), 0);
+  type At = { x: number; y: number; front: boolean };
+  const on = (p: At) => p.front && Math.abs(p.x) < W * 0.62 && Math.abs(p.y) < H * 0.62;
+  return a.reduce((v, p, i) => {
+    const q = b[i];
+    return p && q && (on(p) || on(q)) ? Math.max(v, Math.hypot(p.x - q.x, p.y - q.y)) : v;
+  }, 0);
 };
 
 export const develop = (shot: Shot, { W, H, t, span, least, most }: { W: number; H: number; t: number; span: number; least: number; most: number }) => {

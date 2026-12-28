@@ -6,8 +6,7 @@ import { openBrowser, renderStill, selectComposition } from "@remotion/renderer"
 import { execFileSync } from "child_process";
 import { mkdirSync } from "fs";
 import path from "path";
-import { CHROME } from "./probe.mjs";
-import { takeSlot } from "./slots.mjs";
+import { CHROME } from "./films.mjs";
 import { webpackFilm } from "./webpack-film.cjs";
 
 const [id, out, list, scaleArg = "0.5", colsArg = "4"] = process.argv.slice(2);
@@ -20,7 +19,6 @@ const frames = list.split(",").flatMap((part) => {
 });
 mkdirSync(out, { recursive: true });
 
-await takeSlot();
 
 const serveUrl = process.env.BUNDLE ?? (await bundle({ entryPoint: path.resolve("src/index.ts"), webpackOverride: webpackFilm }));
 const browser = await openBrowser("chrome", CHROME);

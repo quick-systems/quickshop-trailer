@@ -1,40 +1,40 @@
-// Contact sheets of a film, two frames for every second. Usage: node scripts/sheet.mjs <CompositionId> <outdir> [perSecond]
-// Writes sheet-1.jpg, sheet-2.jpg ... with 14 frames each (16:9: 12). With a file.mp4 instead of an id the frames come from the film.
-import { bundle } from "@remotion/bundler";
-import { getCompositions, renderFrames } from "@remotion/renderer";
+// Frames of rendered films on one picture, with the second under each. Usage: node scripts/sheet.mjs <out.jpg> <file.mp4 ...> [--per 2] [--from 0] [--to 99] [--cols 8] [--cell 196]
+// Every film starts on a row of its own with its number in front, in the order given.
 import { execFileSync } from "child_process";
-import { mkdirSync, readdirSync, rmSync } from "fs";
 import path from "path";
-import { CHROME } from "./probe.mjs";
-import { webpackFilm } from "./webpack-film.cjs";
 
-const [id, out, per = "2"] = process.argv.slice(2);
-mkdirSync(out, { recursive: true });
-for (const n of readdirSync(out)) if (/^(sheet|f)-\d+\.jpg$/.test(n)) rmSync(path.join(out, n));
-const film = id.endsWith(".mp4");
-let wide = id.includes("16x9");
-if (film) execFileSync("ffmpeg", ["-v", "error", "-y", "-i", id, "-vf", `fps=${per},scale=${wide ? 620 : 540}:-2`, "-q:v", "3", path.join(out, "f-%05d.jpg")]);
-else {
-  const serveUrl = process.env.BUNDLE ?? (await bundle({ entryPoint: path.resolve("src/index.ts"), webpackOverride: webpackFilm }));
-  const composition = (await getCompositions(serveUrl, CHROME)).find((c) => c.id === id);
-  wide = composition.width > composition.height;
-  const { writeFileSync } = await import("fs");
-  await renderFrames({
-    ...CHROME, serveUrl, composition, inputProps: composition.props, imageFormat: "jpeg", jpegQuality: 90, scale: 0.5, outputDir: null, muted: true, concurrency: 1, everyNthFrame: Math.round(composition.fps / Number(per)),
-    onStart: () => undefined, onFrameUpdate: () => undefined,
-    onBrowserLog: (log) => log.type === "error" && console.log("browser:", log.text.slice(0, 500)),
-    onFrameBuffer: (buffer, i) => writeFileSync(path.join(out, `f-${String(i + 1).padStart(5, "0")}.jpg`), buffer),
+const args = process.argv.slice(2);
+const opt = (name, other) => (args.includes(`--${name}`) ? Number(args[args.indexOf(`--${name}`) + 1]) : other);
+const [per, from, to, cols, cell] = [opt("per", 2), opt("from", 0), opt("to", 99), opt("cols", 8), opt("cell", 196)];
+const out = args[0];
+const films = args.slice(1).filter((a) => a.endsWith(".mp4"));
+const run = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a], { maxBuffer: 1 << 30 });
+// Digits of 5 x 7 points, so no font is needed.
+const DOTS = { 0: "01110100011001110101110011000101110", 1: "00100011000010000100001000010001110", 2: "01110100010000100110010001000011111", 3: "11110000010000101110000010000111110", 4: "00010001100101010010111110001000010", 5: "11111100001111000001000011000101110", 6: "00110010001000011110100011000101110", 7: "11111000010001000100010000100001000", 8: "01110100011000101110100011000101110", 9: "01110100011000101111000010001001100", ".": "00000000000000000000000000110001100", s: "00000000000111110000011100000111110", "#": "01010010101111101010111110101001010", " ": "0".repeat(35) };
+const high = films[0].includes("16x9") ? Math.round((cell * 9) / 16) : Math.round((cell * 16) / 9);
+const foot = 26;
+const rows = films.map((file) => {
+  const raw = run("-ss", String(from), "-t", String(to - from), "-i", file, "-vf", `select='isnan(prev_selected_t)+gt(floor(t*${per}+0.01)\\,floor(prev_selected_t*${per}+0.01))',scale=${cell - 6}:${high}:flags=lanczos`, "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-");
+  const size = (cell - 6) * high * 3;
+  return Array.from({ length: Math.min(Math.floor(raw.length / size), Math.round((to - from) * per)) }, (_, i) => raw.subarray(i * size, (i + 1) * size));
+});
+const lines = rows.reduce((n, r) => n + Math.ceil(r.length / cols), 0);
+const [W, H] = [cols * cell, lines * (high + foot)];
+const page = Buffer.alloc(W * H * 3, 40);
+const write = (words, x, y, k, ink) => {
+  [...words].forEach((c, n) => [...DOTS[c]].forEach((on, i) => {
+    if (on === "1") for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) page.set(ink, ((y + Math.floor(i / 5) * k + b) * W + x + n * 6 * k + (i % 5) * k + a) * 3);
+  }));
+};
+let line = 0;
+rows.forEach((frames, n) => {
+  frames.forEach((f, i) => {
+    const [x, y] = [(i % cols) * cell + 3, (line + Math.floor(i / cols)) * (high + foot)];
+    for (let r = 0; r < high; r++) f.copy(page, ((y + r) * W + x) * 3, r * (cell - 6) * 3, (r + 1) * (cell - 6) * 3);
+    if (films.length > 1) write(`#${n + 1}`, x + 2, y + high + 5, 2, [255, 200, 60]);
+    write(`${(from + i / per).toFixed(per > 2 ? 2 : 1)}s`, x + (films.length > 1 ? 44 : 2), y + high + 5, 2, [255, 255, 255]);
   });
-}
-const files = readdirSync(out).filter((n) => /^f-\d+\.jpg$/.test(n)).sort();
-const [cols, rows, cell] = (process.env.GRID ?? (wide ? "3,4,620" : "7,2,270")).split(",").map(Number);
-const list = files.map((n) => path.join(out, n));
-for (let i = 0; i * cols * rows < list.length; i++) {
-  const some = list.slice(i * cols * rows, (i + 1) * cols * rows);
-  const args = some.flatMap((n) => ["-i", n]);
-  const chain = some.map((_, k) => `[${k}]scale=${cell - 6}:-2,setsar=1,pad=iw+6:ih+6:3:3:0x333333[v${k}]`).join(";");
-  const layout = some.map((_, k) => `${k % cols ? Array(k % cols).fill("w0").join("+") : "0"}_${k >= cols ? Array(Math.floor(k / cols)).fill("h0").join("+") : "0"}`).join("|");
-  execFileSync("ffmpeg", ["-v", "error", "-y", ...args, "-filter_complex", some.length > 1 ? `${chain};${some.map((_, k) => `[v${k}]`).join("")}xstack=inputs=${some.length}:layout=${layout}:fill=black` : chain.replace("[v0]", ""), "-q:v", "3", path.join(out, `sheet-${i + 1}.jpg`)]);
-}
-for (const n of list) rmSync(n);
-console.log(`${files.length} frames, ${Math.ceil(files.length / (cols * rows))} sheets in ${out}`);
+  line += Math.ceil(frames.length / cols);
+});
+execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", `${W}x${H}`, "-i", "-", "-q:v", "2", out], { input: page, maxBuffer: 1 << 30 });
+console.log(`${path.basename(out)}: ${W}x${H}, ${films.length} films, ${rows.reduce((a, r) => a + r.length, 0)} frames`);

@@ -31,6 +31,7 @@
     "prep": "node scripts/prep.mjs",
     "stills": "node scripts/stills.mjs",
     "read": "node scripts/read.mjs",
+    "pace": "node scripts/pace.mjs",
     "sheet": "node scripts/sheet.mjs",
     "render": "node scripts/render.mjs",
     "lint": "eslint src && tsc"
