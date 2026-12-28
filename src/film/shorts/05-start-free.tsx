@@ -1,6 +1,5 @@
 import { f, lilac, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { stageOf, type StagePlan } from "../brand/stage";
 import { Panel, Tag } from "../brand/ui";
 import { decay } from "../kit/ease";
@@ -71,6 +70,7 @@ export const prices = stageOf({ ...list, things: Object.fromEntries(Object.entri
 
 export const short05 = shortOf({
   id: "short-05-start-free",
+  theme: "kingdom",
   hook: ["What does", "a store cost?"],
   open: openingOf({
     window: [[0, { x: 506, y: 1164, rz: -1.5 }]],
@@ -82,11 +82,10 @@ export const short05 = shortOf({
     {
       id: "plans",
       ...plans,
-      long: 34,
+      long: 33,
       way: { kind: "whip", dir: 1 },
       says: [{ rows: ["Start for $0.", "Pay per sale."] }, { rows: ["Bigger plan,", "smaller fee."], sub: "Plus Stripe's fees.", at: T.more }],
     },
   ],
-  setup: { ...SETUPS[2], way: { kind: "crane", dir: 1 } },
   out: { kind: "whip", dir: 1 },
 });

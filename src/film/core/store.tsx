@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { createContext, memo, useMemo } from "react";
 import { renderStorefront } from "@/components/storefront/StorefrontView";
 import StorefrontMotd from "@/components/storefront/StorefrontMotd";
 import { showcaseSample } from "@/lib/showcase-sample";
@@ -13,11 +13,15 @@ type Look = { css: string; className: string; attributes: Record<string, string>
 const looks = new Map<string, Look>();
 
 // The live site's own look of a published theme, with its rules kept to one store so two themes can share a frame.
-const lookOf = (id: string, palette?: string): Look => {
-  const key = `${id}-${palette ?? "default"}`;
+// `front` keeps the products in a plain grid on the first page, also in a theme that opens with its categories or a large first product.
+type Definition = { layout: { navigation: object; products: object } };
+const lookOf = (id: string, palette?: string, front = false): Look => {
+  const key = `${id}-${palette ?? "default"}${front ? "-front" : ""}`;
   const known = looks.get(key);
   if (known) return known;
-  const theme = applyPalette(themeFromData({ schemaVersion: 2, definition: (themes as Record<string, unknown>)[id] }), palette ?? null);
+  const own = (themes as unknown as Record<string, Definition>)[id];
+  const definition = front ? { ...own, layout: { ...own.layout, navigation: { ...own.layout.navigation, style: "pills" }, products: { ...own.layout.products, layout: "grid" } } } : own;
+  const theme = applyPalette(themeFromData({ schemaVersion: 2, definition }), palette ?? null);
   const look = storefrontLook(theme) as Look;
   const css = toContainer(look.css);
   // Named animations stay outside @scope, where they are allowed.
@@ -28,9 +32,14 @@ const lookOf = (id: string, palette?: string): Look => {
   return scoped;
 };
 
+// The theme every store of a film wears, and the colours that belong to it.
+export const Theme = createContext("aurora");
+export const coloursOf = (id: string) => (themes as unknown as Record<string, { tokens: { colors: Record<"bg" | "card" | "accent" | "accent2", string> } }>)[id].tokens.colors;
+
 export type StoreProps = {
   theme: string;
   palette?: string;
+  front?: boolean;
   locale?: string;
   // Language of the storefront itself, for one the demo catalog is not translated to.
   language?: string;
@@ -50,11 +59,11 @@ const NONE: NonNullable<StoreProps["hide"]> = [];
 // The film calls two of the demo buyers by names that belong to nobody well known.
 const FILM_NAMES: Record<string, string> = { Notch: "Kai", Jeb_: "Zuri" };
 
-export const Storefront: React.FC<StoreProps> = memo(({ theme, palette, locale = "en", language, name, logo, hide = NONE, products, categories, widgets, buyers }) => {
-  const look = lookOf(theme, palette);
+export const Storefront: React.FC<StoreProps> = memo(({ theme, palette, front, locale = "en", language, name, logo, hide = NONE, products, categories, widgets, buyers }) => {
+  const look = lookOf(theme, palette, front);
   const sample = useMemo(() => showcaseSample(locale), [locale]);
   return (
-    <div className={`store-${theme}-${palette ?? "default"}`}>
+    <div className={`store-${theme}-${palette ?? "default"}${front ? "-front" : ""}`}>
       {renderStorefront({
         look: widgets ? { ...look, sections: placeWidgetSections(look.sections, { goal: Boolean(widgets.goal), recent: Boolean(widgets.recent) }) } : look,
         shop: { ...sample.shop, locale: language ?? sample.shop.locale, name: name ?? sample.shop.name, logo: asset(logo ?? sample.shop.logo) },

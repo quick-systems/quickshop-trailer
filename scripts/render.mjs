@@ -10,14 +10,18 @@ import { once } from "events";
 import { existsSync, mkdirSync, writeFileSync } from "fs";
 import path from "path";
 import { CHROME, momentsOf, probe } from "./probe.mjs";
-import { mixdown, SONG } from "./sound/mix.mjs";
+import { mixdown } from "./sound/mix.mjs";
+import { playsOf, TRACKS } from "./music.mjs";
 import { webpackFilm } from "./webpack-film.cjs";
 
 const args = process.argv.slice(2);
 const ids = args.filter((a) => !a.startsWith("--"));
 const song = !args.includes("--no-music");
-if (song && !existsSync(SONG)) {
-  console.error(`The music is not part of this repository. Render with --no-music, or put your own copy at "${SONG}".`);
+// Without ids every film is rendered, so every piece is needed.
+const needed = ids.length ? ids.map((id) => TRACKS[playsOf(id)[0]]) : Object.values(TRACKS);
+const missing = song ? [...new Set(needed)].filter((t) => !existsSync(t.file)) : [];
+if (missing.length) {
+  console.error(["The music is not part of this repository. Render with --no-music, or get:", ...missing.map((t) => `  "${t.title}" by ${t.author} from ${t.source} as ${t.file}`)].join("\n"));
   process.exit(1);
 }
 const preview = args.includes("--preview");

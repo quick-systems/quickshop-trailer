@@ -1,6 +1,5 @@
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { stageOf } from "../brand/stage";
 import { Command, GREEN, Mark, Paid, Panel, Tick } from "../brand/ui";
 import { decay, pop } from "../kit/ease";
@@ -52,6 +51,7 @@ export const network = stageOf({
 
 export const short10 = shortOf({
   id: "short-10-network",
+  theme: "grove",
   hook: ["One store for", "your network."],
   open: openingOf({
     window: [[0, { x: 506, y: 1164, rx: -5 }]],
@@ -67,11 +67,10 @@ export const short10 = shortOf({
     {
       id: "three servers",
       ...network,
-      long: 38,
+      long: 37,
       way: { kind: "crane", dir: 1 },
       says: [{ rows: ["Steve buys", "on SkyBlock."] }, { rows: ["It runs only", "on SkyBlock."], at: T.fly }, { rows: ["The plugin goes", "on every server."], sub: "Several servers need Pro or Network.", at: T.jar }],
     },
   ],
-  setup: { ...SETUPS[3], way: { kind: "whip", dir: 1 } },
   out: { kind: "whip", dir: 1 },
 });

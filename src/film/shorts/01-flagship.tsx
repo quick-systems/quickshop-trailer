@@ -1,6 +1,6 @@
 import { shortOf, f } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
+import { setup } from "../brand/setup";
 import { Checkout } from "../brand/shop";
 import { stageOf } from "../brand/stage";
 import { Account, Says, Tag } from "../brand/ui";
@@ -55,17 +55,18 @@ export const store = openingOf({
 
 export const short01 = shortOf({
   id: "short-01-flagship",
+  theme: "daylight",
   hook: ["Sell ranks", "on your server."],
   open: store,
   body: [
     {
       id: "one sale",
       ...chain,
-      long: 30,
+      long: 32,
       way: { kind: "through", spot: { x: 700, y: 1350 }, solid: true },
       says: [{ rows: ["Steve buys", "MVP."] }, { rows: ["Delivered", "in game."], at: T.game }, { rows: ["Paid to", "your Stripe."], at: T.till }],
     },
   ],
-  setup: { ...SETUPS[1], way: { kind: "whip", dir: 1 } },
+  setup: { ...setup, way: { kind: "whip", dir: 1 } },
   out: { kind: "back", spot: { x: 506, y: 1040 } },
 });

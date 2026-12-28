@@ -12,6 +12,8 @@ const args = process.argv.slice(2);
 const ids = args.filter((a) => !a.startsWith("--"));
 const SMALLEST = 28;
 // How far a text may move from one frame to the next, in px: a headline not at all, a page in the room as far as the slow camera carries it.
+// The end card of a short stands six seconds, however much is on it.
+const CARD = 5.9;
 const STILL = { headline: 0.05, line: 0.05, ui: 0.5 };
 const wordsIn = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
@@ -70,7 +72,8 @@ for (const composition of all.filter((c) => c.durationInFrames > 1 && (!ids.leng
     // New words come one after the other: what counts is the fullest frame.
     let together = 0;
     for (let f = r.from; f <= r.to; f++) together = Math.max(together, count_(best.filter((b) => b.from <= f && b.to >= f && (b === r || !readBy(b, r.from)))));
-    const need = 1 + 0.3 * together;
+    const card = id.startsWith("short-") && r.to === count - 1;
+    const need = card ? CARD : 1 + 0.3 * together;
     const has = (r.to - r.from + 1) / fps;
     const fault = [has < need && "SHORT", r.px < SMALLEST && "SMALL", r.cut && "CUT"].filter(Boolean).join(" ");
     return { from: (r.from / fps).toFixed(2), kind: r.kind, text: r.text, words: wordsIn(r.text), together, need: need.toFixed(2), has: has.toFixed(2), px: Math.round(r.px), fault };

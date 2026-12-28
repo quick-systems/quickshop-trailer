@@ -1,7 +1,6 @@
 import type { Product } from "../core/store";
 import { f, shortOf } from "../brand/kit";
 import { openingOf, ranks } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { stageOf } from "../brand/stage";
 import { Command, Paid, Panel, Tag } from "../brand/ui";
 import { decay, go, SETTLE } from "../kit/ease";
@@ -55,6 +54,7 @@ const vip = (list: Product[]) => ranks(list).map((p, i, all) => (i === 0 ? all[1
 
 export const short16 = shortOf({
   id: "short-16-thirty-days",
+  theme: "blocky",
   hook: ["Sell VIP", "for 30 days."],
   open: openingOf({
     products: vip,
@@ -69,11 +69,10 @@ export const short16 = shortOf({
     {
       id: "thirty days",
       ...month,
-      long: 38,
+      long: 37,
       way: { kind: "crane", dir: 1 },
       says: [{ rows: ["Set the command", "once."], sub: "Needs LuckPerms." }, { rows: ["Steve", "buys VIP."], sub: "The plugin runs the command.", at: T.buy - 0.4 }, { rows: ["30 days later", "it is gone."], at: T.over - 0.2 }],
     },
   ],
-  setup: { ...SETUPS[3], way: { kind: "whip", dir: 1 } },
   out: { kind: "crane", dir: 1 },
 });

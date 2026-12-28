@@ -1,6 +1,6 @@
 # Posting plan
 
-The trailer first, then sixteen shorts of 33 to 41 seconds, one every 2 to 3 days,
+The trailer first, then sixteen shorts of 22 to 39 seconds, one every 2 to 3 days,
 on TikTok, Instagram Reels and YouTube Shorts. At that pace they last about six
 weeks.
 
@@ -13,32 +13,41 @@ weeks.
 - Every caption starts by saying what quickshop is. Keep that sentence first.
 
 The films that explain the store come first: what it does, how to set it up, where
-the money goes and what it costs. The extras follow. No two neighbours start at the
-same place in the song, so keep the order.
+the money goes and what it costs. The extras follow. Neighbours show the store in
+another theme and play another piece of music, so keep the order.
 
-| # | File | Length | Topic |
-|---|---|---|---|
-| 1 | `main-9x16` | 68.6 s | the whole story |
-| 2 | `short-01-flagship` | 34.3 s | the short version |
-| 3 | `short-02-by-hand` | 36.0 s | delivery |
-| 4 | `short-06-four-steps` | 39.4 s | setup |
-| 5 | `short-04-payouts` | 36.0 s | money |
-| 6 | `short-05-start-free` | 36.0 s | pricing |
-| 7 | `short-03-switch` | 41.1 s | moving over |
-| 8 | `short-07-order-waits` | 32.6 s | restarts |
-| 9 | `short-08-username` | 32.6 s | checkout |
-| 10 | `short-10-network` | 37.7 s | networks |
-| 11 | `short-15-refund` | 41.1 s | support |
-| 12 | `short-16-thirty-days` | 37.7 s | temporary ranks |
-| 13 | `short-09-themes` | 32.6 s | design |
-| 14 | `short-11-payments` | 34.3 s | payments |
-| 15 | `short-12-supporters` | 34.3 s | community |
-| 16 | `short-13-weekend-sale` | 41.1 s | sales |
-| 17 | `short-14-reward` | 39.4 s | promo codes |
+| # | File | Length | Topic | Theme | Music |
+|---|---|---|---|---|---|
+| 1 | `main-9x16` | 68.6 s | the whole story | aurora | Manuela |
+| 2 | `short-01-flagship` | 34.3 s | the short version | daylight | Snapshots |
+| 3 | `short-02-by-hand` | 25.7 s | delivery | neon | Manuela |
+| 4 | `short-06-four-steps` | 39.4 s | setup | concrete | Snapshots |
+| 5 | `short-04-payouts` | 25.7 s | money | holo | Manuela |
+| 6 | `short-05-start-free` | 25.7 s | pricing | kingdom | Snapshots |
+| 7 | `short-03-switch` | 30.9 s | moving over | cyber | Manuela |
+| 8 | `short-07-order-waits` | 22.3 s | restarts | confetti | Snapshots |
+| 9 | `short-08-username` | 22.3 s | checkout | midnight | Manuela |
+| 10 | `short-10-network` | 27.4 s | networks | grove | Snapshots |
+| 11 | `short-15-refund` | 30.9 s | support | raster | Manuela |
+| 12 | `short-16-thirty-days` | 27.4 s | temporary ranks | blocky | Snapshots |
+| 13 | `short-09-themes` | 22.3 s | design | sakura, then five more | Manuela |
+| 14 | `short-11-payments` | 24.0 s | payments | deco | Snapshots |
+| 15 | `short-12-supporters` | 24.0 s | community | lagoon | Manuela |
+| 16 | `short-13-weekend-sale` | 30.9 s | sales | contour | Snapshots |
+| 17 | `short-14-reward` | 29.1 s | promo codes | fjord | Manuela |
 
-The mixes contain "Loyal" by ODESZA. It is not licensed for ads, and a business
-account can be muted for it. If you have no licence, post a render made with
-`--no-music` and add a song the app offers to your account type.
+## Music
+
+| Track | Author | Page | License | Films |
+|---|---|---|---|---|
+| Snapshots | Ahjay Stelino | [mixkit.co](https://mixkit.co/free-stock-music/snapshots-90/) | [Mixkit Stock Music Free License](https://mixkit.co/license/#musicFree) | shorts 01, 05, 06, 07, 10, 11, 13, 16 |
+| Manuela | Eugenio Mininni | [mixkit.co](https://mixkit.co/free-stock-music/manuela-626/) | [Mixkit Stock Music Free License](https://mixkit.co/license/#musicFree) | `main-9x16`, `main-16x9`, shorts 02, 03, 04, 08, 09, 12, 14, 15 |
+
+The license was read on 28 December 2026. It allows social media posts and online
+ads, also commercial ones, on any platform and without credit. It does not allow TV
+or radio, CDs, DVDs or video games, and the tracks may not be registered with a
+rights management service. If a platform claims a film, send the claim to
+team@mixkit.co.
 
 ## 1. main-9x16
 
@@ -70,7 +79,7 @@ own Stripe account. The Free plan takes 5% per sale, plus Stripe's fees.
 
 ## 3. short-02-by-hand
 
-**File:** `out/final/short-02-by-hand.mp4`, 36.0 s
+**File:** `out/final/short-02-by-hand.mp4`, 25.7 s
 
 **First line:** "I paid for MVP. Where is my rank?"
 
@@ -98,7 +107,7 @@ Java servers: Spigot, Paper, Folia and Velocity.
 
 ## 5. short-04-payouts
 
-**File:** `out/final/short-04-payouts.mp4`, 36.0 s
+**File:** `out/final/short-04-payouts.mp4`, 25.7 s
 
 **First line:** A player pays $9.99. How much do you get?
 
@@ -112,7 +121,7 @@ fee. You are the seller: disputes and taxes are yours.
 
 ## 6. short-05-start-free
 
-**File:** `out/final/short-05-start-free.mp4`, 36.0 s
+**File:** `out/final/short-05-start-free.mp4`, 25.7 s
 
 **First line:** What does a store for your server cost?
 
@@ -126,7 +135,7 @@ Network is $29 a month and 0%. Stripe's fees come on top.
 
 ## 7. short-03-switch
 
-**File:** `out/final/short-03-switch.mp4`, 41.1 s
+**File:** `out/final/short-03-switch.mp4`, 30.9 s
 
 **First line:** Already selling on Tebex or CraftingStore?
 
@@ -141,7 +150,7 @@ your own Stripe, and you handle disputes and taxes.
 
 ## 8. short-07-order-waits
 
-**File:** `out/final/short-07-order-waits.mp4`, 32.6 s
+**File:** `out/final/short-07-order-waits.mp4`, 22.3 s
 
 **First line:** Someone pays while your server restarts. What happens to the order?
 
@@ -155,7 +164,7 @@ it once.
 
 ## 9. short-08-username
 
-**File:** `out/final/short-08-username.mp4`, 32.6 s
+**File:** `out/final/short-08-username.mp4`, 22.3 s
 
 **First line:** Your players do not need an account to buy a rank.
 
@@ -168,7 +177,7 @@ Java Edition username and pay, and the rank goes to that name in game.
 
 ## 10. short-10-network
 
-**File:** `out/final/short-10-network.mp4`, 37.7 s
+**File:** `out/final/short-10-network.mp4`, 27.4 s
 
 **First line:** Lobby, SkyBlock, BedWars. One store.
 
@@ -182,7 +191,7 @@ server, and more than one server needs the Pro or Network plan.
 
 ## 11. short-15-refund
 
-**File:** `out/final/short-15-refund.mp4`, 41.1 s
+**File:** `out/final/short-15-refund.mp4`, 30.9 s
 
 **First line:** A player bought the wrong rank. Now what?
 
@@ -197,7 +206,7 @@ you remove it.
 
 ## 12. short-16-thirty-days
 
-**File:** `out/final/short-16-thirty-days.mp4`, 37.7 s
+**File:** `out/final/short-16-thirty-days.mp4`, 27.4 s
 
 **First line:** Sell VIP for 30 days and never remember to take it back.
 
@@ -211,7 +220,7 @@ days.
 
 ## 13. short-09-themes
 
-**File:** `out/final/short-09-themes.mp4`, 32.6 s
+**File:** `out/final/short-09-themes.mp4`, 22.3 s
 
 **First line:** One store, 23 looks.
 
@@ -225,7 +234,7 @@ free, the premium ones need the Pro plan.
 
 ## 14. short-11-payments
 
-**File:** `out/final/short-11-payments.mp4`, 34.3 s
+**File:** `out/final/short-11-payments.mp4`, 24.0 s
 
 **First line:** Not every player has a credit card.
 
@@ -240,7 +249,7 @@ of the buyer.
 
 ## 15. short-12-supporters
 
-**File:** `out/final/short-12-supporters.mp4`, 34.3 s
+**File:** `out/final/short-12-supporters.mp4`, 24.0 s
 
 **First line:** Who supports your server the most?
 
@@ -253,7 +262,7 @@ keeps a list of the top buyers, and every order counts.
 
 ## 16. short-13-weekend-sale
 
-**File:** `out/final/short-13-weekend-sale.mp4`, 41.1 s
+**File:** `out/final/short-13-weekend-sale.mp4`, 30.9 s
 
 **First line:** Run a weekend sale without touching a price twice.
 
@@ -267,7 +276,7 @@ Scheduled sales need the Pro or Network plan.
 
 ## 17. short-14-reward
 
-**File:** `out/final/short-14-reward.mp4`, 39.4 s
+**File:** `out/final/short-14-reward.mp4`, 29.1 s
 
 **First line:** Give your players 20% off with one code.
 

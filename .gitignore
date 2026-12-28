@@ -5,7 +5,6 @@ dist
 .env.*
 
 # The music is licensed by its owners and is not published with this code
-public/ODESZA - Loyal.mp3
 *.mp3
 
 # Rendered videos and the sound mixes that belong to them

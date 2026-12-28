@@ -1,53 +1,32 @@
 // Turns a film's cue sheet and its measured motion into sound: music edit, effects, reverbs, ducking and the master.
 import { execFileSync, spawnSync } from "child_process";
-import { readFileSync, rmSync } from "fs";
+import { rmSync } from "fs";
 import { clamp, convolve, db, decode, dice, RATE, room, wav } from "./dsp.mjs";
 import { voice } from "./voices.mjs";
+import { BPM, playsOf, TRACKS } from "../music.mjs";
 
 const FPS = 30;
-// The song is not part of the repository.
-export const SONG = "public/ODESZA - Loyal.mp3";
-// The beat grid and what each film plays of the song: one run of it, [from, to) in track beats. Beat 0 is the first drop.
-const map = JSON.parse(readFileSync("src/film/beats.json", "utf8"));
-const BEAT = 60 / map.bpm;
-const DROP = map.drop;
 const MUSIC = 0.62;
 // How far the music steps back for a sound at the most, in dB.
 const DUCK = 2;
-// The master gain each film ends up with when the song is in the mix. Without the song the effects get the same one, so they are as loud as in the full film.
-const GAIN = {
-  "main-16x9": -4.2,
-  "main-9x16": -4.2,
-  "short-01-flagship": -3.7,
-  "short-02-by-hand": -4.3,
-  "short-03-switch": -4.7,
-  "short-04-payouts": -3.6,
-  "short-05-start-free": -4.2,
-  "short-06-four-steps": -4.7,
-  "short-07-order-waits": -4.6,
-  "short-08-username": -3.5,
-  "short-09-themes": -4.3,
-  "short-10-network": -4.3,
-  "short-11-payments": -4.8,
-  "short-12-supporters": -4,
-  "short-13-weekend-sale": -3.6,
-  "short-14-reward": -4.7,
-  "short-15-refund": -3.4,
-  "short-16-thirty-days": -4.1,
-};
+// The master gain a film ends up with when the song is in the mix, within 0.1 dB of each other because every piece starts from the same level. Without the song the effects get the same one, so they are as loud as in the full film.
+const GAIN = -3.8;
 
 export const samplesIn = (frames) => Math.round((frames * RATE) / FPS);
 
-// One run of the song without a cut. The end of a long film fades with its last phrase, a short one with its last beats.
+// One run of a piece of music without a cut, from beat `from` on, brought to the tempo of the films. The end of a long film fades with its last phrase, a short one with its last beats.
 const music = (id, total) => {
+  const [name, from] = playsOf(id);
+  const { file, bpm, first, beats } = TRACKS[name];
   const long = id.startsWith("main");
-  const pieces = map.edits[long ? "main" : id];
-  if (pieces?.length !== 1) throw new Error(`${id} has ${pieces?.length ?? 0} pieces of music, it has to be one`);
-  const [[a, b]] = pieces;
-  if (Math.abs((b - a) * BEAT * RATE - total) > RATE / FPS) throw new Error(`${id} is ${(total / RATE).toFixed(2)} s long, its music ${((b - a) * BEAT).toFixed(2)} s`);
-  const source = Math.round((DROP + a * BEAT) * RATE);
+  const source = Math.round(((first * bpm) / BPM + (from * 60) / BPM) * RATE);
   const fade = (long ? 1.5 : 0.9) * RATE;
-  return decode(SONG).map((side) => Float32Array.from({ length: total }, (_, n) => (side[source + n] ?? 0) * MUSIC * Math.sin((clamp(n / (0.012 * RATE)) * Math.PI) / 2) * Math.sin((clamp((total - n) / fade) * Math.PI) / 2)));
+  const sides = decode(file, bpm === BPM ? "anull" : `aresample=${RATE},asetrate=${Math.round((RATE * BPM) / bpm)},aresample=${RATE}`);
+  if (source < 0 || from + (total / RATE) * (BPM / 60) > beats + 0.1) throw new Error(`${id} plays more of ${name} than there is`);
+  // Every piece is mastered at a level of its own. The part that is played counts, and the effects are weighed against the same level in every film.
+  const { lufs } = loudness(file, ["-ss", String(((source / RATE) * BPM) / bpm), "-t", String(total / RATE)]);
+  const level = MUSIC * db(-6 - lufs);
+  return sides.map((side) => Float32Array.from({ length: total }, (_, n) => side[source + n] * level * Math.sin((clamp(n / (0.012 * RATE)) * Math.PI) / 2) * Math.sin((clamp((total - n) / fade) * Math.PI) / 2)));
 };
 
 export const effects = (cues, count) => {
@@ -106,13 +85,13 @@ const duckOf = (cues, total) => {
   return down;
 };
 
-const loudness = (file) => {
-  const log = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", file, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr;
+const loudness = (file, part = []) => {
+  const log = spawnSync("ffmpeg", ["-hide_banner", "-nostats", ...part, "-i", file, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr;
   const last = log.slice(log.lastIndexOf("Summary:"));
   return { lufs: Number(/I:\s+(-?[\d.]+)/.exec(last)[1]), peak: Number(/Peak:\s+(-?[\d.]+)/.exec(last)[1]) };
 };
 // One gain and one true peak limiter for the whole mix. The effects alone go through the same two, so they sound as they do in the film.
-const CEILING = db(-1.8);
+const CEILING = db(-2.4);
 const master = (from, to, volume) => execFileSync("ffmpeg", ["-v", "error", "-y", "-i", from, "-af", `volume=${volume}dB,aresample=192000,alimiter=limit=${CEILING}:level=false:attack=3:release=80,aresample=48000`, "-c:a", "pcm_f32le", to]);
 
 // Writes public/sound/<id>.wav and <id>-sfx.wav, or the effects alone when `song` is false.
@@ -123,7 +102,7 @@ export const mixdown = ({ id, cues, count, song: withSong = true }) => {
   const raw = `public/sound/.${id}.wav`;
   if (!withSong) {
     wav(raw, ...fx.out);
-    master(raw, alone, GAIN[id] ?? -4.2);
+    master(raw, alone, GAIN);
     rmSync(raw);
     return { sheet: fx.sheet, alone: { file: alone, ...loudness(alone) } };
   }

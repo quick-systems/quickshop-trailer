@@ -1,6 +1,5 @@
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { stageOf } from "../brand/stage";
 import { Paid, Says, Tag } from "../brand/ui";
 import { decay, go } from "../kit/ease";
@@ -43,6 +42,7 @@ const wait = stageOf({
 
 export const short07 = shortOf({
   id: "short-07-order-waits",
+  theme: "confetti",
   hook: ["Server restarting?", "The order waits."],
   size: 100,
   open: openingOf({
@@ -56,11 +56,10 @@ export const short07 = shortOf({
     {
       id: "waiting",
       ...wait,
-      long: 26,
+      long: 25,
       way: { kind: "crane", dir: 1 },
       says: [{ rows: ["Paid while the", "server is off."] }, { rows: ["Server is back.", "Delivered once."], at: T.up }],
     },
   ],
-  setup: { ...SETUPS[3], way: { kind: "whip", dir: 1 } },
   out: { kind: "crane", dir: 1 },
 });

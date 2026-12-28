@@ -1,6 +1,5 @@
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { Checkout } from "../brand/shop";
 import { stageOf } from "../brand/stage";
 import { Tag } from "../brand/ui";
@@ -45,6 +44,7 @@ const name = stageOf({
 
 export const short08 = shortOf({
   id: "short-08-username",
+  theme: "midnight",
   hook: ["Players need", "only a username."],
   open: openingOf({
     players: { one: "Alex", two: "Steve", three: "Kai" },
@@ -59,11 +59,10 @@ export const short08 = shortOf({
     {
       id: "the name",
       ...name,
-      long: 26,
+      long: 25,
       way: { kind: "through", spot: { x: 700, y: 1350 }, solid: true },
       says: [{ rows: ["No account.", "Just a name."], sub: "Java Edition names." }, { rows: ["The rank goes", "to that name."], at: T.row - 0.4 }],
     },
   ],
-  setup: { ...SETUPS[1], way: { kind: "whip", dir: 1 } },
   out: { kind: "fall" },
 });

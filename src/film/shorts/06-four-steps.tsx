@@ -71,6 +71,7 @@ export const steps = stageOf({
 
 export const short06 = shortOf({
   id: "short-06-four-steps",
+  theme: "concrete",
   hook: ["Open your store", "in four steps."],
   open: openingOf({
     window: [[0, { x: 506, y: 1164, ry: -4 }]],
@@ -88,7 +89,7 @@ export const short06 = shortOf({
     {
       id: "four steps",
       ...steps,
-      long: 63,
+      long: 65,
       way: { kind: "through", spot: { x: 700, y: 1350 }, solid: true },
       says: [
         { rows: ["1. Create", "the store."] },

@@ -1,6 +1,5 @@
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { Checkout } from "../brand/shop";
 import { stageOf } from "../brand/stage";
 import { Button, Field, Mono, Panel, Tag } from "../brand/ui";
@@ -8,7 +7,7 @@ import { clamp01, decay, typed } from "../kit/ease";
 
 // The owner makes a code with its limit and its last day, and it goes over as a ticket into the cart of a player, where the total falls.
 const CODE = "SPRING20";
-const T = { code: 0.5, off: 0.9, max: 1.1, ends: 1.3, add: 12.4, cart: 14.8, type: 15, apply: 16.2, get: 28.4 };
+const T = { code: 0.5, off: 0.9, max: 1.1, ends: 1.3, add: 12.4, cart: 14.45, type: 14.65, apply: 15.85, get: 28.05 };
 const Ticket: React.FC<{ size?: number }> = ({ size = 74 }) => (
   <Panel r={26} bg="linear-gradient(160deg, #8b3fe0, #5b1ba8)" hot={1}>
     <div style={{ position: "absolute", inset: 14, borderRadius: 16, border: "3px dashed rgba(255,255,255,.45)", display: "grid", placeItems: "center" }}><Mono size={size} style={{ fontWeight: 700 }}>{CODE}</Mono></div>
@@ -65,6 +64,7 @@ const reward = stageOf({
 
 export const short14 = shortOf({
   id: "short-14-reward",
+  theme: "fjord",
   hook: ["Give players", "a promo code."],
   open: openingOf({
     window: [[0, { x: 506, y: 1164, ry: 4 }]],
@@ -77,11 +77,10 @@ export const short14 = shortOf({
     {
       id: "the code",
       ...reward,
-      long: 42,
+      long: 41,
       way: { kind: "through", spot: { x: 700, y: 1350 }, solid: true },
       says: [{ rows: ["Create", "20% off."] }, { rows: ["Steve types it", "in the cart."], at: T.cart - 0.6 }, { rows: ["He pays $7.99", "and gets MVP."], sub: "The plugin runs the command.", at: T.get }],
     },
   ],
-  setup: { ...SETUPS[1], way: { kind: "whip", dir: 1 } },
   out: { kind: "whip", dir: 1 },
 });

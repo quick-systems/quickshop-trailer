@@ -4,6 +4,7 @@ import { sans } from "../core/fonts";
 import { ATTACK, clamp01, decay, go, mix, pop, RELEASE, SURGE } from "../kit/ease";
 import { beat } from "../kit/time";
 import type { Cue } from "../Sound";
+import { Theme } from "../core/store";
 import { AHEAD, Ahead, cardAt, goneBy, LAND, LEAVE, RUSH, usePlace, useT, Ways, type Way } from "./ways";
 
 // What is the same in every film: the dark ground with its light from above, the name at the top left, the headline, and the card at the end.
@@ -123,13 +124,13 @@ const Headline: React.FC<Say & { at?: number; out?: number }> = ({ rows, wide, s
 
 const VIOLET = "linear-gradient(180deg, #8b3fe0, #6420b8)";
 // The same last picture for every film. It arrives the way the last scene leaves. Once its words stand, only the light behind them moves.
-const EndCard: React.FC<{ way: Way }> = ({ way }) => {
+const EndCard: React.FC<{ way: Way; line: string }> = ({ way, line }) => {
   const t = useT();
   const { tall, W, H } = usePlace();
   const { kind, at, dir = 1 } = way;
   const first = cardAt(way);
   if (t < first) return null;
-  const S = tall ? { head: [612, 724], size: 112, sub: 862, pro: 930, button: 1040, url: 64, w: 820, h: 158, bio: 1232, legal: 1408 } : { head: [272, 386], size: 112, sub: 526, pro: 594, button: 700, url: 66, w: 840, h: 156, bio: 0, legal: 940 };
+  const S = tall ? { head: [612, 724], size: 112, sub: 862, more: 930, button: 1040, url: 64, w: 820, h: 158, bio: 1232, legal: 1408 } : { head: [272, 386], size: 112, sub: 526, more: 594, button: 700, url: 66, w: 840, h: 156, bio: 0, legal: 940 };
   const flies = kind === "whip" || kind === "crane" || kind === "through" || kind === "back";
   // Every row comes a little later than the one before it, and the one that leads is the one that has the shortest way.
   const come = (i: number): React.CSSProperties => {
@@ -163,7 +164,7 @@ const EndCard: React.FC<{ way: Way }> = ({ way }) => {
         </div>
       </div>
       <div data-word="" data-read="line" style={row(S.sub, 2, { fontSize: 52, fontWeight: 480, letterSpacing: "-0.022em", lineHeight: 1.3, color: "rgba(255,255,255,.9)" })}>Free plan: 5% + Stripe fees</div>
-      <div data-word="" data-read="line" style={row(S.pro, 2.4, { fontSize: 52, fontWeight: 480, letterSpacing: "-0.022em", lineHeight: 1.3, color: "rgba(255,255,255,.9)" })}>Pro: 1.5% + Stripe, $12/mo</div>
+      <div data-word="" data-read="line" style={row(S.more, 2.4, { fontSize: 52, fontWeight: 480, letterSpacing: "-0.022em", lineHeight: 1.3, color: "rgba(255,255,255,.9)" })}>{line}</div>
       <div style={{ position: "absolute", left: (W - S.w) / 2, top: S.button, width: S.w, height: S.h, ...(flies ? come(3) : press < 0.999 ? { opacity: clamp01(press * 3), transform: `scale(${(0.3 + 0.7 * press).toFixed(4)})` } : {}) }}>
         <div data-loose="" style={{ position: "absolute", inset: -210, borderRadius: 320, background: "radial-gradient(closest-side, rgba(168,85,247,.6), rgba(126,34,206,.25) 50%, transparent)", opacity: 0.4 + 0.14 * Math.sin((t - at) * 0.13) + 0.5 * lit }} />
         <div style={{ position: "absolute", inset: 0, borderRadius: 40, overflow: "hidden", background: VIOLET, boxShadow: "inset 0 2px 0 rgba(255,255,255,.3), inset 0 0 0 1.5px rgba(216,180,254,.28), 0 26px 80px -14px rgba(147,51,234,.85)" }}>
@@ -206,8 +207,8 @@ export type Part = {
 };
 // A room with the frames its light answers to and what is heard in it, all in its own time.
 export type Scene = Required<Pick<Part, "Act" | "hits" | "cues">>;
-type Plan = { id: string; parts: readonly Part[]; out: Omit<Way, "at">; phase?: number };
-export const longOf = ({ id, parts, end, last = END, out, phase = (Number(/\d+/.exec(id)?.[0] ?? 0) * 1.7) % 6.28 }: Plan & { end: number; last?: number }): Film => {
+type Plan = { id: string; parts: readonly Part[]; out: Omit<Way, "at">; phase?: number; theme?: string; line?: string };
+export const longOf = ({ id, parts, end, last = END, out, phase = (Number(/\d+/.exec(id)?.[0] ?? 0) * 1.7) % 6.28, theme = "aurora", line = "Pro: 1.5% + Stripe, $12/mo" }: Plan & { end: number; last?: number }): Film => {
   const stop = f(end);
   const spans = parts.map((part, i) => {
     const start = f(part.at);
@@ -222,7 +223,7 @@ export const longOf = ({ id, parts, end, last = END, out, phase = (Number(/\d+/.
   const View = () => {
     const t = useT();
     return (
-      <>
+      <Theme.Provider value={theme}>
         <Backdrop hits={hits} phase={phase} />
         {spans.map(({ part: { id: name, Act, says }, start, until, from, ways }) => {
           if (t < start - 12 || t > until + 16) return null;
@@ -246,8 +247,8 @@ export const longOf = ({ id, parts, end, last = END, out, phase = (Number(/\d+/.
           );
         })}
         <Brand way={way} />
-        <EndCard way={way} />
-      </>
+        <EndCard way={way} line={line} />
+      </Theme.Provider>
     );
   };
   return {
@@ -265,8 +266,10 @@ export const longOf = ({ id, parts, end, last = END, out, phase = (Number(/\d+/.
 // A short: what it is with the store on the frame, one feature as cause and effect, the way it is set up, and the card. Lengths are in beats.
 const OPEN = 12;
 const SETUP = 21;
-type Short = { id: string; hook: readonly string[]; size?: number; open: Scene; body: readonly (Scene & Pick<Part, "id" | "says"> & { long: number; from?: number; way: Omit<Way, "at"> })[]; setup?: Scene & { way: Omit<Way, "at"> }; out: Omit<Way, "at"> };
-export const shortOf = ({ id, hook, size, open, body, setup, out }: Short): Film => {
+// Six seconds of the card with its words standing, after it has come in.
+const HOLD = 15;
+type Short = { id: string; theme: string; hook: readonly string[]; size?: number; open: Scene; body: readonly (Scene & Pick<Part, "id" | "says"> & { long: number; from?: number; way: Omit<Way, "at"> })[]; setup?: Scene & { way: Omit<Way, "at"> }; out: Omit<Way, "at"> };
+export const shortOf = ({ id, theme, hook, size, open, body, setup, out }: Short): Film => {
   let at = OPEN;
   const parts: Part[] = [{ id: "the store", ...open, at: 0, says: [{ rows: hook, size, sub: "A web store for Minecraft servers." }] }];
   for (const { long, ...part } of body) {
@@ -277,6 +280,6 @@ export const shortOf = ({ id, hook, size, open, body, setup, out }: Short): Film
     parts.push({ id: "the setup", ...setup, at, says: [{ rows: ["Add the plugin.", "Connect Stripe."], sub: "Java: Spigot, Paper, Folia, Velocity" }] });
     at += SETUP;
   }
-  if ((at + CARD) % 4) throw new Error(`${id} is ${at + CARD} beats long, which is no whole number of bars`);
-  return longOf({ id, parts, end: at, out });
+  if ((at + HOLD) % 4) throw new Error(`${id} is ${at + HOLD} beats long, which is no whole number of bars`);
+  return longOf({ id, parts, end: at, last: f(HOLD), out, theme, line: "One plugin connects your server." });
 };

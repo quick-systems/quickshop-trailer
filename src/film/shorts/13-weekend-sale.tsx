@@ -1,7 +1,6 @@
 import type { Product } from "../core/store";
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { PRODUCT, ProductCard } from "../brand/shop";
 import { stageOf } from "../brand/stage";
 import { Field, Panel, Tag } from "../brand/ui";
@@ -66,6 +65,7 @@ const sale = stageOf({
 
 export const short13 = shortOf({
   id: "short-13-weekend-sale",
+  theme: "contour",
   hook: ["Run a weekend", "rank sale."],
   open: openingOf({
     window: [[0, { x: 506, y: 1164, rz: 1.5 }]],
@@ -77,11 +77,10 @@ export const short13 = shortOf({
     {
       id: "the sale",
       ...sale,
-      long: 46,
+      long: 45,
       way: { kind: "whip", dir: 1 },
       says: [{ rows: ["Set the dates", "once."] }, { rows: ["The price drops", "by itself."], at: T.drop - 0.6 }, { rows: ["Steve buys MVP", "for $6.99."], at: T.buy }, { rows: ["Later it", "returns."], sub: "Needs Pro or Network.", at: T.over }],
     },
   ],
-  setup: { ...SETUPS[3], way: { kind: "crane", dir: 1 } },
   out: { kind: "back", spot: { x: 506, y: 1040 } },
 });

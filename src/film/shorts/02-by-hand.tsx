@@ -1,6 +1,5 @@
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { stageOf } from "../brand/stage";
 import { Command, Paid, Tag } from "../brand/ui";
 import { decay, go } from "../kit/ease";
@@ -44,6 +43,7 @@ const night = stageOf({
 
 export const short02 = shortOf({
   id: "short-02-by-hand",
+  theme: "neon",
   hook: ["Still giving out", "ranks by hand?"],
   open: openingOf({
     window: [[0, { x: 506, y: 1164, ry: 8 }]],
@@ -57,11 +57,10 @@ export const short02 = shortOf({
     {
       id: "at night",
       ...night,
-      long: 34,
+      long: 33,
       way: { kind: "crane", dir: 1 },
       says: [{ rows: ["Paid at 02:14.", "No admin online."] }, { rows: ["The plugin runs", "the command."], at: T.run - 0.6 }, { rows: ["Works even if", "Steve is offline."], at: T.off }],
     },
   ],
-  setup: { ...SETUPS[2], way: { kind: "whip", dir: 1 } },
   out: { kind: "fall" },
 });

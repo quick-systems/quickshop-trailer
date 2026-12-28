@@ -1,13 +1,12 @@
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { Cursor } from "../brand/shop";
 import { stageOf } from "../brand/stage";
 import { Button, GREEN, Paid, Panel, Tag } from "../brand/ui";
 import { clamp01, decay, go, mix, SETTLE } from "../kit/ease";
 
 // The order as it is in the dashboard: one click, one question, and the money goes back the way it came. The rank stays where it is.
-const T = { click: 1.5, ask: 1.8, yes: 16.9, back: 18, stay: 35.5 };
+const T = { click: 1.5, ask: 1.8, yes: 16.9, back: 18, stay: 35.05 };
 const Icon: React.FC<{ size: number }> = ({ size }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.600} strokeLinecap="round" strokeLinejoin="round"><path d="M4 5v5.500h5.500" /><path d="M4.600 10.200A8.200 8.200 0 1 1 4 14.500" /></svg>
 );
@@ -66,6 +65,7 @@ const refund = stageOf({
 
 export const short15 = shortOf({
   id: "short-15-refund",
+  theme: "raster",
   hook: ["Wrong purchase?", "Refund it."],
   open: openingOf({
     window: [[0, { x: 506, y: 1164, rx: -7 }]],
@@ -78,11 +78,10 @@ export const short15 = shortOf({
     {
       id: "the refund",
       ...refund,
-      long: 46,
+      long: 45,
       way: { kind: "whip", dir: 1 },
-      says: [{ rows: ["Steve bought MVP.", "Refund it in one click."], size: 88 }, { rows: ["Steve gets", "$9.99 back."], sub: "Stripe keeps its processing fee.", at: T.back - 0.6 }, { rows: ["The rank stays", "until you remove it."], size: 94, at: T.stay }],
+      says: [{ rows: ["Steve bought MVP.", "Refund it in one click."], size: 88 }, { rows: ["Steve gets", "$9.99 back."], sub: "Stripe keeps its processing fee.", at: T.back - 0.6 }, { rows: ["The rank stays", "until you remove it."], size: 94, at: T.stay - 0.13 }],
     },
   ],
-  setup: { ...SETUPS[2], way: { kind: "crane", dir: 1 } },
   out: { kind: "fall" },
 });

@@ -1,7 +1,6 @@
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
 import { Receipt, RECEIPT } from "../brand/receipt";
-import { SETUPS } from "../brand/setup";
 import { stageOf } from "../brand/stage";
 import { Button, Panel, Tag } from "../brand/ui";
 import { clamp01, decay } from "../kit/ease";
@@ -45,6 +44,7 @@ export const sale = stageOf({
 
 export const short04 = shortOf({
   id: "short-04-payouts",
+  theme: "holo",
   hook: ["Where does", "the money go?"],
   open: openingOf({
     window: [[0, { x: 506, y: 1164, rx: -8 }]],
@@ -56,11 +56,10 @@ export const short04 = shortOf({
     {
       id: "the receipt",
       ...sale,
-      long: 34,
+      long: 33,
       way: { kind: "through", spot: { x: 700, y: 1350 }, solid: true },
-      says: [{ rows: ["Steve pays", "$9.99."] }, { rows: ["$9.49 goes to", "your Stripe."], sub: "Before Stripe's own fee.", at: T.fee - 0.7 }, { rows: ["You handle", "disputes and taxes."], size: 96, at: T.duty }],
+      says: [{ rows: ["Steve pays", "$9.99."] }, { rows: ["$9.49 goes to", "your Stripe."], sub: "Before Stripe's own fee.", at: T.fee - 0.7 }, { rows: ["You handle", "disputes and taxes."], size: 96, at: T.duty - 0.6 }],
     },
   ],
-  setup: { ...SETUPS[1], way: { kind: "whip", dir: -1 } },
   out: { kind: "crane", dir: 1 },
 });

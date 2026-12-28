@@ -2,7 +2,6 @@ import { FontAwesomeIcon } from "@/../node_modules/@fortawesome/react-fontawesom
 import { faApplePay, faCcMastercard, faCcVisa, faGooglePay, faIdeal } from "@/../node_modules/@fortawesome/free-brands-svg-icons";
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { stageOf } from "../brand/stage";
 import { Button, ItemArt, Panel, Tag, Tick } from "../brand/ui";
 import { clamp01, decay, go, mix, pop, SETTLE } from "../kit/ease";
@@ -76,6 +75,7 @@ const pay = stageOf({
 
 export const short11 = shortOf({
   id: "short-11-payments",
+  theme: "deco",
   hook: ["Let players pay", "their way."],
   open: openingOf({
     window: [[0, { x: 506, y: 1164, ry: -5 }]],
@@ -92,11 +92,10 @@ export const short11 = shortOf({
     {
       id: "the checkout",
       ...pay,
-      long: 30,
+      long: 29,
       way: { kind: "through", spot: { x: 700, y: 1350 }, solid: true },
       says: [{ rows: ["Steve picks", "how to pay."] }, { rows: ["Local methods", "work too."], sub: "Depends on your Stripe and country.", at: T.more }],
     },
   ],
-  setup: { ...SETUPS[1], way: { kind: "whip", dir: 1 } },
   out: { kind: "fall" },
 });

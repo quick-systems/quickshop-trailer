@@ -2,19 +2,20 @@
 
 The launch ads of [quickshop](https://github.com/quick-systems/quickshop), in
 code, made with [Remotion](https://remotion.dev): a main trailer of 69 seconds in
-16:9 and 9:16, and a library of sixteen vertical shorts of 33 to 41 seconds.
+16:9 and 9:16, and a library of sixteen vertical shorts of 22 to 39 seconds.
 
 quickshop is a web store for Minecraft servers, and every film says so in its first
 second. The trailer follows one purchase: the store, the four steps that open it,
 Steve who buys MVP for $9.99, the rank in the game, and the $9.49 that goes to the
 owner's Stripe account before Stripe's own fee. Every short has the same order: a
-hook over the real store, one feature from cause to result, how to connect the
-server and Stripe, and the end card with the price and the address.
+hook over the real store, one feature from cause to result, and the end card with
+the price and the address. Two of them also show how to connect the server and
+Stripe. Every short wears a free theme of its own from the first frame to the last.
 [POSTING.md](POSTING.md) has the order to post them in, with captions.
 
 The films are made to be understood without sound, the first time. Every text stands
-still for at least a second and 0.3 s for each word on the screen, and
-`npm run read` checks it.
+still for at least a second and 0.3 s for each word on the screen, the end card of a
+short for six seconds, and `npm run read` checks it.
 
 The storefront in the films is the real quickshop component, imported from the
 product repository and driven frame by frame; the forms and cards around it are
@@ -42,8 +43,9 @@ too, but its dashboard may look different from the released films.
 
 ## Render
 
-The music is **not included**. The films are cut to "Loyal" by ODESZA, which
-belongs to its owners and is not licensed for redistribution. Render without it:
+The music is **not included**. The films play two tracks from
+[Mixkit](https://mixkit.co/free-stock-music/), free for social media and online ads,
+but not for redistribution on their own. Render without them:
 
 ```bash
 npm run render -- --no-music                     # all films, effects only
@@ -56,15 +58,22 @@ The films land in `out/final/<id>-sfx-only.mp4`, their sound cue lists in
 `out/cues`. Every frame in motion is the mean of 8 to 16 pages, each filmed at
 several moments of its own, so a film takes minutes, not seconds.
 
-With your own licensed copy at `public/ODESZA - Loyal.mp3` (ignored by git),
-leave out `--no-music` to get the full mix as `out/final/<id>.mp4`. Every film gets
-one unbroken piece of the song, set in `scripts/beat-map.mjs`. A render stops if a
-film has more than one, or if the piece is not as long as the film.
+For the full mix, as `out/final/<id>.mp4`, download the two tracks, save them under
+these names (ignored by git) and leave out `--no-music`:
+
+| Track | Author | Save as |
+|---|---|---|
+| [Snapshots](https://mixkit.co/free-stock-music/snapshots-90/) | Ahjay Stelino | `public/music/snapshots.mp3` |
+| [Manuela](https://mixkit.co/free-stock-music/manuela-626/) | Eugenio Mininni | `public/music/manuela.mp3` |
+
+Their license is the [Mixkit Stock Music Free License](https://mixkit.co/license/#musicFree).
+Every film gets one unbroken piece, and its drop falls on the change to the second
+scene. `scripts/music.mjs` says which film plays what.
 
 | Film | Length | Format |
 |---|---|---|
 | `main-16x9`, `main-9x16` | 68.6 s | 16:9, 9:16 |
-| `short-01-flagship` to `short-16-thirty-days` | 32.6 to 41.1 s | 9:16 |
+| `short-01-flagship` to `short-16-thirty-days` | 22.3 to 39.4 s | 9:16 |
 
 ## Other commands
 
@@ -76,7 +85,6 @@ npm run read -- short-01-flagship     # every text with its words, the time it n
 npm run sheet -- short-01-flagship out/sheets/01   # two frames a second on contact sheets
 npm run stills -- short-01-flagship out/stills "0,90,180"   # single frames
 node scripts/motion.mjs out/final/short-01-flagship.mp4    # share of still frames, still runs, empty frames
-node scripts/beat-map.mjs                    # cut the song for the films again
 node scripts/plates.mjs                      # take the pictures of the themes again
 node scripts/outlines.mjs                    # write the letter outlines for solid type again
 ```
@@ -92,7 +100,7 @@ src/film/kit/      timing, easing and motion blur
 src/film/parts/    the demo store and its pictures
 src/film/core/     the storefront of quickshop, fonts and pictures
 src/film/shims/    what the storefront needs outside of the website
-scripts/           render, motion blur, sound effects and mix, checks
+scripts/           render, motion blur, music, sound effects and mix, checks
 ```
 
 ## License

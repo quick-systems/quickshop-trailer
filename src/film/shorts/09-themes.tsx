@@ -1,7 +1,6 @@
 import { Img, staticFile } from "remotion";
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { BAR, Browser } from "../brand/shop";
 import { stageOf, type Thing } from "../brand/stage";
 import { Tag } from "../brand/ui";
@@ -10,7 +9,7 @@ import themes from "../generated/themes.json";
 
 // One store at one address puts on another look with every beat, an edge of light running over it. Then it is one window among all of them.
 const ALL = Object.keys(themes);
-const WORN = ["aurora", "neon", "blocky", "daylight", "cyber", "realm"] as const;
+const WORN = ["sakura", "neon", "blocky", "daylight", "cyber", "realm"] as const;
 const T = { looks: [1.4, 3.4, 5.4, 7.4, 9.4], wall: 12.6 };
 const W = 868;
 const H = 860;
@@ -38,17 +37,19 @@ const wall = Object.fromEntries(
     return [`t ${name}`, { keys: [[0, { x, y: 1090 + (row - 1.5) * 545, z: -9 - 0.6 * (i % 3), ry: 0 }], [T.wall - 0.6, { x: x + way * 40 }, { long: 24 }], [T.wall + 1, { x: x + way * 330 }, { long: 150, ease: (p) => p }]], on: [T.wall - 0.8], light: [[0, 0], [T.wall - 0.4 + (i % 5) * 0.14, 0.72], [T.wall + 2 + ((i * 7) % 11), 1], [T.wall + 3.4 + ((i * 7) % 11), 0.72]] }];
   }),
 );
-export const looks = stageOf({
-  faces: { store: { w: W, h: H, r: 34, dense: 1.6 }, ...Object.fromEntries(ALL.map((name) => [`t ${name}`, { ...TILE, dense: 1, still: true }])), tag: { w: 420, h: 96, r: 16, d: 0.06 } },
-  players: { steve: "Steve" },
-  ground: { land: [2, 1, 2] },
-  draw: (t) => ({ store: <Worn t={t} />, tag: <Tag />, ...Object.fromEntries(ALL.map((name) => [`t ${name}`, <Img key={name} src={staticFile(`themes/${name}-tall-small.jpg`)} alt="" style={{ width: TILE.w, height: (TILE.w * 16) / 9 }} />])) }),
+// `steve` puts a player with a new rank before the wall; without him nothing covers it.
+const looksOf = (steve: boolean) => stageOf({
+  faces: { store: { w: W, h: H, r: 34, dense: 1.6 }, ...Object.fromEntries(ALL.map((name) => [`t ${name}`, { ...TILE, dense: 1, still: true }])), ...(steve ? { tag: { w: 420, h: 96, r: 16, d: 0.06 } } : {}) },
+  ...(steve ? { players: { steve: "Steve" }, ground: { land: [2, 1, 2] as [number, number, number] } } : {}),
+  draw: (t) => ({ store: <Worn t={t} />, ...(steve ? { tag: <Tag /> } : {}), ...Object.fromEntries(ALL.map((name) => [`t ${name}`, <Img key={name} src={staticFile(`themes/${name}-tall-small.jpg`)} alt="" style={{ width: TILE.w, height: (TILE.w * 16) / 9 }} />])) }),
   things: {
     store: { keys: [[0, { x: 506, y: 1140 }], ...T.looks.map((b, i) => [b - 0.1, { ry: i % 2 ? -5 : 5 }, { long: 18 }] as const), [T.wall - 0.7, { x: 506, y: 1090, z: -8.4, ry: 0, s: 0.72 }, { long: 24 }]], light: [[0, 1]] },
     ...wall,
-    land: { keys: [[0, { x: 506, y: 2400, z: 0.6, s: 1.2 }], [T.wall - 0.3, { y: 1660 }, { long: 20 }]], on: [T.wall - 0.4], sway: 8 },
-    steve: { keys: [[0, { x: 506, y: 2400, z: 0.7, s: 1.6 }], [T.wall - 0.3, { y: 1660 }, { long: 20 }]], on: [T.wall - 0.4], cheer: [T.wall + 1], sway: 7 },
-    tag: { keys: [[0, { x: 506, y: 2000, z: 0.9 }], [T.wall - 0.3, { y: 1266 }, { long: 20 }]], on: [T.wall - 0.4], shine: [T.wall + 1.4] },
+    ...(steve ? {
+      land: { keys: [[0, { x: 506, y: 2400, z: 0.6, s: 1.2 }], [T.wall - 0.3, { y: 1660 }, { long: 20 }]], on: [T.wall - 0.4], sway: 8 },
+      steve: { keys: [[0, { x: 506, y: 2400, z: 0.7, s: 1.6 }], [T.wall - 0.3, { y: 1660 }, { long: 20 }]], on: [T.wall - 0.4], cheer: [T.wall + 1], sway: 7 },
+      tag: { keys: [[0, { x: 506, y: 2000, z: 0.9 }], [T.wall - 0.3, { y: 1266 }, { long: 20 }]], on: [T.wall - 0.4], shine: [T.wall + 1.4] },
+    } : {}),
   },
   camera: [
     [0, { ax: 506, ay: 1090, x: -34, y: 130, yaw: -6, pitch: 3 }, { yaw: 0.05 }],
@@ -57,9 +58,11 @@ export const looks = stageOf({
   hits: [...T.looks, T.wall],
   cues: [...T.looks.map((at) => ({ at, to: at + 0.8, sound: "sweep" as const, event: "another theme", gain: -4 })), { at: T.wall - 0.6, to: T.wall + 0.6, sound: "whoosh", event: "back to all of them", gain: -2 }, { at: T.wall + 0.4, sound: "impact", event: "the wall", gain: -5 }],
 });
+export const looks = looksOf(true);
 
 export const short09 = shortOf({
   id: "short-09-themes",
+  theme: "sakura",
   hook: ["23 themes", "for your store."],
   open: openingOf({
     window: [[0, { x: 506, y: 1164 }]],
@@ -76,12 +79,11 @@ export const short09 = shortOf({
   body: [
     {
       id: "looks",
-      ...looks,
-      long: 26,
+      ...looksOf(false),
+      long: 25,
       way: { kind: "through", spot: { x: 506, y: 1140 }, solid: true },
       says: [{ rows: ["Same store.", "New look."], sub: "Change it any time." }, { rows: ["18 themes", "are free."], sub: "Premium themes need Pro.", at: T.wall }],
     },
   ],
-  setup: { ...SETUPS[2], way: { kind: "crane", dir: 1 } },
   out: { kind: "back", spot: { x: 506, y: 1040 } },
 });

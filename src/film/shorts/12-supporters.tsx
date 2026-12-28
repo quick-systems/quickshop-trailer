@@ -1,13 +1,12 @@
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { BAR, Browser, Shop } from "../brand/shop";
 import { stageOf } from "../brand/stage";
 import { Paid, Tag } from "../brand/ui";
 import { decay, go, SETTLE } from "../kit/ease";
 
 // The list of top buyers as it stands on the page of the store. Steve buys, his sum grows and his row goes up over two others.
-const T = { buy: 0.6, list: 11.2, climb: [12.9, 14.7] };
+const T = { buy: 0.6, list: 11, climb: [12.2, 13.85] };
 const PRICE = 9.99;
 const SUMS = { Alex: 61.2, Kai: 57, Steve: 52.3, Zuri: 40 };
 type Who = keyof typeof SUMS;
@@ -30,12 +29,12 @@ const Top: React.FC<{ t: number }> = ({ t }) => {
   const now = ORDERS[step];
   const was = ORDERS[Math.max(0, step - 1)];
   const p = step ? go(t, f(T.climb[step - 1]), 16, SETTLE) : 1;
-  const moves = now.map((who, i) => `.qs-top-card:nth-child(${i + 1}){transform:translateY(${((was.indexOf(who) - i) * ROW * (1 - p)).toFixed(2)}px)!important;${who === "Steve" ? "z-index:3;border-color:var(--qs-accent-2)!important;background:#12372e!important" : ""}}`).join("");
+  const moves = now.map((who, i) => `.qs-top-card:nth-child(${i + 1}){transform:translateY(${((was.indexOf(who) - i) * ROW * (1 - p)).toFixed(2)}px)!important;${who === "Steve" ? "z-index:3;border-color:var(--qs-accent-2)!important;background:color-mix(in srgb,var(--qs-accent) 24%,var(--qs-card))!important" : ""}}`).join("");
   const sum = (who: Who) => SUMS[who] + (who === "Steve" ? PRICE * go(t, f(T.climb[0]) - 16, 14, SETTLE) : 0);
   return (
     <Browser h={960} rows={1} card={1}>
       <div data-read-in=".qs-top h2,.qs-top-name,.qs-top-amt" style={{ width: 434, height: (960 - BAR) / 2, zoom: 2 }}>
-        <Shop w={434} h={(960 - BAR) / 2} theme="aurora" css={CSS + moves} buyers={now.map((nickname) => ({ nickname, total: `$${sum(nickname).toFixed(2)}` }))} />
+        <Shop w={434} h={(960 - BAR) / 2} css={CSS + moves} buyers={now.map((nickname) => ({ nickname, total: `$${sum(nickname).toFixed(2)}` }))} />
       </div>
     </Browser>
   );
@@ -69,6 +68,7 @@ const list = stageOf({
 
 export const short12 = shortOf({
   id: "short-12-supporters",
+  theme: "lagoon",
   hook: ["Show who supports", "your server."],
   size: 98,
   open: openingOf({
@@ -88,11 +88,10 @@ export const short12 = shortOf({
     {
       id: "the list",
       ...list,
-      long: 30,
+      long: 29,
       way: { kind: "crane", dir: 1 },
       says: [{ rows: ["Steve supports", "your server."] }, { rows: ["Now he is", "a top buyer."], at: T.list }],
     },
   ],
-  setup: { ...SETUPS[2], way: { kind: "whip", dir: 1 } },
   out: { kind: "crane", dir: 1 },
 });

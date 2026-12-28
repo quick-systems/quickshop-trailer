@@ -1,9 +1,9 @@
 import { clamp01, decay, go, pop } from "../kit/ease";
-import { f, type Scene } from "./kit";
+import { f } from "./kit";
 import { stageOf, type StagePlan } from "./stage";
 import { Folder, Mark, Mono, Panel, Stripe, TEAL, Tick } from "./ui";
 
-// How a store is set up, told three ways: the file goes into plugins/, the two keys go into its config.yml, and the account at Stripe is connected.
+// How a store is set up, the file goes into plugins/, the two keys go into its config.yml, and the account at Stripe is connected.
 const T = { jar: 1.3, id: 3.6, key: 5.6, stripe: 8.6 };
 const ID = "'shop_5e1c9a2b7d40'";
 const KEY = "'9f27c1d4e0b86a53'";
@@ -73,7 +73,7 @@ const hits = [T.jar, T.id, T.key, T.stripe];
 const lit = (b: number) => [0.6, b, 16] as const;
 
 // One over the other, straight on, and the file falls in from above the lens.
-const stack = stageOf({
+export const setup = stageOf({
   faces, draw, cues, hits,
   things: {
     folder: { keys: [[0, { x: 506, y: 855 }]], shine: lit(T.jar) },
@@ -83,26 +83,3 @@ const stack = stageOf({
   },
   camera: [[0, { ax: 506, ay: 1100, yaw: -7, pitch: 4, y: 140, x: -34 }, { yaw: 0.07 }]],
 });
-// Steps that go down towards the lens, seen from the side.
-const steps = stageOf({
-  faces, draw, cues, hits,
-  things: {
-    folder: { keys: [[0, { x: 506, y: 858, z: -0.5, ry: 13, s: 0.97 }]], shine: lit(T.jar), sway: 0.5 },
-    config: { keys: [[0, { x: 506, y: 1146, z: 0, ry: 13, s: 0.97 }]], shine: lit(T.id), sway: 0.5 },
-    stripe: { keys: [[0, { x: 506, y: 1398, z: 0.5, ry: 13, s: 0.97 }]], shine: lit(T.stripe), sway: 0.5 },
-    jar: { on: [0, T.jar], keys: [[0, { x: 1500, y: 760, z: 3, ry: 70, s: 0.97 }], [0, { x: 506, y: 899, z: -0.36, ry: 13 }, { long: 17, arc: 1.4 }]] },
-  },
-  camera: [[0, { ax: 506, ay: 1110, yaw: 12, pitch: 8, y: 150, x: -34, dist: 17.6 }, { yaw: -0.06 }]],
-});
-// The two files lie on a desk, and the account stands up behind them once it is needed.
-const desk = stageOf({
-  faces, draw, cues, hits,
-  things: {
-    stripe: { keys: [[0, { x: 506, y: 818, z: 0, rx: 0 }]], shine: lit(T.stripe) },
-    folder: { keys: [[0, { x: 506, y: 1062, z: 0.2, rx: -9 }]], shine: lit(T.jar) },
-    config: { keys: [[0, { x: 506, y: 1362, z: 0.7, rx: -15 }]], shine: lit(T.id) },
-    jar: { on: [0, T.jar], keys: [[0, { x: 180, y: 1900, z: 5, rx: -60, rz: -20 }], [0, { x: 506, y: 1104, z: 0.4, rx: -9, rz: 0 }, { long: 17, lift: 0.8 }]] },
-  },
-  camera: [[0, { ax: 506, ay: 1100, yaw: -4, pitch: 9, y: 140, x: -34, dist: 17.4 }, { yaw: 0.07 }]],
-});
-export const SETUPS: Record<1 | 2 | 3, Scene> = { 1: stack, 2: steps, 3: desk };

@@ -1,6 +1,5 @@
 import { f, shortOf } from "../brand/kit";
 import { openingOf } from "../brand/open";
-import { SETUPS } from "../brand/setup";
 import { stageOf } from "../brand/stage";
 import { Account, Button, Command, GREEN, ItemArt, Panel, Tag, type ItemId } from "../brand/ui";
 import { clamp01, decay, go } from "../kit/ease";
@@ -75,6 +74,7 @@ const move = stageOf({
 
 export const short03 = shortOf({
   id: "short-03-switch",
+  theme: "cyber",
   hook: ["Moving from Tebex", "or CraftingStore?"],
   open: openingOf({
     window: [[0, { x: 506, y: 1164, ry: -6 }]],
@@ -91,11 +91,10 @@ export const short03 = shortOf({
     {
       id: "import",
       ...move,
-      long: 46,
+      long: 45,
       way: { kind: "whip", dir: 1 },
       says: [{ rows: ["Your products", "come over."] }, { rows: ["Commands", "do not."], sub: "Products arrive hidden.", at: T.hide }, { rows: ["Paid into your", "own Stripe."], sub: "You handle disputes and taxes.", at: T.sale }],
     },
   ],
-  setup: { ...SETUPS[3], way: { kind: "crane", dir: 1 } },
   out: { kind: "back", spot: { x: 506, y: 1040 } },
 });
