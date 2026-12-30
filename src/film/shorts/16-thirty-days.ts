@@ -22,7 +22,7 @@ export const short16: Film = {
   studio: { wall: "#ecc98a", lamps: ["#ffffff", "#ffe3ad", "#ffd08a"], power: 0.75 },
   sky: { top: "#f3b765", low: "#fdeccb" },
   says: [
-    { at: -0.15, to: 4.4, rows: ["This VIP", "lasts 30 days."] },
+    { at: -0.15, to: 4.4, rows: ["Sell a", "30-day VIP."] },
     { at: 7.1, to: 10.6, rows: ["Time's up.", "Gone."] },
     { at: 10.7, to: 14.3, rows: ["Removed for you."], y: 520, size: 112 },
     { at: 9, to: 14.3, rows: ["Needs LuckPerms"], kind: "line", size: 58, y: 700, weight: 720, plate: "rgba(255,255,255,.7)" },

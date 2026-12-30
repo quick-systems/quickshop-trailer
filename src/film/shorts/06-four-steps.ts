@@ -23,7 +23,7 @@ export const short06: Film = {
   studio: { wall: "#a9c9ee", lamps: ["#ffffff", "#fff4d6", "#cfe4ff"], power: 0.7 },
   sky: { top: "#4fa3f7", low: "#d9f0ff" },
   says: [
-    { at: -0.15, to: 3.6, rows: ["Your store.", "Four moves."] },
+    { at: -0.15, to: 3.6, rows: ["Sell ranks", "in four moves."] },
     { at: 3.7, to: 6.7, rows: ["Create a store."], y: 520, size: 118 },
     { at: 6.8, to: 10.2, rows: ["Add the plugin."], y: 520, size: 118 },
     { at: 10.3, to: 13.6, rows: ["Connect Stripe."], y: 520, size: 118 },

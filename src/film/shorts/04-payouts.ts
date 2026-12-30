@@ -20,7 +20,7 @@ export const short04: Film = {
   studio: { wall: "#0b5c3b", lamps: ["#ffffff", "#d6ffe9", "#8bf0bd"], power: 0.9 },
   sky: { top: "#0a7a4c", low: "#22b877", spot: "#7dffc1", at: [0.46, 0.45], size: 0.5, power: 0.16 },
   says: [
-    { at: -0.15, to: 4.1, rows: ["$9.99.", "Who gets what?"], size: 116 },
+    { at: -0.15, to: 4.1, rows: ["You sell a", "$9.99 rank."], size: 124 },
     { at: 7.2, to: 12.3, rows: ["$9.49 to", "your Stripe."] },
     { at: 7.3, to: 12.6, rows: ["Before Stripe's fee"], kind: "line", size: 58, y: 700, weight: 680 },
     { at: 14.6, to: 20, rows: ["Your money.", "Your Stripe."] },

@@ -1,12 +1,12 @@
 # quickshop trailer
 
 The launch ads of [quickshop](https://github.com/quick-systems/quickshop), in
-code, made with [Remotion](https://remotion.dev): a trailer of 44 seconds in 16:9 and
-9:16, and sixteen vertical shorts of 11 to 13 seconds.
+code, made with [Remotion](https://remotion.dev): a trailer of 78 seconds in 16:9 and
+9:16, and sixteen vertical shorts of 19 to 24 seconds.
 
-quickshop is a web store for Minecraft servers, and that line stands under the name on
-every frame before the end card. Each short asks one question in its first second,
-answers it with one big moment, gives one reason to act and ends on a button that grows
+quickshop is a web store for Minecraft servers, and "Web store for your Minecraft server"
+stands under the name on every frame before the end card. Each short starts with ranks
+sold on the viewer's own server, answers one question with one big moment, gives one reason to act and ends on a button that grows
 out of the last thing in the picture. The trailer follows one purchase from the store to
 the game and then shows the money, the setup, the themes, a restart, a network and the
 plans. [POSTING.md](POSTING.md) has the order to post them in, with captions.
@@ -16,10 +16,13 @@ plans. [POSTING.md](POSTING.md) has the order to post them in, with captions.
 A film is one file: what it says, what happens on which beat, and one function that puts
 every object in its place at a beat. All of them run on 140 beats a minute.
 
-- Something really changes at least every 0.9 seconds: a hit, a landing, a number, a new
+- The story waits for the viewer. A hit keeps its speed, and the pause after it stretches
+  until the headline is read and the narrator has finished the line. `src/film/kit/clock.ts`
+  does this, and keeps every hit on the beat of the music.
+- Something really changes at least every 3.2 seconds: a hit, a landing, a number, a new
   place. Camera moves and particles do not count. `npm run pace` checks it.
-- A headline has six words or fewer and stands for 0.3 s and 0.25 s more for each word,
-  and never longer than 2.5 s. A fee or a condition stands for at least 1.5 s.
+- A headline has six words or fewer and stands for 1 s and 0.3 s more for each word, and
+  never longer than 6 s. A fee or a condition stands for at least 2.5 s.
   `npm run read` checks it, and the size of the type on every card.
 - Wherever a film says Free or $0, the fee is on the screen: 5% per sale and Stripe's fees.
 
@@ -78,10 +81,16 @@ Their license is the [Mixkit Stock Music Free License](https://mixkit.co/license
 Every film gets one unbroken piece, and its drop lands on the big moment.
 `scripts/music.mjs` says which film plays what.
 
+The recordings of the narrator are not included either. The lines are in
+`src/film/narration.json`, and `src/film/generated/narration.json` keeps how long each one
+takes, so the picture has the same timing without them. To add a voice, save one mp3 for
+each line as `public/voice/<film>-<line>.mp3`, counted from 1 (both trailers share `main`),
+run `node scripts/narration.mjs` and render again. `--no-voice` leaves the narrator out.
+
 | Film | Length | Format |
 |---|---|---|
-| `main-16x9`, `main-9x16` | 44.3 s | 16:9, 9:16 |
-| `short-01-flagship` to `short-16-thirty-days` | 11.1 to 13.3 s | 9:16 |
+| `main-16x9`, `main-9x16` | 78.0 s | 16:9, 9:16 |
+| `short-01-flagship` to `short-16-thirty-days` | 19.3 to 24.0 s | 9:16 |
 
 ## Other commands
 
@@ -93,6 +102,8 @@ npm run read -- short-01-flagship     # every text with its words, the time it n
 npm run pace -- short-01-flagship     # length, gaps between events, calm frames, flashes, and a still before and after each event in out/pace
 npm run sheet -- out/sheet.jpg out/final/short-01-flagship.mp4   # two frames a second with their times
 npm run stills -- short-01-flagship out/stills "0,90,180"   # single frames
+npm run captions -- main-16x9         # what the narrator says, as out/final/main-16x9.srt
+npm run thumbnail                     # the YouTube picture of the trailer, out/final/main-16x9-thumbnail.jpg
 node scripts/plates.mjs               # take the pictures of the themes again
 node scripts/outlines.mjs             # write the letter outlines for solid type again
 ```

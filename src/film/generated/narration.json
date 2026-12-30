@@ -1,0 +1,492 @@
+{
+ "short-01-flagship": [
+  {
+   "text": "Sell ranks on your Minecraft server.",
+   "seconds": 2.079
+  },
+  {
+   "text": "Here is how.",
+   "seconds": 0.753
+  },
+  {
+   "text": "Milo picks a rank, and pays.",
+   "seconds": 2.006
+  },
+  {
+   "text": "And the rank is there. Automatically.",
+   "seconds": 2.517
+  },
+  {
+   "text": "No card to sign up. No monthly fee on the Free plan.",
+   "seconds": 3.31
+  },
+  {
+   "text": "Quickshop. Open your store.",
+   "seconds": 1.939
+  }
+ ],
+ "short-02-by-hand": [
+  {
+   "text": "Two in the morning. Someone bought a rank on your server.",
+   "seconds": 3.336
+  },
+  {
+   "text": "So who runs the command?",
+   "seconds": 1.646
+  },
+  {
+   "text": "The plugin did it.",
+   "seconds": 0.829
+  },
+  {
+   "text": "Every order, while you sleep.",
+   "seconds": 1.964
+  },
+  {
+   "text": "Quickshop. Let the plugin do it.",
+   "seconds": 2.049
+  }
+ ],
+ "short-03-switch": [
+  {
+   "text": "Selling ranks on Tebex, or CraftingStore?",
+   "seconds": 2.857
+  },
+  {
+   "text": "The Pro fee is one and a half percent.",
+   "seconds": 2.14
+  },
+  {
+   "text": "Paid to your Stripe.",
+   "seconds": 1.002
+  },
+  {
+   "text": "Bring your products.",
+   "seconds": 1.021
+  },
+  {
+   "text": "Commands, taxes and disputes are yours to handle.",
+   "seconds": 3.113
+  },
+  {
+   "text": "Your players buy ranks from you.",
+   "seconds": 1.75
+  },
+  {
+   "text": "Quickshop. Your store. Your Stripe.",
+   "seconds": 2.738
+  }
+ ],
+ "short-04-payouts": [
+  {
+   "text": "You sell a rank for nine ninety-nine. Who gets what?",
+   "seconds": 3.254
+  },
+  {
+   "text": "We take fifty cents.",
+   "seconds": 1.389
+  },
+  {
+   "text": "Nine forty-nine goes to your Stripe, before Stripe's fee.",
+   "seconds": 3.358
+  },
+  {
+   "text": "Your money. Your Stripe.",
+   "seconds": 1.805
+  },
+  {
+   "text": "Quickshop. Get paid directly.",
+   "seconds": 2.102
+  }
+ ],
+ "short-05-start-free": [
+  {
+   "text": "Sell ranks on your server, for zero dollars a month?",
+   "seconds": 3.429
+  },
+  {
+   "text": "Yes, plus a fee per sale.",
+   "seconds": 1.903
+  },
+  {
+   "text": "The cheapest plan lights up.",
+   "seconds": 1.548
+  },
+  {
+   "text": "New server? Start on Free.",
+   "seconds": 1.897
+  },
+  {
+   "text": "And sell your first rank.",
+   "seconds": 1.623
+  },
+  {
+   "text": "Quickshop. Zero dollars a month.",
+   "seconds": 2.168
+  }
+ ],
+ "short-06-four-steps": [
+  {
+   "text": "Sell ranks on your server, in four moves.",
+   "seconds": 2.843
+  },
+  {
+   "text": "Create a store.",
+   "seconds": 0.951
+  },
+  {
+   "text": "Add the plugin.",
+   "seconds": 0.854
+  },
+  {
+   "text": "Connect Stripe.",
+   "seconds": 1.01
+  },
+  {
+   "text": "Add a rank.",
+   "seconds": 0.779
+  },
+  {
+   "text": "And open.",
+   "seconds": 0.954
+  },
+  {
+   "text": "Your first buyer is on the way in.",
+   "seconds": 2.071
+  },
+  {
+   "text": "Quickshop. Four steps, on the Free plan.",
+   "seconds": 2.787
+  }
+ ],
+ "short-07-order-waits": [
+  {
+   "text": "Your server is off. And he already paid for a rank.",
+   "seconds": 3.834
+  },
+  {
+   "text": "Is his rank gone?",
+   "seconds": 1.045
+  },
+  {
+   "text": "No. The order waits.",
+   "seconds": 1.773
+  },
+  {
+   "text": "The server comes back, and the rank arrives.",
+   "seconds": 2.468
+  },
+  {
+   "text": "Restart anytime. Orders wait.",
+   "seconds": 2.292
+  },
+  {
+   "text": "Quickshop. A web store for Minecraft servers.",
+   "seconds": 3.102
+  }
+ ],
+ "short-08-username": [
+  {
+   "text": "He buys a rank on your server. No account, just his name.",
+   "seconds": 3.723
+  },
+  {
+   "text": "A Java username, then payment.",
+   "seconds": 2.119
+  },
+  {
+   "text": "The rank finds him.",
+   "seconds": 1.011
+  },
+  {
+   "text": "Easy for your players.",
+   "seconds": 1.263
+  },
+  {
+   "text": "Quickshop. A name is enough.",
+   "seconds": 2.136
+  }
+ ],
+ "short-09-themes": [
+  {
+   "text": "This store sells your ranks. Now watch.",
+   "seconds": 2.603
+  },
+  {
+   "text": "Twenty-three themes.",
+   "seconds": 1.241
+  },
+  {
+   "text": "Eighteen are free.",
+   "seconds": 1.251
+  },
+  {
+   "text": "Five need Pro.",
+   "seconds": 1.264
+  },
+  {
+   "text": "Pick yours.",
+   "seconds": 0.711
+  },
+  {
+   "text": "Quickshop. Pick your look.",
+   "seconds": 1.676
+  }
+ ],
+ "short-10-network": [
+  {
+   "text": "Sell ranks on three servers. From one store.",
+   "seconds": 3.379
+  },
+  {
+   "text": "Only SkyBlock gets this order.",
+   "seconds": 1.849
+  },
+  {
+   "text": "The right server. Every time.",
+   "seconds": 2.428
+  },
+  {
+   "text": "Just put the plugin on every server.",
+   "seconds": 1.865
+  },
+  {
+   "text": "Quickshop. One store for all.",
+   "seconds": 2.22
+  }
+ ],
+ "short-11-payments": [
+  {
+   "text": "How do players buy your ranks? Card, Apple Pay, Google Pay.",
+   "seconds": 4.694
+  },
+  {
+   "text": "Paid.",
+   "seconds": 0.495
+  },
+  {
+   "text": "What they see depends on your Stripe account and their country.",
+   "seconds": 3.244
+  },
+  {
+   "text": "Buyers pay their way.",
+   "seconds": 1.348
+  },
+  {
+   "text": "Quickshop. Let them pay their way.",
+   "seconds": 2.004
+  }
+ ],
+ "short-12-supporters": [
+  {
+   "text": "Ava is your top buyer. For now.",
+   "seconds": 2.731
+  },
+  {
+   "text": "Milo takes it.",
+   "seconds": 0.919
+  },
+  {
+   "text": "Show who supports your server.",
+   "seconds": 1.756
+  },
+  {
+   "text": "Top buyers, on your store.",
+   "seconds": 1.731
+  },
+  {
+   "text": "Quickshop. Thank your top buyers.",
+   "seconds": 2.537
+  }
+ ],
+ "short-13-weekend-sale": [
+  {
+   "text": "Put your ranks on sale. Friday, six p.m. Watch the price.",
+   "seconds": 4.862
+  },
+  {
+   "text": "Sale on.",
+   "seconds": 0.676
+  },
+  {
+   "text": "You set it once.",
+   "seconds": 1.097
+  },
+  {
+   "text": "Sale over. By itself.",
+   "seconds": 2.085
+  },
+  {
+   "text": "Quickshop. Plan it once.",
+   "seconds": 1.955
+  }
+ ],
+ "short-14-reward": [
+  {
+   "text": "A promo code for your ranks. Type Spring twenty.",
+   "seconds": 3.498
+  },
+  {
+   "text": "Twenty percent off.",
+   "seconds": 1.144
+  },
+  {
+   "text": "Percentage codes, on the Free plan.",
+   "seconds": 2.14
+  },
+  {
+   "text": "Bring them back.",
+   "seconds": 0.918
+  },
+  {
+   "text": "Quickshop. Reward your players.",
+   "seconds": 2.363
+  }
+ ],
+ "short-15-refund": [
+  {
+   "text": "A player bought the wrong rank? Rewind.",
+   "seconds": 2.97
+  },
+  {
+   "text": "He is refunded.",
+   "seconds": 1.103
+  },
+  {
+   "text": "The rank stays until you remove it. Stripe keeps its fee.",
+   "seconds": 4.055
+  },
+  {
+   "text": "We return our five percent.",
+   "seconds": 1.618
+  },
+  {
+   "text": "Fixed.",
+   "seconds": 0.638
+  },
+  {
+   "text": "Quickshop. Refund in one click.",
+   "seconds": 2.366
+  }
+ ],
+ "short-16-thirty-days": [
+  {
+   "text": "Sell a thirty-day VIP on your server.",
+   "seconds": 2.427
+  },
+  {
+   "text": "Time is up. Gone.",
+   "seconds": 1.629
+  },
+  {
+   "text": "Removed for you, with LuckPerms.",
+   "seconds": 2.229
+  },
+  {
+   "text": "Now sell it again.",
+   "seconds": 1.068
+  },
+  {
+   "text": "Quickshop. Sell timed ranks.",
+   "seconds": 2.28
+  }
+ ],
+ "main": [
+  {
+   "text": "Sell ranks on your Minecraft server. Here is how.",
+   "seconds": 3.147
+  },
+  {
+   "text": "Milo picks it in your store.",
+   "seconds": 1.67
+  },
+  {
+   "text": "He types his name, and pays.",
+   "seconds": 1.914
+  },
+  {
+   "text": "And the rank is there. Automatically.",
+   "seconds": 2.383
+  },
+  {
+   "text": "So who gets what?",
+   "seconds": 1.243
+  },
+  {
+   "text": "Nine forty-nine goes to your own Stripe, before Stripe's fee.",
+   "seconds": 3.639
+  },
+  {
+   "text": "Your store takes four moves.",
+   "seconds": 1.841
+  },
+  {
+   "text": "Create a store.",
+   "seconds": 0.949
+  },
+  {
+   "text": "Add the plugin.",
+   "seconds": 0.89
+  },
+  {
+   "text": "Connect Stripe.",
+   "seconds": 0.968
+  },
+  {
+   "text": "Add a rank.",
+   "seconds": 0.79
+  },
+  {
+   "text": "And open.",
+   "seconds": 0.632
+  },
+  {
+   "text": "Make your store look like you.",
+   "seconds": 1.778
+  },
+  {
+   "text": "There are twenty-three themes.",
+   "seconds": 1.626
+  },
+  {
+   "text": "Your server is off. And he already paid.",
+   "seconds": 3.241
+  },
+  {
+   "text": "The order waits.",
+   "seconds": 1.19
+  },
+  {
+   "text": "It arrives when the server is back.",
+   "seconds": 1.938
+  },
+  {
+   "text": "Three servers. One store.",
+   "seconds": 2.003
+  },
+  {
+   "text": "And only the right one gets the order.",
+   "seconds": 2.14
+  },
+  {
+   "text": "Starting out? Free.",
+   "seconds": 1.42
+  },
+  {
+   "text": "Growing? Pro.",
+   "seconds": 1.302
+  },
+  {
+   "text": "Many servers? Network.",
+   "seconds": 1.887
+  },
+  {
+   "text": "Start on Free.",
+   "seconds": 1.022
+  },
+  {
+   "text": "Quickshop. A web store for Minecraft servers.",
+   "seconds": 3.014
+  }
+ ]
+}

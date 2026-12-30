@@ -18,12 +18,10 @@ export type CardAtEnd = {
   size?: number;
 };
 export const LEGAL = ["Not an official Minecraft product.", "Not approved by or associated with Mojang or Microsoft."];
-export const TAGLINE = "Web store for Minecraft servers";
+export const TAGLINE = "Web store for your Minecraft server";
 export const FREE = ["Free plan: 5% per sale + Stripe fees"];
 export const PAID = ["Needs Pro or Network", "Pro $12/month + 1.5% + Stripe fees"];
 export const ADDRESS = "quickshop.kotelek.dev";
-// The legal line stands for the last 4.5 seconds.
-export const LEGAL_BEATS = 10.6;
 export const PRESS = 3.7;
 
 // Where the headlines and lines of the last frame stand, for the reading check.
@@ -167,7 +165,7 @@ export const overlay = (c: Ctx, b: number, film: Film, place: Place) => {
   for (const s of film.says) said(c, b, late ? { ...s, to: Math.min(s.to, film.card) } : s, ink, place);
   if (late) card(c, b, film, film.end.ink ?? ink, place);
   name(c, b, film, late ? (film.end.ink ?? ink) : ink, place);
-  const legal = b - (film.beats - LEGAL_BEATS);
+  const legal = b - film.card - 0.5;
   if (legal >= 0) {
     c.globalAlpha = clamp(legal * 3) * 0.9;
     const own = late ? (film.end.ink ?? ink) : (film.legal ?? ink);

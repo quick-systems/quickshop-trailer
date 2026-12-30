@@ -10,7 +10,8 @@ import { pictureOf } from "../gl/pictures";
 import { shutterOf, useFrame, type Take } from "./blur";
 import { dice, go, hit } from "./ease";
 import { inkThere, wide, type Ctx } from "./paint";
-import { BEAT, FPS, frameOf } from "./time";
+import { clockOf } from "./clock";
+import { BEAT, frameOf } from "./time";
 import { FLOOD, overlay, stood, type CardAtEnd, type Say } from "./words";
 import type { Cue } from "./sound";
 
@@ -157,6 +158,7 @@ const stageOf = (film: Film, W: number, H: number): Stage => {
     },
   };
   const put = film.build(kit);
+  const { from } = clockOf(film);
   const hits = film.hits ?? [];
   // Every hit shakes the lens: a few quick swings that die away, never the same way twice.
   const shake = (b: number) =>
@@ -188,7 +190,7 @@ const stageOf = (film: Film, W: number, H: number): Stage => {
     marks: corners,
     floor: film.mirror?.y, gloss: film.mirror?.gloss, satin: film.mirror?.satin,
     pose: (t) => {
-      const b = t / BEAT;
+      const b = from(t / BEAT);
       for (const o of away.splice(0)) o.visible = true;
       if (last && b >= film.card + FLOOD) {
         for (const o of scene.children) if (o.visible && o !== sky && !(o as THREE.Light).isLight && !last.heroes.includes(o)) {
@@ -208,7 +210,7 @@ const stageOf = (film: Film, W: number, H: number): Stage => {
       for (const one of bursts) one.run(b);
       for (const one of rings) one.run(b);
       // The same for the whole frame, so a shake never smears what is read.
-      const s = shake(Math.floor(t + 0.5) / BEAT);
+      const s = shake(from(Math.floor(t + 0.5) / BEAT));
       aim(camera, { at: new THREE.Vector3(x, y, z), dist, yaw, pitch, roll: roll + s.roll, x: 0, y: 0 });
       return { focus, aperture: blur, x: px + s.x, y: py + s.y, bloom };
     },
@@ -236,7 +238,7 @@ const stageFor = (film: Film, W: number, H: number) => {
   return kept.stage;
 };
 
-export const framesOf = (film: Film) => frameOf(film.beats);
+export const framesOf = (film: Film) => frameOf(clockOf(film).beats);
 export const FilmView: React.FC<{ film: Film; take?: Take }> = ({ film, take }) => {
   const f = useFrame();
   const { width: W, height: H } = useVideoConfig();
@@ -251,7 +253,7 @@ export const FilmView: React.FC<{ film: Film; take?: Take }> = ({ film, take }) 
       if (gone) return;
       const stage = stageFor(film, W, H);
       const { t, span, least, most } = shutterOf(f, take);
-      const b = f / BEAT;
+      const b = clockOf(film).from(f / BEAT);
       stage.paint(b);
       const c = paper.current!.getContext("2d")!;
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -295,5 +297,4 @@ const measure = ({ shot, cards }: Stage, f: number, W: number, H: number) => {
   });
   console.log(`@ui${JSON.stringify({ f, list, stood })}`);
 };
-export const seconds = (b: number) => (b * BEAT) / FPS;
 export { go };

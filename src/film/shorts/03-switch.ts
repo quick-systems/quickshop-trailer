@@ -21,7 +21,7 @@ export const short03: Film = {
   studio: { wall: "#dfe4f0", lamps: ["#ffffff", "#ffffff", "#e9ddff"] },
   sky: { top: "#ffffff", low: "#e3e7f1" },
   says: [
-    { at: -0.15, to: 3.7, rows: ["On Tebex or", "CraftingStore?"], size: 122 },
+    { at: -0.15, to: 3.7, rows: ["Ranks on Tebex", "or CraftingStore?"], size: 100 },
     { at: 3.8, to: 6.4, rows: ["Pro: 1.5% fee."], y: 520 },
     { at: 6.45, to: 9.8, rows: ["Paid to", "your Stripe."] },
     { at: 3.9, to: 7.5, rows: ["$12/month + Stripe fees"], kind: "line", size: 58, y: 690, weight: 680 },

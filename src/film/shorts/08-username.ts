@@ -22,7 +22,7 @@ export const short08: Film = {
   studio: { wall: "#0d0719", lamps: ["#ffffff", "#b77cff", "#7c3aed"] },
   sky: { top: "#08040f", low: "#1a0c33", spot: "#5b21b6", at: [0.46, 0.42], size: 0.5, power: 0.7 },
   says: [
-    { at: -0.15, to: 4.4, rows: ["No account.", "Just his name."], size: 122 },
+    { at: -0.15, to: 4.4, rows: ["Buy a rank.", "No account."], size: 122 },
     { at: 7.4, to: 11.2, rows: ["A Java username,", "then payment."], size: 108 },
     { at: 12.6, to: 16.8, rows: ["Rank delivered."], y: 520, size: 118 },
     { at: 16.9, to: 20, rows: ["Easy for", "your players."], size: 118 },

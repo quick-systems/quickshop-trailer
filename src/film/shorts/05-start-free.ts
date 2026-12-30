@@ -31,7 +31,7 @@ export const short05: Film = {
   studio: { wall: "#c98a14", lamps: ["#ffffff", "#fff1c9", "#ffd98a"], power: 0.9 },
   sky: { top: "#ffb71f", low: "#ffd566", spot: "#ffe9a6", at: [0.46, 0.45], size: 0.5, power: 0.25 },
   says: [
-    { at: -0.15, to: 4.3, rows: ["A store for", "$0 a month?"], size: 132 },
+    { at: -0.15, to: 3.2, rows: ["Sell ranks.", "Pay $0 a month?"], size: 108 },
     { at: 2.2, to: 5.7, rows: ["5% per sale + Stripe fees"], kind: "line", size: 58, y: 1405, weight: 700, plate: "#2a1b02", ink: "#ffffff" },
     { at: 5.9, to: 11.2, rows: ["Cheapest plan", "lights up."] },
     { at: 11.4, to: 16.2, rows: ["Start on Free."], y: 520, size: 136 },

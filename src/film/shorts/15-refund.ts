@@ -24,7 +24,7 @@ export const short15: Film = {
   studio: { wall: "#10081f", lamps: ["#ffffff", "#b77cff", "#7c3aed"] },
   sky: { top: "#07040d", low: "#1c0e38", spot: "#6d28d9", at: [0.46, 0.42], size: 0.5, power: 0.6 },
   says: [
-    { at: -0.15, to: 4.4, rows: ["Wrong purchase?", "Rewind."], size: 106 },
+    { at: -0.15, to: 4.4, rows: ["Wrong rank?", "Rewind."], size: 124 },
     { at: 7.2, to: 9.1, rows: ["He's refunded."], y: 520, size: 116 },
     { at: 9.2, to: 13.9, rows: ["The rank stays until you remove it.", "Stripe keeps its fee."], kind: "line", size: 50, y: 510, weight: 700 },
     { at: 14.5, to: 18.2, rows: ["We return", "our 5%."] },

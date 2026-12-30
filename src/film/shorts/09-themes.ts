@@ -69,7 +69,7 @@ export const short09: Film = {
   sky: { top: ROOMS[0][1], low: ROOMS[0][0] },
   pictures: Object.fromEntries(ALL.flatMap((t, i) => [[t, `themes/${t}-tall-small.jpg`], ...(i < 7 ? [[`${t}-large`, `themes/${t}-tall.jpg`]] : [])])),
   says: [
-    { at: -0.15, to: 5.5, rows: ["Same store.", "Watch."] },
+    { at: -0.15, to: 5.5, rows: ["Your rank store.", "Watch."], size: 112 },
     { at: 8.2, to: 10.1, rows: ["23 themes."], y: 540, size: 150 },
     { at: 10.15, to: 12.25, rows: ["18 free."], y: 540, size: 170 },
     { at: 12.3, to: 15.5, rows: ["5 need Pro."], y: 540, size: 150 },

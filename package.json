@@ -34,6 +34,8 @@
     "pace": "node scripts/pace.mjs",
     "sheet": "node scripts/sheet.mjs",
     "render": "node scripts/render.mjs",
+    "captions": "node scripts/captions.mjs",
+    "thumbnail": "node scripts/stills.mjs Thumbnail out/youtube 0 1 && mv out/youtube/f0000.jpg out/final/main-16x9-thumbnail.jpg",
     "lint": "eslint src && tsc"
   },
   "sideEffects": [

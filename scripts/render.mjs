@@ -1,6 +1,7 @@
 // Usage: node scripts/render.mjs [CompositionId ...] [--no-music] [--sound-only]
 // Renders into out/final, with the sound at -14 LUFS and a true peak below -1 dB. No ids: every film.
 // --no-music writes <id>-sfx-only.mp4 instead: the same picture with the effects alone, without needing the music.
+// The narrator speaks if every line of the film is recorded, see scripts/narration.mjs. --no-voice leaves them out.
 // --sound-only keeps the picture of the last render.
 import { renderFrames } from "@remotion/renderer";
 import { execFileSync, spawn } from "child_process";
@@ -10,6 +11,7 @@ import path from "path";
 import { CHROME, frameOf, open } from "./films.mjs";
 import { mixdown } from "./sound/mix.mjs";
 import { playsOf, TRACKS } from "./music.mjs";
+import { takesOf } from "./narration.mjs";
 
 const args = process.argv.slice(2);
 const ids = args.filter((a) => !a.startsWith("--"));
@@ -63,7 +65,9 @@ for (const composition of films) {
   const { id, durationInFrames: count, fps, props } = composition;
   const started = Date.now();
   const cues = props.sheet.cues.map(([at, sound, gain = 0, pan = 0, to]) => ({ at: frameOf(at), sound, gain, pan, to: to === undefined ? undefined : frameOf(to) }));
-  const sound = mixdown({ id, cues, count, song, wow: props.sheet.drop ?? props.sheet.wow });
+  const lines = args.includes("--no-voice") ? [] : takesOf(id, props.sheet.lines.map((l) => ({ ...l, at: frameOf(l.at) })));
+  if (!lines.length) console.log(id, "without a narrator");
+  const sound = mixdown({ id, cues, count, song, lines, wow: props.sheet.drop ?? props.sheet.wow });
   const columns = Object.keys(sound.sheet[0]);
   writeFileSync(path.join(CUES, `${id}-cues.csv`), [columns, ...sound.sheet.map((row) => columns.map((c) => row[c]))].map((row) => row.join(",")).join("\n") + "\n");
   if (song) console.log(id, `mix ${sound.full.lufs} LUFS, peak ${sound.full.peak} dB, master gain ${sound.volume.toFixed(1)} dB`);

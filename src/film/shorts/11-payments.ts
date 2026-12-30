@@ -23,7 +23,7 @@ export const short11: Film = {
   studio: { wall: "#120a26", lamps: ["#ffffff", "#b77cff", "#6d28d9"] },
   sky: { top: "#07040d", low: "#190b33", spot: "#6d28d9", at: [0.46, 0.45], size: 0.55, power: 0.55 },
   says: [
-    { at: -0.15, to: 5, rows: ["Card? Apple Pay?", "Google Pay?"], size: 106 },
+    { at: -0.15, to: 5, rows: ["How do players", "buy ranks?"], size: 116 },
     { at: 7.2, to: 9.6, rows: ["Paid."], y: 540, size: 190 },
     { at: 9.7, to: 14.8, rows: ["Depends on your Stripe account", "and the buyer's country."], kind: "line", size: 52, y: 520, weight: 680 },
     { at: 15, to: 20, rows: ["Buyers pay", "their way."] },
@@ -112,7 +112,7 @@ export const short11: Film = {
       stand(milo, { x: -0.4, y: mix(-17, y0, rise), z: 2, s: b < 8.8 ? 0 : 1.95, ry: 9 * Math.sin(b * 0.7) });
       milo.pose({ squash: 0.22 * hit(b, 12.8, 0.7), head: { x: b > 11.6 && b < 12.8 ? -0.45 : 0 } });
       stand(mvp, { x: -0.4, y: 1.05 + 0.75 * third + 10 * fall(b, 12.8, 0.6, 0.02), z: 2.6, ry: 16 * hit(b, 12.8, 2), s: b < 12.2 ? 0 : mix(1, 0.86, third) });
-      ([[juno, -3.4, 14.7, vip, 16.4, 0], [ava, 2.6, 17.4, legend, 18.9, 1]] as const).forEach(([who, x, at, rank, own, n]) => {
+      ([[juno, -3.4, 14.7, vip, 16.4, 0], [ava, 2.6, 17.1, legend, 18.9, 1]] as const).forEach(([who, x, at, rank, own, n]) => {
         const f = 12 * fall(b, at, 0.7, 0.02);
         stand(who, { x, y: y0 + f, z: 1, s: b < at - 0.7 ? 0 : 1.7, ry: n ? -14 : 14 });
         who.pose({ squash: 0.22 * hit(b, at, 0.7) + 0.16 * hit(b, own, 0.6) });

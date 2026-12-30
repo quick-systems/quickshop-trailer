@@ -12,6 +12,10 @@ const DUCK = 2;
 // The master gain a film ends up with when the song is in the mix, within 0.1 dB of each other because every piece starts from the same level. Without the song the effects get the same one, so they are as loud as in the full film.
 const GAIN = -3.8;
 
+// How loud the narrator is before the master, in LUFS, and how far the music and the effects step back while they speak, in dB.
+const NARRATOR = -9;
+const UNDER = { song: 11, fx: 4 };
+
 export const samplesIn = (frames) => Math.round((frames * RATE) / FPS);
 
 // One run of a piece of music without a cut, with its drop on beat `wow` of the film, brought to the tempo of the films. The end of a long film fades with its last phrase, a short one with its last beats.
@@ -90,6 +94,22 @@ const duckOf = (cues, total) => {
   return down;
 };
 
+// The lines of the narrator in one track, and how much of the way everything else has stepped back. `lines` are files and the frame each starts on.
+const narrate = (lines, total) => {
+  const track = new Float32Array(total);
+  const under = new Float32Array(total);
+  for (const { file, at, seconds } of lines) {
+    const gain = db(NARRATOR - loudness(file).lufs);
+    const [L, R] = decode(file);
+    const start = samplesIn(at);
+    for (let n = 0; n < L.length && start + n < total; n++) track[start + n] += ((L[n] + R[n]) / 2) * gain;
+    // Out of the way before the first word, and slowly back after the last one.
+    const [a, z] = [start - 0.25 * RATE, start + seconds * RATE];
+    for (let n = Math.max(0, Math.round(a)); n < Math.min(total, z + 0.7 * RATE); n++) under[n] = Math.max(under[n], n < z ? clamp((n - a) / (0.25 * RATE)) : 1 - (n - z) / (0.7 * RATE));
+  }
+  return { track, under: under.map((v) => v * v * (3 - 2 * v)) };
+};
+
 const loudness = (file, part = []) => {
   const log = spawnSync("ffmpeg", ["-hide_banner", "-nostats", ...part, "-i", file, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr;
   const last = log.slice(log.lastIndexOf("Summary:"));
@@ -100,9 +120,11 @@ const CEILING = db(-2.4);
 const master = (from, to, volume) => execFileSync("ffmpeg", ["-v", "error", "-y", "-i", from, "-af", `volume=${volume}dB,aresample=192000,alimiter=limit=${CEILING}:level=false:attack=3:release=80,aresample=48000`, "-c:a", "pcm_f32le", to]);
 
 // Writes public/sound/<id>.wav and <id>-sfx.wav, or the effects alone when `song` is false.
-export const mixdown = ({ id, cues, count, wow, song: withSong = true }) => {
+export const mixdown = ({ id, cues, count, wow, lines = [], song: withSong = true }) => {
   const total = samplesIn(count);
   const fx = effects(cues, count);
+  const { track, under } = narrate(lines, total);
+  fx.out = fx.out.map((x) => x.map((v, n) => v * db(-UNDER.fx * under[n]) + track[n]));
   const alone = `public/sound/${id}-sfx.wav`;
   const raw = `public/sound/.${id}.wav`;
   if (!withSong) {
@@ -112,7 +134,7 @@ export const mixdown = ({ id, cues, count, wow, song: withSong = true }) => {
     return { sheet: fx.sheet, alone: { file: alone, ...loudness(alone) } };
   }
   const down = duckOf(cues, total);
-  const song = music(id, total, wow).map((x) => x.map((v, n) => v * db(-down[n])));
+  const song = music(id, total, wow).map((x) => x.map((v, n) => v * db(-Math.max(down[n], UNDER.song * under[n]))));
   const full = `public/sound/${id}.wav`;
   wav(raw, ...[0, 1].map((c) => song[c].map((v, n) => v + fx.out[c][n])));
   let volume = -14 - loudness(raw).lufs;

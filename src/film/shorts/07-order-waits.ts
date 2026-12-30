@@ -22,7 +22,7 @@ export const short07: Film = {
   studio: { wall: "#9fb6d6", lamps: ["#ffffff", "#dbe9ff", "#bcd3ff"], power: 0.7 },
   sky: { top: "#8fbdf0", low: "#eaf4ff" },
   says: [
-    { at: -0.15, to: 3.7, rows: ["Server off.", "He already paid."], size: 116 },
+    { at: -0.15, to: 3.7, rows: ["Server off.", "Rank already paid."], size: 100 },
     { at: 3.75, to: 8, rows: ["Is his", "rank gone?"] },
     { at: 12.05, to: 16.35, rows: ["Delivered when", "the server is back."], size: 104 },
     { at: 16.4, to: 22, rows: ["Restart anytime.", "Orders wait."], size: 106 },

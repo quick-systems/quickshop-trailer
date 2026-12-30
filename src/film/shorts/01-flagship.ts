@@ -22,7 +22,7 @@ export const short01: Film = {
   studio: { wall: "#0b0616", lamps: ["#f4e9ff", "#a855f7", "#7c3aed"] },
   sky: { top: "#07040d", low: "#140a26", spot: "#4a1d96", at: [0.5, 0.42], size: 0.55, power: 0.75 },
   says: [
-    { at: -0.15, to: 3.6, rows: ["Your server", "can sell this."] },
+    { at: -0.15, to: 3.6, rows: ["Sell ranks", "on your server."] },
     { at: 3.65, to: 6, rows: ["How?"], size: 190, y: 540 },
     { at: 6.1, to: 10, rows: ["Milo buys MVP."] },
     { at: 13.1, to: 17.8, rows: ["Rank delivered.", "*Automatically."], hot: "#c9a4ff", size: 116 },

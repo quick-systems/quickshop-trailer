@@ -20,7 +20,7 @@ export const short02: Film = {
   studio: { wall: "#20283f", lamps: ["#fff3da", "#ffb454", "#6f8cff"] },
   sky: { top: "#04081a", low: "#101f4d" },
   says: [
-    { at: -0.15, to: 3.7, rows: ["Someone", "just paid."] },
+    { at: -0.15, to: 3.7, rows: ["Someone", "bought a rank."] },
     { at: 3.75, to: 7.2, rows: ["Who runs", "the command?"], size: 118 },
     { at: 12.05, to: 15.7, rows: ["The plugin", "did it."] },
     { at: 15.8, to: 21.4, rows: ["Stop typing", "rank commands."], size: 116 },

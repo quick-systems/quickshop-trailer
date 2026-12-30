@@ -1,5 +1,6 @@
 // Reading check. Usage: node scripts/read.mjs [CompositionId ...]
-// Headlines: at most 6 words, on screen for at least 0.3 s and 0.25 s a word, never longer than 2.5 s unchanged. Conditions and fees: at least 1.5 s.
+// Headlines: at most 6 words, on screen for at least 1 s and 0.3 s a word, never longer than 6 s unchanged. Conditions and fees: at least 2.5 s.
+// The narrator has finished a line before the next one starts.
 // A short has at most 28 words to read before the card at the end; words on cards, the tagline and the legal line do not count.
 // Sizes: lines and words on cards that the story needs at least 40 px, the legal line 30 px. Everything a viewer reads stands inside the safe area.
 import { renderFrames } from "@remotion/renderer";
@@ -19,8 +20,8 @@ for (const composition of films) {
     const words = wordsIn(s.rows);
     const head = s.kind !== "line";
     const has = (frameOf(Math.min(s.to, sheet.card)) - frameOf(Math.max(0, s.at))) / 30;
-    const need = head ? 0.3 + 0.25 * words : 1.5;
-    const wrong = [has < need - 0.017 && "SHORT", head && words > 6 && "WORDS", head && has > 2.52 && "LONG", (s.size ?? (head ? 124 : 44)) < 40 && "SMALL"].filter(Boolean);
+    const need = head ? 1 + 0.3 * words : 2.5;
+    const wrong = [has < need - 0.017 && "SHORT", head && words > 6 && "WORDS", head && has > 6 && "LONG", (s.size ?? (head ? 124 : 44)) < 40 && "SMALL"].filter(Boolean);
     once.set(s.rows.join(" ").replace("*", ""), words);
     faults.push(...wrong);
     console.log(`${wrong.length ? "x" : " "} ${secondsOf(Math.max(0, s.at)).toFixed(2).padStart(5)} ${head ? "head" : "line"} ${words} words, needs ${need.toFixed(2)} has ${has.toFixed(2)}  ${s.rows.join(" ")} ${wrong.join(" ")}`);
@@ -28,8 +29,12 @@ for (const composition of films) {
   const all = [...once.values()].reduce((a, b) => a + b, 0);
   if (short && all > 28) faults.push(`${all} words`);
   if (id.startsWith("short") && wordsIn(sheet.end.rows) > 5) faults.push("benefit line");
+  sheet.lines.forEach((l, i) => {
+    const rest = secondsOf((sheet.lines[i + 1]?.at ?? sheet.beats) - l.at - l.long);
+    if (rest < 0.2) faults.push(`"${l.text}" ends ${rest.toFixed(2)} s before the next line`);
+  });
   const card = secondsOf(sheet.beats - sheet.card);
-  if (Math.abs(card - (short ? 2.5 : 3)) > 0.15) faults.push(`card ${card.toFixed(2)} s`);
+  if (card < 4.5 || card > 6.5) faults.push(`card ${card.toFixed(2)} s`);
   // The sizes on the frame: the pages tell them without drawing the 3D world.
   const seen = [];
   const inputProps = { ...props, take: { read: true } };

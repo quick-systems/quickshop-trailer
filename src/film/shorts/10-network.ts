@@ -24,7 +24,7 @@ export const short10: Film = {
   studio: { wall: "#7a1020", lamps: ["#ffffff", "#ffd9c9", "#ff7a7a"], power: 0.75 },
   sky: { top: "#b3122b", low: "#4a0613", spot: "#ff5a5a", at: [0.46, 0.5], size: 0.6, power: 0.18 },
   says: [
-    { at: -0.15, to: 4.4, rows: ["Three servers.", "One store."] },
+    { at: -0.15, to: 4.4, rows: ["Three servers.", "One rank store."], size: 116 },
     { at: 7.4, to: 11.4, rows: ["Only SkyBlock", "gets it."] },
     { at: 11.6, to: 16, rows: ["The right server.", "Every time."], size: 114 },
     { at: 16.1, to: 21, rows: ["Plugin on", "every server."] },

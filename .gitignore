@@ -13,3 +13,7 @@ public/sound/*.wav
 *.mp4
 *.mov
 *.webm
+
+# The takes of the narrator, and scripts for this computer only
+public/voice
+scripts/*.local.mjs

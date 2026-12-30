@@ -23,7 +23,7 @@ export const short14: Film = {
   studio: { wall: "#a9ecd2", lamps: ["#ffffff", "#ffffff", "#c9ffe9"], power: 0.75 },
   sky: { top: "#5fe3b4", low: "#d3fbea" },
   says: [
-    { at: -0.15, to: 4.4, rows: ["Type", "SPRING20."], size: 132 },
+    { at: -0.15, to: 4.4, rows: ["Your rank code:", "SPRING20."], size: 112 },
     { at: 5.7, to: 9.9, rows: ["20% off."], y: 540, size: 180 },
     { at: 10, to: 14.6, rows: ["Percentage codes:", "on the Free plan."], size: 98 },
     { at: 14.7, to: 20, rows: ["Bring them", "back."] },

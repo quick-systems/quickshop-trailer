@@ -10,7 +10,9 @@ import { frameOf, open, secondsOf } from "./films.mjs";
 const args = process.argv.slice(2);
 const names = args.filter((a) => !a.startsWith("--"));
 const stills = !args.includes("--no-stills");
-const GAP = 0.9;
+// Every change gets time to be looked at, and nothing waits for longer than the most.
+const GAP = 3.2;
+const MEAN = 1;
 const CALM = 1.5;
 const run = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a], { maxBuffer: 1 << 30 });
 const lengthOf = (file) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" }));
@@ -67,14 +69,15 @@ if (!names.length || loose.length < names.length) {
       return { at: marks[i], long: secondsOf(b - marks[i] - held) };
     });
     const longest = gaps.reduce((a, b) => (b.long > a.long ? b : a));
-    const row = { id, length: +(count / 30).toFixed(1), events: events.length, gap: +longest.long.toFixed(2), gapAt: +secondsOf(longest.at).toFixed(1), wow: +secondsOf(wow).toFixed(1), result: +secondsOf(result).toFixed(1), calm: +calm(file, secondsOf(card)).toFixed(1), ...flashes(file) };
+    const row = { id, length: +(count / 30).toFixed(1), events: events.length, gap: +longest.long.toFixed(2), mean: +(secondsOf(card) / (events.length + 1)).toFixed(2), gapAt: +secondsOf(longest.at).toFixed(1), wow: +secondsOf(wow).toFixed(1), result: +secondsOf(result).toFixed(1), calm: +calm(file, secondsOf(card)).toFixed(1), ...flashes(file) };
     const short = id.startsWith("short-");
     const faults = [
       longest.long > GAP + 0.005 && `gap ${row.gap} s at ${row.gapAt} s`,
-      short && row.wow > 4.5 && "wow too late",
-      short && row.result > 7 && "result too late",
-      short && (row.length < 11 || row.length > (/-0[56]-/.test(id) ? 18 : 16)) && "length",
-      freeze && secondsOf(freeze[1] - freeze[0]) > 0.5 && "freeze too long",
+      row.mean < MEAN && `only ${row.mean} s an event`,
+      short && row.wow > 8 && "wow too late",
+      short && row.result > 13 && "result too late",
+      short && (row.length < 17 || row.length > 28) && "length",
+      freeze && secondsOf(freeze[1] - freeze[0]) > 1.6 && "freeze too long",
       row.most > 3 && `${row.most} flashes in a second`,
       row.black.length && `black frames ${row.black.join(",")}`,
       Math.abs(lengthOf(file) - count / 30) > 0.1 && "render is older than the film",

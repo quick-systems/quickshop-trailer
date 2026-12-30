@@ -24,7 +24,7 @@ export const short12: Film = {
   studio: { wall: "#b8450a", lamps: ["#ffffff", "#ffe2b8", "#ffb469"], power: 0.75 },
   sky: { top: "#f26a12", low: "#b23a05", spot: "#ffd08a", at: [0.46, 0.5], size: 0.6, power: 0.2 },
   says: [
-    { at: -0.15, to: 4.3, rows: ["Ava is #1.", "For now."] },
+    { at: -0.15, to: 4.3, rows: ["Ava is your", "#1 buyer."] },
     { at: 6.6, to: 9.9, rows: ["Milo takes it."], y: 520, size: 132 },
     { at: 10, to: 15.3, rows: ["Show who supports", "your server."], size: 98 },
     { at: 15.4, to: 20, rows: ["Top buyers.", "On your store."], size: 118 },
